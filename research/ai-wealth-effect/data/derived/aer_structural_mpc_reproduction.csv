@@ -1,0 +1,4 @@
+estimator,mpc,fixed_multiplier,fixed_labor_share,conditional_se_cents,horizon
+Section III.A / Equation 16 / Table 1 column 4,3.23,1.5,0.6666666666666666,1.0068827160493825,Annual flow at approx. two years
+Table 5 state consumption C1 / Equation 18,3.2133333333333334,1.5,not in eq18,1.3133333333333332,Annual state PCE; same calibration cross-check
+Section III.A alternative calibration,4.0476190476190474,1.33,0.6,1.261757789535567,Same response horizon; assumed model quantities vary

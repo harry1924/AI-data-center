@@ -1,0 +1,5 @@
+Official accounting identity, uninterrupted quarterly sequence, published-to-nowcast status and zero controls passed.
+All 224 firm-quarter entries validate SEC pre-quarter filing date, scope and contribution arithmetic.
+Yahoo S&P500 and FRED agree at 120 sampled month-end sessions to 0.025 index points.
+Q4 market observations end 2026-12-03; month-end dates are output buckets.
+Cutoff OVC identity uses published NSA FU and official Z.1 FR, with implied FV kept apart.

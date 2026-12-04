@@ -1,0 +1,15 @@
+{'model': 'controls', 'window': 'train', 'n': 102, 'rmse_pp': 0.42906026532473235, 'mae_pp': 0.33871507778774257, 'valuation_beta': '', 'hac4_se': '', 'mean_error_pp': -1.96738050687252e-16}
+{'model': 'controls', 'window': 'holdout', 'n': 46, 'rmse_pp': 2.206658948347929, 'mae_pp': 0.834799087666504, 'valuation_beta': '', 'hac4_se': '', 'mean_error_pp': -0.08359907086471528}
+{'model': 'controls', 'window': 'holdout_ex_covid', 'n': 41, 'rmse_pp': 0.5474093706168992, 'mae_pp': 0.3517212119633951, 'valuation_beta': '', 'hac4_se': '', 'mean_error_pp': -0.14700647967797784}
+{'model': 'controls', 'window': '2022_riskoff', 'n': 4, 'rmse_pp': 0.39458849428243414, 'mae_pp': 0.2614875481964362, 'valuation_beta': '', 'hac4_se': '', 'mean_error_pp': -0.2614875481964362}
+{'model': 'controls', 'window': '2023_26_recovery', 'n': 14, 'rmse_pp': 0.47128827246049604, 'mae_pp': 0.3827842179617283, 'valuation_beta': '', 'hac4_se': '', 'mean_error_pp': -0.005097521283627333}
+{'model': 'free_mpc', 'window': 'train', 'n': 102, 'rmse_pp': 0.4061343811408247, 'mae_pp': 0.3048634661978874, 'valuation_beta': 0.03221259483017231, 'hac4_se': 0.009263728753862886, 'mean_error_pp': -3.111019067631002e-14}
+{'model': 'free_mpc', 'window': 'holdout', 'n': 46, 'rmse_pp': 2.106638070137022, 'mae_pp': 0.8029804822402234, 'valuation_beta': 0.03221259483017231, 'hac4_se': 0.009263728753862886, 'mean_error_pp': -0.14114463916360814}
+{'model': 'free_mpc', 'window': 'holdout_ex_covid', 'n': 41, 'rmse_pp': 0.5643808178237675, 'mae_pp': 0.37070787351790385, 'valuation_beta': 0.03221259483017231, 'hac4_se': 0.009263728753862886, 'mean_error_pp': -0.1941394027737383}
+{'model': 'free_mpc', 'window': '2022_riskoff', 'n': 4, 'rmse_pp': 0.6153990199314895, 'mae_pp': 0.4504598857585581, 'valuation_beta': 0.03221259483017231, 'hac4_se': 0.009263728753862886, 'mean_error_pp': -0.20564083848126727}
+{'model': 'free_mpc', 'window': '2023_26_recovery', 'n': 14, 'rmse_pp': 0.4638925127556215, 'mae_pp': 0.3962722625987484, 'valuation_beta': 0.03221259483017231, 'hac4_se': 0.009263728753862886, 'mean_error_pp': -0.10644712898915024}
+{'model': 'calibration_1_5_pct', 'window': 'train', 'n': 102, 'rmse_pp': 0.415699540736492, 'mae_pp': 0.32472302342832915, 'valuation_beta': '', 'hac4_se': '', 'mean_error_pp': -1.2680488467532425e-16}
+{'model': 'calibration_1_5_pct', 'window': 'holdout', 'n': 46, 'rmse_pp': 2.1657832591348205, 'mae_pp': 0.8123066506452933, 'valuation_beta': '', 'hac4_se': '', 'mean_error_pp': -0.10427294207572571}
+{'model': 'calibration_1_5_pct', 'window': 'holdout_ex_covid', 'n': 41, 'rmse_pp': 0.5429746799678709, 'mae_pp': 0.3464893416632934, 'valuation_beta': '', 'hac4_se': '', 'mean_error_pp': -0.16393949486376838}
+{'model': 'calibration_1_5_pct', 'window': '2022_riskoff', 'n': 4, 'rmse_pp': 0.45878980302179284, 'mae_pp': 0.25422344736076974, 'valuation_beta': '', 'hac4_se': '', 'mean_error_pp': -0.24142401040644534}
+{'model': 'calibration_1_5_pct', 'window': '2023_26_recovery', 'n': 14, 'rmse_pp': 0.44825595824819486, 'mae_pp': 0.3804573965723047, 'valuation_beta': '', 'hac4_se': '', 'mean_error_pp': -0.041508470013995845}

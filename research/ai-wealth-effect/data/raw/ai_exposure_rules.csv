@@ -1,0 +1,9 @@
+ticker,exposure_2020_22,exposure_2023_forward,role,issuer_link
+NVDA,0.45,0.75,Data center accelerating hardware and networking,https://investor.nvidia.com/financial-info/financial-reports-and-sec-filings/default.aspx
+MSFT,0.10,0.28,Azure infrastructure and Microsoft Copilot,https://www.microsoft.com/en-us/Investor/
+AMZN,0.08,0.20,AWS capacity Bedrock and Trainium,https://ir.aboutamazon.com/
+GOOG,0.06,0.15,Google Cloud TPU and advertising application layer,https://abc.xyz/investor/
+META,0.07,0.20,Recommendation advertising and infrastructure,https://investor.atmeta.com/
+ORCL,0.10,0.28,Cloud infrastructure regulated enterprise workloads,https://investor.oracle.com/
+AVGO,0.12,0.35,AI custom silicon and Ethernet,https://investors.broadcom.com/
+AMD,0.20,0.40,Data center processors and accelerators,https://ir.amd.com/
