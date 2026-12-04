@@ -1,0 +1,9 @@
+source,release_vintage,period,line,series,nominal_USD_billion
+BEA IIP Table 1.3,2026-09-24,2026Q2,11,US resident portfolio equity and investment fund share assets,16809.574
+BEA IIP Table 1.3,2026-09-24,2026Q2,43,Foreign resident portfolio equity and investment fund share assets in US,24500.074
+Federal Reserve Z.1 F51.1.s,2026-09-11,2026Q2,34,US resident foreign corporate equity and investment fund shares,14442.5
+Federal Reserve Z.1 F51.1.s,2026-09-11,2026Q2,57,Foreign resident holdings of US issues,22210.7
+Treasury TIC SHC 2025 Table A6,2026-10-30,2025Q4,page 72,US portfolio holdings of foreign equity,15232
+Treasury TIC SHC 2025 Table A6,2026-10-30,2025Q4,page 72,Foreign equity held as common stock,12471
+Treasury TIC SHC 2025 Table A6,2026-10-30,2025Q4,page 72,Foreign equity held as fund shares,1665
+Treasury TIC SHC 2025 Table A6,2026-10-30,2025Q4,page 72,Foreign equity held as preferred and other,1095

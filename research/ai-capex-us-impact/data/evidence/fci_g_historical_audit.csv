@@ -1,0 +1,5 @@
+source_file,rows,first_date,latest_date,latest_index_pp,max_component_sum_difference_pp
+fci_g_public_monthly_1yr.csv,442,1990-01-31,2026-10-30,-0.0465290891683759,5.329070518200751e-15
+fci_g_public_monthly_3yr.csv,442,1990-01-31,2026-10-30,-0.668784643686621,5.551115123125783e-15
+fci_g_public_quarterly_1yr.csv,147,1990-03-30,2026-09-30,-0.21000186835086,5.329070518200751e-15
+fci_g_public_quarterly_3yr.csv,147,1990-03-30,2026-09-30,-0.775138705579609,5.551115123125783e-15

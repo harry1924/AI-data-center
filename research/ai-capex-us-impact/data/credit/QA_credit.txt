@@ -1,0 +1,4 @@
+22 SEC primary files: SHA256 passed (22)
+45 disclosed historical quarter rows: 7 latest operating/investing/financing flows verified; restricted fields preserved
+92 obligation buckets, reported totals and next-calendar-year CoreWeave tag checked; missing gap bounds kept blank
+60 synthetic quarter paths, cash conservation, GDP service split, fixed-policy FRB/US 20-row benchmark passed

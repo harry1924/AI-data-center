@@ -1,0 +1,17 @@
+state,geography,period,indicator,low,high,unit,classification,source_location,url,limitation
+VA,Loudoun County,FY2023,数据中心税收入占地方税收,31,31,percent,JLARC基于地方税收的测算,第16-17页图2-4,https://jlarc.virginia.gov/pdfs/reports/Rpt598.pdf,存量税基暴露与新增投资影响须分开
+VA,Prince William County,FY2023,数据中心税收入占地方税收,7,7,percent,JLARC基于地方税收的测算,第16-17页图2-4,https://jlarc.virginia.gov/pdfs/reports/Rpt598.pdf,其他地方适用不同税率和折旧表
+VA,五个较成熟地方市场,FY2023,数据中心收入占地方税收,,31,percent,JLARC基于地方税收的测算,第16-17页图2-4,https://jlarc.virginia.gov/pdfs/reports/Rpt598.pdf,原报告下限为少于1%且具体值未知
+VA,州全体,FY2023,数据中心销售使用税豁免,928,928,USD million,JLARC税收支出估计,执行摘要及第五章,https://jlarc.virginia.gov/pdfs/reports/Rpt598.pdf,税收支出不等同收入或当前资本开支减速损失
+VA,州全体,研究估计的代表年,数据中心行业支持就业,74000,74000,jobs,JLARC投入产出估计,执行摘要及第二章,https://jlarc.virginia.gov/pdfs/reports/Rpt598.pdf,全体数据中心和供应链测算且建设贡献居多
+VA,州全体,研究估计的代表年,数据中心行业劳动收入,5500,5500,USD million,JLARC投入产出估计,执行摘要及第二章,https://jlarc.virginia.gov/pdfs/reports/Rpt598.pdf,全体数据中心口径的年度代表值
+VA,州全体,研究估计的代表年,数据中心行业GDP,9100,9100,USD million,JLARC投入产出估计,执行摘要及第二章,https://jlarc.virginia.gov/pdfs/reports/Rpt598.pdf,全体数据中心口径的年度代表值
+VA,Dominion residential,2040,数据中心需求增长对典型每月居民账单的增量,14,37,constant USD per month,JLARC与顾问前瞻情景,第47-48页表4-2,https://jlarc.virginia.gov/pdfs/reports/Rpt598.pdf,需求增长的情景且不等同减速造成的电费变幅
+TX,州全体,FY2025,数据中心销售使用税豁免,1015.6,1015.6,USD million,2025官方税收支出预测,第5页表2第151.359条,https://comptroller.texas.gov/transparency/reports/tax-exemptions-and-incidence/2025/96-463.pdf,151.3595纳入同一总额且不得叠加
+TX,州全体,FY2026,数据中心销售使用税豁免,1305.1,1305.1,USD million,2025官方税收支出预测,第5页表2第151.359条,https://comptroller.texas.gov/transparency/reports/tax-exemptions-and-incidence/2025/96-463.pdf,县级实际房地产/设备税基未由此披露
+TX,州全体,FY2027,数据中心销售使用税豁免,1598.0,1598.0,USD million,2025官方税收支出预测,第5页表2第151.359条,https://comptroller.texas.gov/transparency/reports/tax-exemptions-and-incidence/2025/96-463.pdf,普通资格州税豁免和大项目州/地方税豁免规则不同
+GA,地方合计,FY2027,假设停止新发减免证书下地方收入变化,47.5,67.9,USD million,SB410财政说明条件预测,第1页表1,https://opb.georgia.gov/document/fiscal-notes-2026/lc-59-0263/download,假设2026-07-01生效且原证书保留
+GA,州全体,FY2027,假设停止新发减免证书下州收入变化,54.5,77.8,USD million,SB410财政说明条件预测,第1页表1,https://opb.georgia.gov/document/fiscal-notes-2026/lc-59-0263/download,税政反事实并非经济减速损失
+GA,地方合计,FY2029,假设停止新发减免证书下地方收入变化,196.5,280.7,USD million,SB410财政说明条件预测,第1页表1,https://opb.georgia.gov/document/fiscal-notes-2026/lc-59-0263/download,不可作为现行立法状态
+OH,州全体,FY2026,合格计算数据中心资产销售税豁免,141.8,141.8,USD million,官方税收支出预测,第13页项目1.53及税法5739.02(B)(55),https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/research/publications/Tax_Expenditure_Report_2026-2027_-_Final.pdf,仅表示合格资产豁免估计
+OH,州全体,FY2027,合格计算数据中心资产销售税豁免,148.0,148.0,USD million,官方税收支出预测,第13页项目1.53及税法5739.02(B)(55),https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/research/publications/Tax_Expenditure_Report_2026-2027_-_Final.pdf,地方产权应税存量和项目入市时点另核

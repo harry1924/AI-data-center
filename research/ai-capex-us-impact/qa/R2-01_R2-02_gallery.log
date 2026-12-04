@@ -1,0 +1,50 @@
+num cards 39
+draw sections [('F01', '全球公司支出与美国固定投资代理序列'), ('F02a', '标准冲击下各类资产的季度投资差'), ('F02b', '宽口径设备与软件服务的直接进口份额'), ('F04a', '3至12个月交付延期的季度固定投资差'), ('F04b', '千亿美元投资冲击的三种季度路径'), ('F04c', '少100十亿美元的季度前置与后置路径'), ('F04d', 'AI投资增速少10个百分点时的季度GDP路径'), ('F05a', '固定投资缺口与首轮国内增加值'), ('F05b', '资产购置额的国内生产链与进口构成'), ('F06a', '融资压力下劳动收入与实际消费差'), ('F06b', '数量放缓与融资压力下的就业差'), ('F06c', '回报下修与融资压力下的实际消费差'), ('F07', '收入最高五分之一家庭的持股配置份额'), ('F07a', '家庭及非营利机构的直接和间接股票权益'), ('F08a', '股票财富影响超过首轮增加值的股价跌幅'), ('F08b', '按收入组分拆的财富消费与即时传导对照'), ('F08c', 'AI股票冲击与广义股票冲击的消费差'), ('F09', '主要公司一年内长债和未来租赁付款披露'), ('F09b', '公司经营现金流和当期现金资本开支'), ('F03a', '科技投资占GDP比重的长期对照'), ('F03b', '美国金融条件与股票和BBB利率贡献'), ('F03c', '人工智能与电信两轮扩张的投资和债务'), ('F03d', '美国实际GDP与实际消费同比增速'), ('F10a', '融资压力下固定政策与政策响应的GDP差'), ('F10b', '融资压力下固定政策与政策响应的消费差'), ('F11a', '数量、价格与回报情景的年度GDP水平差'), ('F11b', '数量、价格与回报情景的年度GDP增速差'), ('F11c', '回报下修与融资压力的季度GDP增速差'), ('F11d', '不同投资收缩幅度下的年度GDP增速差'), ('F11e', '设备降价情景的总岗位需求差'), ('F12a', '融资压力下GDP的主要渠道贡献'), ('F12b', '融资压力下政策缓冲与GDP合计'), ('F13a', '信用和股价冲击下达到增长阈值所需的投资缺口'), ('F14a', '2027年进口份额与财富消费倾向敏感性'), ('F14b', '2027年财富时滞与资源再配置敏感性'), ('F15a', '数据中心建设与电脑设备投资同比'), ('F15b', '数据中心项目入列速度与结构投资管线'), ('F16', '国内模型与FRB/US的同规模投资冲击'), ('F16b', 'IMF综合情景中的美国实际GDP水平差')]
+box/style residuals []
+single padding 7 7 canvas width 1400
+mobile padding 7 7 canvas width 420
+clipboard 已复制图片
+clipboard real MIME: [1417, 945, 128242, ['image/png']]
+Clipboard PNG byte SHA matches False
+Clipboard and single PNG pixels match
+PNG margins LTRB: F15a 14 11 10 8
+PNG margins LTRB: F14a 20 10 11 10
+PNG margins LTRB: F11b 20 11 10 14
+PNG margins LTRB: F05a 21 11 11 8
+PNG margins LTRB: F09b 21 10 11 10
+PNG margins LTRB: F11e 6 11 10 14
+PNG margins LTRB: F07a 20 10 8 8
+PNG margins LTRB: F03c 7 11 11 14
+PNG margins LTRB: F03d 14 11 11 8
+PNG margins LTRB: F02b 14 10 9 14
+PNG margins LTRB: F15b 8 11 10 8
+PNG margins LTRB: F05b 6 11 11 10
+PNG margins LTRB: F06b 15 11 11 8
+PNG margins LTRB: F04b 21 11 11 8
+PNG margins LTRB: F04a 21 10 11 8
+PNG margins LTRB: F04c 21 11 11 8
+PNG margins LTRB: F08c 21 11 11 8
+PNG margins LTRB: F03a 5 11 8 8
+PNG margins LTRB: F01 21 10 11 8
+PNG margins LTRB: F14b 20 10 11 10
+PNG margins LTRB: F03b 20 10 8 8
+PNG margins LTRB: F11d 20 11 10 14
+PNG margins LTRB: F06c 21 11 11 8
+PNG margins LTRB: F09 21 11 11 10
+PNG margins LTRB: F08b 21 10 11 8
+PNG margins LTRB: F10a 24 10 11 8
+PNG margins LTRB: F07 8 10 10 8
+PNG margins LTRB: F02a 21 10 11 8
+PNG margins LTRB: F12a 21 11 11 8
+PNG margins LTRB: F16 24 11 11 8
+PNG margins LTRB: F04d 24 11 11 8
+PNG margins LTRB: F13a 20 11 25 11
+PNG margins LTRB: F08a 8 10 11 8
+PNG margins LTRB: F06a 21 11 11 8
+PNG margins LTRB: F11a 24 11 10 14
+PNG margins LTRB: F10b 21 10 11 8
+PNG margins LTRB: F12b 15 11 11 8
+PNG margins LTRB: F16b 14 11 10 14
+PNG margins LTRB: F11c 20 11 11 8
+offline request types: {('http', 'document')} page errors: []
+F11e SVG legend sample starts: 8.00, 147.41, 300.93, 440.34; all within the canvas.

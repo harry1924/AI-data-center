@@ -1,0 +1,61 @@
+Engine: LibreOfficeDev 26.8.0.0.alpha0 2c87e51eeaa2b413ff4ae097b2705eea1995d8e5
+Source SHA-256: f7f1ba7e947e23ac465182777a28997bb4269b54ae4a58c640e1d417a7847988
+Cleared worksheet formula caches: 62333; formula cells: 62333; caches remaining: 0
+convert /workspace/work/r2_delivery_recalc/input/AI_CAPEX_美国经济影响_测算底稿.xlsx as a Calc document -> /workspace/work/r2_delivery_recalc/recalculated/AI_CAPEX_美国经济影响_测算底稿.xlsx using filter : Calc Office Open XML
+历史锚点: {'formulas': 192, 'numerical': 0, 'missing': 192, 'other': 0}
+基准: {'formulas': 22, 'numerical': 22, 'missing': 0, 'other': 0}
+季度: {'formulas': 42460, 'numerical': 42460, 'missing': 0, 'other': 0}
+年度: {'formulas': 7500, 'numerical': 7500, 'missing': 0, 'other': 0}
+反向阈值: {'formulas': 910, 'numerical': 700, 'missing': 0, 'other': 210}
+阈值单位冲击: {'formulas': 4748, 'numerical': 4748, 'missing': 0, 'other': 0}
+贷款压力示例: {'formulas': 27, 'numerical': 27, 'missing': 0, 'other': 0}
+AI基准桥接: {'formulas': 192, 'numerical': 0, 'missing': 192, 'other': 0}
+财富参数口径: {'formulas': 8, 'numerical': 0, 'missing': 8, 'other': 0}
+财富交叉点: {'formulas': 32, 'numerical': 0, 'missing': 32, 'other': 0}
+公司季度现金来源用途: {'formulas': 118, 'numerical': 0, 'missing': 118, 'other': 0}
+条件融资缺口区间: {'formulas': 27, 'numerical': 0, 'missing': 27, 'other': 0}
+公开网络: {'formulas': 3, 'numerical': 0, 'missing': 3, 'other': 0}
+SEC公司投资: {'formulas': 4112, 'numerical': 0, 'missing': 4112, 'other': 0}
+项目记录: {'formulas': 12, 'numerical': 0, 'missing': 12, 'other': 0}
+国内增加值参数: {'formulas': 3, 'numerical': 0, 'missing': 3, 'other': 0}
+公司融资披露: {'formulas': 53, 'numerical': 0, 'missing': 53, 'other': 0}
+地方财政观测: {'formulas': 1, 'numerical': 0, 'missing': 1, 'other': 0}
+科技周期历史: {'formulas': 500, 'numerical': 0, 'missing': 500, 'other': 0}
+季度峰值: {'formulas': 158, 'numerical': 0, 'missing': 158, 'other': 0}
+F01: {'formulas': 19, 'numerical': 0, 'missing': 19, 'other': 0}
+F02a: {'formulas': 80, 'numerical': 80, 'missing': 0, 'other': 0}
+F04a: {'formulas': 60, 'numerical': 60, 'missing': 0, 'other': 0}
+F04b: {'formulas': 60, 'numerical': 60, 'missing': 0, 'other': 0}
+F04c: {'formulas': 60, 'numerical': 60, 'missing': 0, 'other': 0}
+F04d: {'formulas': 60, 'numerical': 60, 'missing': 0, 'other': 0}
+F05a: {'formulas': 80, 'numerical': 80, 'missing': 0, 'other': 0}
+F06a: {'formulas': 60, 'numerical': 60, 'missing': 0, 'other': 0}
+F06b: {'formulas': 40, 'numerical': 40, 'missing': 0, 'other': 0}
+F06c: {'formulas': 40, 'numerical': 40, 'missing': 0, 'other': 0}
+F08a: {'formulas': 4, 'numerical': 0, 'missing': 4, 'other': 0}
+F08c: {'formulas': 40, 'numerical': 40, 'missing': 0, 'other': 0}
+F09: {'formulas': 3, 'numerical': 0, 'missing': 3, 'other': 0}
+F03c: {'formulas': 12, 'numerical': 0, 'missing': 12, 'other': 0}
+F03d: {'formulas': 266, 'numerical': 250, 'missing': 16, 'other': 0}
+F10a: {'formulas': 40, 'numerical': 40, 'missing': 0, 'other': 0}
+F10b: {'formulas': 40, 'numerical': 40, 'missing': 0, 'other': 0}
+F11a: {'formulas': 20, 'numerical': 20, 'missing': 0, 'other': 0}
+F11b: {'formulas': 20, 'numerical': 20, 'missing': 0, 'other': 0}
+F11c: {'formulas': 40, 'numerical': 40, 'missing': 0, 'other': 0}
+F11d: {'formulas': 15, 'numerical': 15, 'missing': 0, 'other': 0}
+F12a: {'formulas': 100, 'numerical': 100, 'missing': 0, 'other': 0}
+F12b: {'formulas': 60, 'numerical': 60, 'missing': 0, 'other': 0}
+F13a: {'formulas': 28, 'numerical': 28, 'missing': 0, 'other': 0}
+F15a: {'formulas': 8, 'numerical': 0, 'missing': 8, 'other': 0}
+A01 贷款压力示例!U3: workbook=5.750000000000002, recalculated=5.75
+A01 贷款压力示例!U4: workbook=0, recalculated=0
+A01 贷款压力示例!U5: workbook=0, recalculated=0
+A01 贷款压力示例!U6: workbook=0.10000000000000009, recalculated=0.1
+A01 贷款压力示例!U7: workbook=4.0, recalculated=4
+A01 贷款压力示例!V3: workbook=6.249999999999998, recalculated=6.25
+A01 贷款压力示例!V4: workbook=4.0, recalculated=4
+A01 贷款压力示例!V5: workbook=2.0, recalculated=2
+A01 贷款压力示例!V6: workbook=1.9, recalculated=1.9
+A01 贷款压力示例!V7: workbook=0.0, recalculated=0
+All formula worksheets: {'formulas': 62333, 'numerical': 56650, 'missing': 5473, 'other': 210}; max absolute numerical discrepancy: 2.9103830456733704e-11
+Failures: 0

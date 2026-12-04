@@ -1,0 +1,58 @@
+{
+  "price_basis": "2027 common prices; synthetic, nominal-to-real unnecessary for generated amounts",
+  "private_credit_haircut_spread_bp_per_bn_lender_loss": 8.0,
+  "credit_spread_persistence": 0.65,
+  "service_opening_fraction_loss_carry": 0.7,
+  "pce_share_of_lost_services": 0.12,
+  "export_share_of_lost_services": 0.28,
+  "scenarios": {
+    "credit_isolated": {
+      "label": "孤立违约",
+      "received_customer_cash_loss": [0, 0, 0, 0],
+      "debt_due": [2, 3, 1, 0],
+      "rollover_fraction": [0.5, 0.2, 0.65, 1],
+      "creditor_recovery": 0.55,
+      "starting_operator_cash_above_minimum": 0.4,
+      "drawable_new_credit_ceiling": 0.2,
+      "operator_capex_deferrable": [0.2, 0.6, 0.3, 0],
+      "guarantee_remaining_limit": 0,
+      "guarantee_eligible_share": 0,
+      "starting_sponsor_cash_above_minimum": 0,
+      "sponsor_capex_deferrable": [0, 0, 0, 0],
+      "service_interruption_per_bn_unfunded": 0.30,
+      "lost_service_bn_quarterly_ceiling": 0.50
+    },
+    "credit_client": {
+      "label": "关键客户压力",
+      "received_customer_cash_loss": [2.5, 3.2, 2.7, 1.5, 0.5, 0.1],
+      "debt_due": [1.0, 2.5, 3.0, 1.5, 0.7, 0.5],
+      "rollover_fraction": [0.7, 0.55, 0.5, 0.70, 0.8, 0.95],
+      "creditor_recovery": 0.50,
+      "starting_operator_cash_above_minimum": 0.8,
+      "drawable_new_credit_ceiling": 0.9,
+      "operator_capex_deferrable": [1.0, 2.0, 2.3, 1.4, 0.7, 0.2],
+      "guarantee_remaining_limit": 0,
+      "guarantee_eligible_share": 0,
+      "starting_sponsor_cash_above_minimum": 0,
+      "sponsor_capex_deferrable": [0, 0, 0, 0, 0, 0],
+      "service_interruption_per_bn_unfunded": 0.48,
+      "lost_service_bn_quarterly_ceiling": 2.50
+    },
+    "credit_guarantee": {
+      "label": "担保触发",
+      "received_customer_cash_loss": [2.5, 3.2, 2.7, 1.5, 0.5, 0.1],
+      "debt_due": [1.0, 2.5, 3.0, 1.5, 0.7, 0.5],
+      "rollover_fraction": [0.7, 0.55, 0.5, 0.70, 0.8, 0.95],
+      "creditor_recovery": 0.50,
+      "starting_operator_cash_above_minimum": 0.8,
+      "drawable_new_credit_ceiling": 0.9,
+      "operator_capex_deferrable": [1.0, 2.0, 2.3, 1.4, 0.7, 0.2],
+      "guarantee_remaining_limit": 4.0,
+      "guarantee_eligible_share": 0.8,
+      "starting_sponsor_cash_above_minimum": 0.4,
+      "sponsor_capex_deferrable": [0.5, 1.0, 1.3, 0.8, 0.5, 0.2],
+      "service_interruption_per_bn_unfunded": 0.48,
+      "lost_service_bn_quarterly_ceiling": 2.50
+    }
+  }
+}

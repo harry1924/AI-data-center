@@ -1,0 +1,25 @@
+efficiency fixed 2027 held=False price=-44.823529 resource=1.680143 reallocation=0.000000 first_jobs=7.208844 total_jobs=8.045566
+efficiency fixed 2028 held=False price=-55.200000 resource=5.401742 reallocation=-0.134411 first_jobs=23.176790 total_jobs=26.178033
+efficiency fixed 2029 held=False price=-36.637912 resource=4.740013 reallocation=-0.432139 first_jobs=20.337568 total_jobs=23.592753
+efficiency fixed 2027 held=True price=-44.823529 resource=0.000000 reallocation=0.000000 first_jobs=0.000000 total_jobs=0.000000
+efficiency fixed 2028 held=True price=-55.200000 resource=0.000000 reallocation=0.000000 first_jobs=0.000000 total_jobs=0.000000
+efficiency fixed 2029 held=True price=-36.637912 resource=0.000000 reallocation=0.000000 first_jobs=0.000000 total_jobs=0.000000
+efficiency20 fixed 2027 held=False price=-91.714286 resource=4.080347 reallocation=0.000000 first_jobs=17.507194 total_jobs=19.539232
+efficiency20 fixed 2028 held=False price=-116.914286 resource=13.118515 reallocation=-0.326428 first_jobs=56.286491 total_jobs=63.575224
+efficiency20 fixed 2029 held=False price=-76.050000 resource=10.591167 reallocation=-1.049481 first_jobs=45.442615 total_jobs=52.889753
+efficiency20 fixed 2027 held=True price=-91.714286 resource=0.000000 reallocation=0.000000 first_jobs=0.000000 total_jobs=0.000000
+efficiency20 fixed 2028 held=True price=-116.914286 resource=0.000000 reallocation=0.000000 first_jobs=0.000000 total_jobs=0.000000
+efficiency20 fixed 2029 held=True price=-76.050000 resource=0.000000 reallocation=0.000000 first_jobs=0.000000 total_jobs=0.000000
+efficiency response 2027 held=False price=-44.823529 resource=1.680143 reallocation=0.000000 first_jobs=7.208844 total_jobs=7.436539
+efficiency response 2028 held=False price=-55.200000 resource=5.401742 reallocation=-0.134411 first_jobs=23.176790 total_jobs=22.621972
+efficiency response 2029 held=False price=-36.637912 resource=4.740013 reallocation=-0.432139 first_jobs=20.337568 total_jobs=16.925969
+efficiency response 2027 held=True price=-44.823529 resource=0.000000 reallocation=0.000000 first_jobs=0.000000 total_jobs=-0.588114
+efficiency response 2028 held=True price=-55.200000 resource=0.000000 reallocation=0.000000 first_jobs=0.000000 total_jobs=-3.208863
+efficiency response 2029 held=True price=-36.637912 resource=0.000000 reallocation=0.000000 first_jobs=0.000000 total_jobs=-5.776328
+efficiency20 response 2027 held=False price=-91.714286 resource=4.080347 reallocation=0.000000 first_jobs=17.507194 total_jobs=18.060166
+efficiency20 response 2028 held=False price=-116.914286 resource=13.118515 reallocation=-0.326428 first_jobs=56.286491 total_jobs=54.939075
+efficiency20 response 2029 held=False price=-76.050000 resource=10.591167 reallocation=-1.049481 first_jobs=45.442615 total_jobs=37.032584
+efficiency20 response 2027 held=True price=-91.714286 resource=0.000000 reallocation=0.000000 first_jobs=0.000000 total_jobs=-1.428277
+efficiency20 response 2028 held=True price=-116.914286 resource=0.000000 reallocation=0.000000 first_jobs=0.000000 total_jobs=-7.792953
+efficiency20 response 2029 held=True price=-76.050000 resource=0.000000 reallocation=0.000000 first_jobs=0.000000 total_jobs=-13.706089
+PASS: 24 rows, both policies; nominal bridge, physical resource channels and employment decomposition.

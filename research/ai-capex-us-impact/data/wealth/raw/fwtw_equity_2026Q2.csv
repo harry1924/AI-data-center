@@ -1,0 +1,336 @@
+Instrument Name,Instrument Code,Holder Name,Holder Code,Issuer Name,Issuer Code,Date,Level
+Corporate Equity,30641,Nonfin Corp Bus,10,Nonfin Corp Bus,10,2026Q2,2632270.6
+Corporate Equity,30641,Nonfin Corp Bus,10,Rest of World,26,2026Q2,426150.4
+Corporate Equity,30641,Nonfin Corp Bus,10,GSE and Agency,42,2026Q2,412.5
+Corporate Equity,30641,Nonfin Corp Bus,10,Business Development Companies,45,2026Q2,9003.0
+Corporate Equity,30641,Nonfin Corp Bus,10,Interval and Tender Offer Funds,46,2026Q2,0.0
+Corporate Equity,30641,Nonfin Corp Bus,10,Other Fin. Bus.,50,2026Q2,77136.4
+Corporate Equity,30641,Nonfin Corp Bus,10,PC Ins.,51,2026Q2,50256.4
+Corporate Equity,30641,Nonfin Corp Bus,10,Life Ins.,54,2026Q2,9503.0
+Corporate Equity,30641,Nonfin Corp Bus,10,Closed-End Funds,55,2026Q2,8460.5
+Corporate Equity,30641,Nonfin Corp Bus,10,ETFs,56,2026Q2,498094.0
+Corporate Equity,30641,Nonfin Corp Bus,10,Mortgage REITs,64,2026Q2,2501.6
+Corporate Equity,30641,Nonfin Corp Bus,10,Broker/Dealers,66,2026Q2,7457.1
+Corporate Equity,30641,Nonfin Corp Bus,10,Holding Companies,73,2026Q2,141387.7
+Corporate Equity,30641,Nonfin Corp Bus,10,US-Chartered,76,2026Q2,4219.8
+Corporate Equity,30641,Households,15,Nonfin Corp Bus,10,2026Q2,35294816.5
+Corporate Equity,30641,Households,15,Rest of World,26,2026Q2,5720129.4
+Corporate Equity,30641,Households,15,GSE and Agency,42,2026Q2,5531.4
+Corporate Equity,30641,Households,15,Business Development Companies,45,2026Q2,120717.1
+Corporate Equity,30641,Households,15,Interval and Tender Offer Funds,46,2026Q2,264362.0
+Corporate Equity,30641,Households,15,Other Fin. Bus.,50,2026Q2,1034283.6
+Corporate Equity,30641,Households,15,PC Ins.,51,2026Q2,673862.9
+Corporate Equity,30641,Households,15,Life Ins.,54,2026Q2,127421.6
+Corporate Equity,30641,Households,15,Closed-End Funds,55,2026Q2,113442.2
+Corporate Equity,30641,Households,15,ETFs,56,2026Q2,6678696.1
+Corporate Equity,30641,Households,15,Mortgage REITs,64,2026Q2,33543.3
+Corporate Equity,30641,Households,15,Broker/Dealers,66,2026Q2,99988.6
+Corporate Equity,30641,Households,15,Holding Companies,73,2026Q2,1895798.0
+Corporate Equity,30641,Households,15,US-Chartered,76,2026Q2,56581.4
+Corporate Equity,30641,State/Local Govt.,21,Nonfin Corp Bus,10,2026Q2,101732.6
+Corporate Equity,30641,State/Local Govt.,21,Rest of World,26,2026Q2,16470.0
+Corporate Equity,30641,State/Local Govt.,21,GSE and Agency,42,2026Q2,15.9
+Corporate Equity,30641,State/Local Govt.,21,Business Development Companies,45,2026Q2,348.0
+Corporate Equity,30641,State/Local Govt.,21,Interval and Tender Offer Funds,46,2026Q2,0.0
+Corporate Equity,30641,State/Local Govt.,21,Other Fin. Bus.,50,2026Q2,2981.2
+Corporate Equity,30641,State/Local Govt.,21,PC Ins.,51,2026Q2,1942.3
+Corporate Equity,30641,State/Local Govt.,21,Life Ins.,54,2026Q2,367.3
+Corporate Equity,30641,State/Local Govt.,21,Closed-End Funds,55,2026Q2,327.0
+Corporate Equity,30641,State/Local Govt.,21,ETFs,56,2026Q2,19250.4
+Corporate Equity,30641,State/Local Govt.,21,Mortgage REITs,64,2026Q2,96.7
+Corporate Equity,30641,State/Local Govt.,21,Broker/Dealers,66,2026Q2,288.2
+Corporate Equity,30641,State/Local Govt.,21,Holding Companies,73,2026Q2,5464.4
+Corporate Equity,30641,State/Local Govt.,21,US-Chartered,76,2026Q2,163.1
+Corporate Equity,30641,Rest of World,26,Nonfin Corp Bus,10,2026Q2,16992019.1
+Corporate Equity,30641,Rest of World,26,Rest of World,26,2026Q2,0.0
+Corporate Equity,30641,Rest of World,26,GSE and Agency,42,2026Q2,2663.0
+Corporate Equity,30641,Rest of World,26,Business Development Companies,45,2026Q2,58117.0
+Corporate Equity,30641,Rest of World,26,Interval and Tender Offer Funds,46,2026Q2,0.0
+Corporate Equity,30641,Rest of World,26,Other Fin. Bus.,50,2026Q2,497936.2
+Corporate Equity,30641,Rest of World,26,PC Ins.,51,2026Q2,324418.5
+Corporate Equity,30641,Rest of World,26,Life Ins.,54,2026Q2,61344.7
+Corporate Equity,30641,Rest of World,26,Closed-End Funds,55,2026Q2,54614.6
+Corporate Equity,30641,Rest of World,26,ETFs,56,2026Q2,3215331.4
+Corporate Equity,30641,Rest of World,26,Mortgage REITs,64,2026Q2,16148.8
+Corporate Equity,30641,Rest of World,26,Broker/Dealers,66,2026Q2,48137.6
+Corporate Equity,30641,Rest of World,26,Holding Companies,73,2026Q2,912695.9
+Corporate Equity,30641,Rest of World,26,US-Chartered,76,2026Q2,27240.0
+Corporate Equity,30641,Federal Govt.,31,Nonfin Corp Bus,10,2026Q2,68899.0
+Corporate Equity,30641,Federal Govt.,31,Rest of World,26,2026Q2,0.0
+Corporate Equity,30641,Federal Govt.,31,GSE and Agency,42,2026Q2,443783.0
+Corporate Equity,30641,Federal Govt.,31,Business Development Companies,45,2026Q2,0.0
+Corporate Equity,30641,Federal Govt.,31,Interval and Tender Offer Funds,46,2026Q2,0.0
+Corporate Equity,30641,Federal Govt.,31,Other Fin. Bus.,50,2026Q2,0.0
+Corporate Equity,30641,Federal Govt.,31,PC Ins.,51,2026Q2,0.0
+Corporate Equity,30641,Federal Govt.,31,Life Ins.,54,2026Q2,0.0
+Corporate Equity,30641,Federal Govt.,31,Closed-End Funds,55,2026Q2,0.0
+Corporate Equity,30641,Federal Govt.,31,ETFs,56,2026Q2,0.0
+Corporate Equity,30641,Federal Govt.,31,Mortgage REITs,64,2026Q2,0.0
+Corporate Equity,30641,Federal Govt.,31,Broker/Dealers,66,2026Q2,0.0
+Corporate Equity,30641,Federal Govt.,31,Holding Companies,73,2026Q2,0.0
+Corporate Equity,30641,Federal Govt.,31,US-Chartered,76,2026Q2,0.0
+Corporate Equity,30641,Private Debt Funds,44,Nonfin Corp Bus,10,2026Q2,120910.0
+Corporate Equity,30641,Private Debt Funds,44,Rest of World,26,2026Q2,19574.7
+Corporate Equity,30641,Private Debt Funds,44,GSE and Agency,42,2026Q2,18.9
+Corporate Equity,30641,Private Debt Funds,44,Business Development Companies,45,2026Q2,413.5
+Corporate Equity,30641,Private Debt Funds,44,Interval and Tender Offer Funds,46,2026Q2,0.0
+Corporate Equity,30641,Private Debt Funds,44,Other Fin. Bus.,50,2026Q2,3543.2
+Corporate Equity,30641,Private Debt Funds,44,PC Ins.,51,2026Q2,2308.5
+Corporate Equity,30641,Private Debt Funds,44,Life Ins.,54,2026Q2,436.5
+Corporate Equity,30641,Private Debt Funds,44,Closed-End Funds,55,2026Q2,388.6
+Corporate Equity,30641,Private Debt Funds,44,ETFs,56,2026Q2,22879.3
+Corporate Equity,30641,Private Debt Funds,44,Mortgage REITs,64,2026Q2,114.9
+Corporate Equity,30641,Private Debt Funds,44,Broker/Dealers,66,2026Q2,342.5
+Corporate Equity,30641,Private Debt Funds,44,Holding Companies,73,2026Q2,6494.5
+Corporate Equity,30641,Private Debt Funds,44,US-Chartered,76,2026Q2,193.8
+Corporate Equity,30641,Business Development Companies,45,Nonfin Corp Bus,10,2026Q2,31370.6
+Corporate Equity,30641,Business Development Companies,45,Rest of World,26,2026Q2,5078.7
+Corporate Equity,30641,Business Development Companies,45,GSE and Agency,42,2026Q2,4.9
+Corporate Equity,30641,Business Development Companies,45,Business Development Companies,45,2026Q2,107.3
+Corporate Equity,30641,Business Development Companies,45,Interval and Tender Offer Funds,46,2026Q2,0.0
+Corporate Equity,30641,Business Development Companies,45,Other Fin. Bus.,50,2026Q2,919.3
+Corporate Equity,30641,Business Development Companies,45,PC Ins.,51,2026Q2,598.9
+Corporate Equity,30641,Business Development Companies,45,Life Ins.,54,2026Q2,113.3
+Corporate Equity,30641,Business Development Companies,45,Closed-End Funds,55,2026Q2,100.8
+Corporate Equity,30641,Business Development Companies,45,ETFs,56,2026Q2,5936.1
+Corporate Equity,30641,Business Development Companies,45,Mortgage REITs,64,2026Q2,29.8
+Corporate Equity,30641,Business Development Companies,45,Broker/Dealers,66,2026Q2,88.9
+Corporate Equity,30641,Business Development Companies,45,Holding Companies,73,2026Q2,1685.0
+Corporate Equity,30641,Business Development Companies,45,US-Chartered,76,2026Q2,50.3
+Corporate Equity,30641,Interval and Tender Offer Funds,46,Nonfin Corp Bus,10,2026Q2,101576.0
+Corporate Equity,30641,Interval and Tender Offer Funds,46,Rest of World,26,2026Q2,16444.6
+Corporate Equity,30641,Interval and Tender Offer Funds,46,GSE and Agency,42,2026Q2,15.9
+Corporate Equity,30641,Interval and Tender Offer Funds,46,Business Development Companies,45,2026Q2,347.4
+Corporate Equity,30641,Interval and Tender Offer Funds,46,Interval and Tender Offer Funds,46,2026Q2,0.0
+Corporate Equity,30641,Interval and Tender Offer Funds,46,Other Fin. Bus.,50,2026Q2,2976.6
+Corporate Equity,30641,Interval and Tender Offer Funds,46,PC Ins.,51,2026Q2,1939.3
+Corporate Equity,30641,Interval and Tender Offer Funds,46,Life Ins.,54,2026Q2,366.7
+Corporate Equity,30641,Interval and Tender Offer Funds,46,Closed-End Funds,55,2026Q2,326.5
+Corporate Equity,30641,Interval and Tender Offer Funds,46,ETFs,56,2026Q2,19220.8
+Corporate Equity,30641,Interval and Tender Offer Funds,46,Mortgage REITs,64,2026Q2,96.5
+Corporate Equity,30641,Interval and Tender Offer Funds,46,Broker/Dealers,66,2026Q2,287.8
+Corporate Equity,30641,Interval and Tender Offer Funds,46,Holding Companies,73,2026Q2,5456.0
+Corporate Equity,30641,Interval and Tender Offer Funds,46,US-Chartered,76,2026Q2,162.8
+Corporate Equity,30641,Other Fin. Bus.,50,Nonfin Corp Bus,10,2026Q2,0.0
+Corporate Equity,30641,Other Fin. Bus.,50,Rest of World,26,2026Q2,0.0
+Corporate Equity,30641,Other Fin. Bus.,50,GSE and Agency,42,2026Q2,0.0
+Corporate Equity,30641,Other Fin. Bus.,50,Business Development Companies,45,2026Q2,0.0
+Corporate Equity,30641,Other Fin. Bus.,50,Interval and Tender Offer Funds,46,2026Q2,0.0
+Corporate Equity,30641,Other Fin. Bus.,50,Other Fin. Bus.,50,2026Q2,0.0
+Corporate Equity,30641,Other Fin. Bus.,50,PC Ins.,51,2026Q2,0.0
+Corporate Equity,30641,Other Fin. Bus.,50,Life Ins.,54,2026Q2,0.0
+Corporate Equity,30641,Other Fin. Bus.,50,Closed-End Funds,55,2026Q2,0.0
+Corporate Equity,30641,Other Fin. Bus.,50,ETFs,56,2026Q2,0.0
+Corporate Equity,30641,Other Fin. Bus.,50,Mortgage REITs,64,2026Q2,0.0
+Corporate Equity,30641,Other Fin. Bus.,50,Broker/Dealers,66,2026Q2,0.0
+Corporate Equity,30641,Other Fin. Bus.,50,Holding Companies,73,2026Q2,0.0
+Corporate Equity,30641,Other Fin. Bus.,50,US-Chartered,76,2026Q2,0.0
+Corporate Equity,30641,PC Ins.,51,Nonfin Corp Bus,10,2026Q2,464833.6
+Corporate Equity,30641,PC Ins.,51,Rest of World,26,2026Q2,75254.0
+Corporate Equity,30641,PC Ins.,51,GSE and Agency,42,2026Q2,72.8
+Corporate Equity,30641,PC Ins.,51,Business Development Companies,45,2026Q2,1589.8
+Corporate Equity,30641,PC Ins.,51,Interval and Tender Offer Funds,46,2026Q2,0.0
+Corporate Equity,30641,PC Ins.,51,Other Fin. Bus.,50,2026Q2,13621.5
+Corporate Equity,30641,PC Ins.,51,PC Ins.,51,2026Q2,8874.8
+Corporate Equity,30641,PC Ins.,51,Life Ins.,54,2026Q2,1678.1
+Corporate Equity,30641,PC Ins.,51,Closed-End Funds,55,2026Q2,1494.0
+Corporate Equity,30641,PC Ins.,51,ETFs,56,2026Q2,87958.6
+Corporate Equity,30641,PC Ins.,51,Mortgage REITs,64,2026Q2,441.8
+Corporate Equity,30641,PC Ins.,51,Broker/Dealers,66,2026Q2,1316.9
+Corporate Equity,30641,PC Ins.,51,Holding Companies,73,2026Q2,24967.7
+Corporate Equity,30641,PC Ins.,51,US-Chartered,76,2026Q2,745.2
+Corporate Equity,30641,Life Ins.,54,Nonfin Corp Bus,10,2026Q2,586375.4
+Corporate Equity,30641,Life Ins.,54,Rest of World,26,2026Q2,94931.0
+Corporate Equity,30641,Life Ins.,54,GSE and Agency,42,2026Q2,91.9
+Corporate Equity,30641,Life Ins.,54,Business Development Companies,45,2026Q2,2005.6
+Corporate Equity,30641,Life Ins.,54,Interval and Tender Offer Funds,46,2026Q2,0.0
+Corporate Equity,30641,Life Ins.,54,Other Fin. Bus.,50,2026Q2,17183.2
+Corporate Equity,30641,Life Ins.,54,PC Ins.,51,2026Q2,11195.3
+Corporate Equity,30641,Life Ins.,54,Life Ins.,54,2026Q2,2116.9
+Corporate Equity,30641,Life Ins.,54,Closed-End Funds,55,2026Q2,1884.7
+Corporate Equity,30641,Life Ins.,54,ETFs,56,2026Q2,110957.5
+Corporate Equity,30641,Life Ins.,54,Mortgage REITs,64,2026Q2,557.3
+Corporate Equity,30641,Life Ins.,54,Broker/Dealers,66,2026Q2,1661.2
+Corporate Equity,30641,Life Ins.,54,Holding Companies,73,2026Q2,31496.1
+Corporate Equity,30641,Life Ins.,54,US-Chartered,76,2026Q2,940.0
+Corporate Equity,30641,Closed-End Funds,55,Nonfin Corp Bus,10,2026Q2,61057.8
+Corporate Equity,30641,Closed-End Funds,55,Rest of World,26,2026Q2,42964.9
+Corporate Equity,30641,Closed-End Funds,55,GSE and Agency,42,2026Q2,9.6
+Corporate Equity,30641,Closed-End Funds,55,Business Development Companies,45,2026Q2,208.8
+Corporate Equity,30641,Closed-End Funds,55,Interval and Tender Offer Funds,46,2026Q2,0.0
+Corporate Equity,30641,Closed-End Funds,55,Other Fin. Bus.,50,2026Q2,1789.2
+Corporate Equity,30641,Closed-End Funds,55,PC Ins.,51,2026Q2,1165.7
+Corporate Equity,30641,Closed-End Funds,55,Life Ins.,54,2026Q2,220.4
+Corporate Equity,30641,Closed-End Funds,55,Closed-End Funds,55,2026Q2,196.2
+Corporate Equity,30641,Closed-End Funds,55,ETFs,56,2026Q2,11553.7
+Corporate Equity,30641,Closed-End Funds,55,Mortgage REITs,64,2026Q2,58.0
+Corporate Equity,30641,Closed-End Funds,55,Broker/Dealers,66,2026Q2,173.0
+Corporate Equity,30641,Closed-End Funds,55,Holding Companies,73,2026Q2,3279.6
+Corporate Equity,30641,Closed-End Funds,55,US-Chartered,76,2026Q2,97.9
+Corporate Equity,30641,ETFs,56,Nonfin Corp Bus,10,2026Q2,6922878.2
+Corporate Equity,30641,ETFs,56,Rest of World,26,2026Q2,3748346.5
+Corporate Equity,30641,ETFs,56,GSE and Agency,42,2026Q2,1085.0
+Corporate Equity,30641,ETFs,56,Business Development Companies,45,2026Q2,23678.0
+Corporate Equity,30641,ETFs,56,Interval and Tender Offer Funds,46,2026Q2,0.0
+Corporate Equity,30641,ETFs,56,Other Fin. Bus.,50,2026Q2,202868.9
+Corporate Equity,30641,ETFs,56,PC Ins.,51,2026Q2,132174.4
+Corporate Equity,30641,ETFs,56,Life Ins.,54,2026Q2,24993.0
+Corporate Equity,30641,ETFs,56,Closed-End Funds,55,2026Q2,22251.0
+Corporate Equity,30641,ETFs,56,ETFs,56,2026Q2,1309988.4
+Corporate Equity,30641,ETFs,56,Mortgage REITs,64,2026Q2,6579.3
+Corporate Equity,30641,ETFs,56,Broker/Dealers,66,2026Q2,19612.2
+Corporate Equity,30641,ETFs,56,Holding Companies,73,2026Q2,371850.0
+Corporate Equity,30641,ETFs,56,US-Chartered,76,2026Q2,11098.1
+Corporate Equity,30641,Pensions,59,Nonfin Corp Bus,10,2026Q2,6185841.0
+Corporate Equity,30641,Pensions,59,Rest of World,26,2026Q2,2093840.2
+Corporate Equity,30641,Pensions,59,GSE and Agency,42,2026Q2,969.5
+Corporate Equity,30641,Pensions,59,Business Development Companies,45,2026Q2,21157.1
+Corporate Equity,30641,Pensions,59,Interval and Tender Offer Funds,46,2026Q2,0.0
+Corporate Equity,30641,Pensions,59,Other Fin. Bus.,50,2026Q2,181270.6
+Corporate Equity,30641,Pensions,59,PC Ins.,51,2026Q2,118102.6
+Corporate Equity,30641,Pensions,59,Life Ins.,54,2026Q2,22332.2
+Corporate Equity,30641,Pensions,59,Closed-End Funds,55,2026Q2,19882.1
+Corporate Equity,30641,Pensions,59,ETFs,56,2026Q2,1170521.8
+Corporate Equity,30641,Pensions,59,Mortgage REITs,64,2026Q2,5878.9
+Corporate Equity,30641,Pensions,59,Broker/Dealers,66,2026Q2,17524.2
+Corporate Equity,30641,Pensions,59,Holding Companies,73,2026Q2,332261.4
+Corporate Equity,30641,Pensions,59,US-Chartered,76,2026Q2,9916.6
+Corporate Equity,30641,Hedge Funds,62,Nonfin Corp Bus,10,2026Q2,616851.5
+Corporate Equity,30641,Hedge Funds,62,Rest of World,26,2026Q2,99864.9
+Corporate Equity,30641,Hedge Funds,62,GSE and Agency,42,2026Q2,96.7
+Corporate Equity,30641,Hedge Funds,62,Business Development Companies,45,2026Q2,2109.8
+Corporate Equity,30641,Hedge Funds,62,Interval and Tender Offer Funds,46,2026Q2,0.0
+Corporate Equity,30641,Hedge Funds,62,Other Fin. Bus.,50,2026Q2,18076.3
+Corporate Equity,30641,Hedge Funds,62,PC Ins.,51,2026Q2,11777.2
+Corporate Equity,30641,Hedge Funds,62,Life Ins.,54,2026Q2,2227.0
+Corporate Equity,30641,Hedge Funds,62,Closed-End Funds,55,2026Q2,1982.6
+Corporate Equity,30641,Hedge Funds,62,ETFs,56,2026Q2,116724.3
+Corporate Equity,30641,Hedge Funds,62,Mortgage REITs,64,2026Q2,586.2
+Corporate Equity,30641,Hedge Funds,62,Broker/Dealers,66,2026Q2,1747.5
+Corporate Equity,30641,Hedge Funds,62,Holding Companies,73,2026Q2,33133.1
+Corporate Equity,30641,Hedge Funds,62,US-Chartered,76,2026Q2,988.9
+Corporate Equity,30641,Mutual Funds,65,Nonfin Corp Bus,10,2026Q2,12676145.2
+Corporate Equity,30641,Mutual Funds,65,Rest of World,26,2026Q2,2052199.3
+Corporate Equity,30641,Mutual Funds,65,GSE and Agency,42,2026Q2,1986.6
+Corporate Equity,30641,Mutual Funds,65,Business Development Companies,45,2026Q2,43355.6
+Corporate Equity,30641,Mutual Funds,65,Interval and Tender Offer Funds,46,2026Q2,0.0
+Corporate Equity,30641,Mutual Funds,65,Other Fin. Bus.,50,2026Q2,371463.3
+Corporate Equity,30641,Mutual Funds,65,PC Ins.,51,2026Q2,242018.1
+Corporate Equity,30641,Mutual Funds,65,Life Ins.,54,2026Q2,45763.5
+Corporate Equity,30641,Mutual Funds,65,Closed-End Funds,55,2026Q2,40742.8
+Corporate Equity,30641,Mutual Funds,65,ETFs,56,2026Q2,2398655.9
+Corporate Equity,30641,Mutual Funds,65,Mortgage REITs,64,2026Q2,12047.1
+Corporate Equity,30641,Mutual Funds,65,Broker/Dealers,66,2026Q2,35910.9
+Corporate Equity,30641,Mutual Funds,65,Holding Companies,73,2026Q2,680876.5
+Corporate Equity,30641,Mutual Funds,65,US-Chartered,76,2026Q2,20321.2
+Corporate Equity,30641,Broker/Dealers,66,Nonfin Corp Bus,10,2026Q2,123515.2
+Corporate Equity,30641,Broker/Dealers,66,Rest of World,26,2026Q2,19996.4
+Corporate Equity,30641,Broker/Dealers,66,GSE and Agency,42,2026Q2,19.4
+Corporate Equity,30641,Broker/Dealers,66,Business Development Companies,45,2026Q2,422.5
+Corporate Equity,30641,Broker/Dealers,66,Interval and Tender Offer Funds,46,2026Q2,0.0
+Corporate Equity,30641,Broker/Dealers,66,Other Fin. Bus.,50,2026Q2,3619.5
+Corporate Equity,30641,Broker/Dealers,66,PC Ins.,51,2026Q2,2358.2
+Corporate Equity,30641,Broker/Dealers,66,Life Ins.,54,2026Q2,445.9
+Corporate Equity,30641,Broker/Dealers,66,Closed-End Funds,55,2026Q2,397.0
+Corporate Equity,30641,Broker/Dealers,66,ETFs,56,2026Q2,23372.3
+Corporate Equity,30641,Broker/Dealers,66,Mortgage REITs,64,2026Q2,117.4
+Corporate Equity,30641,Broker/Dealers,66,Broker/Dealers,66,2026Q2,349.9
+Corporate Equity,30641,Broker/Dealers,66,Holding Companies,73,2026Q2,6634.4
+Corporate Equity,30641,Broker/Dealers,66,US-Chartered,76,2026Q2,198.0
+Corporate Equity,30641,Monetary Authority,71,Nonfin Corp Bus,10,2026Q2,0.0
+Corporate Equity,30641,Monetary Authority,71,Rest of World,26,2026Q2,0.0
+Corporate Equity,30641,Monetary Authority,71,GSE and Agency,42,2026Q2,0.0
+Corporate Equity,30641,Monetary Authority,71,Business Development Companies,45,2026Q2,0.0
+Corporate Equity,30641,Monetary Authority,71,Interval and Tender Offer Funds,46,2026Q2,0.0
+Corporate Equity,30641,Monetary Authority,71,Other Fin. Bus.,50,2026Q2,0.0
+Corporate Equity,30641,Monetary Authority,71,PC Ins.,51,2026Q2,0.0
+Corporate Equity,30641,Monetary Authority,71,Life Ins.,54,2026Q2,0.0
+Corporate Equity,30641,Monetary Authority,71,Closed-End Funds,55,2026Q2,0.0
+Corporate Equity,30641,Monetary Authority,71,ETFs,56,2026Q2,0.0
+Corporate Equity,30641,Monetary Authority,71,Mortgage REITs,64,2026Q2,0.0
+Corporate Equity,30641,Monetary Authority,71,Broker/Dealers,66,2026Q2,0.0
+Corporate Equity,30641,Monetary Authority,71,Holding Companies,73,2026Q2,0.0
+Corporate Equity,30641,Monetary Authority,71,US-Chartered,76,2026Q2,0.0
+Corporate Equity,30641,FBOs,75,Nonfin Corp Bus,10,2026Q2,0.0
+Corporate Equity,30641,FBOs,75,Rest of World,26,2026Q2,0.0
+Corporate Equity,30641,FBOs,75,GSE and Agency,42,2026Q2,0.0
+Corporate Equity,30641,FBOs,75,Business Development Companies,45,2026Q2,0.0
+Corporate Equity,30641,FBOs,75,Interval and Tender Offer Funds,46,2026Q2,0.0
+Corporate Equity,30641,FBOs,75,Other Fin. Bus.,50,2026Q2,0.0
+Corporate Equity,30641,FBOs,75,PC Ins.,51,2026Q2,0.0
+Corporate Equity,30641,FBOs,75,Life Ins.,54,2026Q2,0.0
+Corporate Equity,30641,FBOs,75,Closed-End Funds,55,2026Q2,0.0
+Corporate Equity,30641,FBOs,75,ETFs,56,2026Q2,0.0
+Corporate Equity,30641,FBOs,75,Mortgage REITs,64,2026Q2,0.0
+Corporate Equity,30641,FBOs,75,Broker/Dealers,66,2026Q2,0.0
+Corporate Equity,30641,FBOs,75,Holding Companies,73,2026Q2,0.0
+Corporate Equity,30641,FBOs,75,US-Chartered,76,2026Q2,0.0
+Corporate Equity,30641,US-Chartered,76,Nonfin Corp Bus,10,2026Q2,69754.8
+Corporate Equity,30641,US-Chartered,76,Rest of World,26,2026Q2,11292.9
+Corporate Equity,30641,US-Chartered,76,GSE and Agency,42,2026Q2,10.9
+Corporate Equity,30641,US-Chartered,76,Business Development Companies,45,2026Q2,238.6
+Corporate Equity,30641,US-Chartered,76,Interval and Tender Offer Funds,46,2026Q2,0.0
+Corporate Equity,30641,US-Chartered,76,Other Fin. Bus.,50,2026Q2,2044.1
+Corporate Equity,30641,US-Chartered,76,PC Ins.,51,2026Q2,1331.8
+Corporate Equity,30641,US-Chartered,76,Life Ins.,54,2026Q2,251.8
+Corporate Equity,30641,US-Chartered,76,Closed-End Funds,55,2026Q2,224.2
+Corporate Equity,30641,US-Chartered,76,ETFs,56,2026Q2,13199.4
+Corporate Equity,30641,US-Chartered,76,Mortgage REITs,64,2026Q2,66.3
+Corporate Equity,30641,US-Chartered,76,Broker/Dealers,66,2026Q2,197.6
+Corporate Equity,30641,US-Chartered,76,Holding Companies,73,2026Q2,3746.8
+Corporate Equity,30641,US-Chartered,76,US-Chartered,76,2026Q2,111.8
+Mutual Fund Shares,30642,Nonfin Corp Bus,10,Mutual Funds,65,2026Q2,454276.0
+Mutual Fund Shares,30642,Households,15,Mutual Funds,65,2026Q2,14412656.0
+Mutual Fund Shares,30642,State/Local Govt.,21,Mutual Funds,65,2026Q2,71726.0
+Mutual Fund Shares,30642,Rest of World,26,Mutual Funds,65,2026Q2,1915666.0
+Mutual Fund Shares,30642,Credit Unions,47,Mutual Funds,65,2026Q2,4270.0
+Mutual Fund Shares,30642,PC Ins.,51,Mutual Funds,65,2026Q2,46270.0
+Mutual Fund Shares,30642,Life Ins.,54,Mutual Funds,65,2026Q2,1728552.0
+Mutual Fund Shares,30642,Pensions,59,Mutual Funds,65,2026Q2,6641196.0
+Mutual Fund Shares,30642,Hedge Funds,62,Mutual Funds,65,2026Q2,24582.0
+Mutual Fund Shares,30642,US-Chartered,76,Mutual Funds,65,2026Q2,20459.0
+Corporate Equity,30641,Nonfin Corp Bus,10,Total,89,2026Q2,3866853.0
+Mutual Fund Shares,30642,Nonfin Corp Bus,10,Total,89,2026Q2,454276.0
+Corporate Equity,30641,Households,15,Total,89,2026Q2,52119174.1
+Mutual Fund Shares,30642,Households,15,Total,89,2026Q2,14412656.0
+Corporate Equity,30641,State/Local Govt.,21,Total,89,2026Q2,149447.1
+Mutual Fund Shares,30642,State/Local Govt.,21,Total,89,2026Q2,71726.0
+Corporate Equity,30641,Rest of World,26,Total,89,2026Q2,22210666.8
+Mutual Fund Shares,30642,Rest of World,26,Total,89,2026Q2,1915666.0
+Corporate Equity,30641,Federal Govt.,31,Total,89,2026Q2,512682.0
+Corporate Equity,30641,Private Debt Funds,44,Total,89,2026Q2,177618.9
+Corporate Equity,30641,Business Development Companies,45,Total,89,2026Q2,46083.9
+Corporate Equity,30641,Interval and Tender Offer Funds,46,Total,89,2026Q2,149216.9
+Mutual Fund Shares,30642,Credit Unions,47,Total,89,2026Q2,4270.0
+Corporate Equity,30641,Other Fin. Bus.,50,Total,89,2026Q2,0.0
+Corporate Equity,30641,PC Ins.,51,Total,89,2026Q2,682848.8
+Mutual Fund Shares,30642,PC Ins.,51,Total,89,2026Q2,46270.0
+Corporate Equity,30641,Life Ins.,54,Total,89,2026Q2,861396.1
+Mutual Fund Shares,30642,Life Ins.,54,Total,89,2026Q2,1728552.0
+Corporate Equity,30641,Closed-End Funds,55,Total,89,2026Q2,122774.8
+Corporate Equity,30641,ETFs,56,Total,89,2026Q2,12797403.0
+Corporate Equity,30641,Pensions,59,Total,89,2026Q2,10179498.2
+Mutual Fund Shares,30642,Pensions,59,Total,89,2026Q2,6641196.0
+Corporate Equity,30641,Hedge Funds,62,Total,89,2026Q2,906166.0
+Mutual Fund Shares,30642,Hedge Funds,62,Total,89,2026Q2,24582.0
+Corporate Equity,30641,Mutual Funds,65,Total,89,2026Q2,18621486.0
+Corporate Equity,30641,Broker/Dealers,66,Total,89,2026Q2,181446.1
+Corporate Equity,30641,Monetary Authority,71,Total,89,2026Q2,0.0
+Corporate Equity,30641,FBOs,75,Total,89,2026Q2,0.0
+Corporate Equity,30641,US-Chartered,76,Total,89,2026Q2,102471.0
+Mutual Fund Shares,30642,US-Chartered,76,Total,89,2026Q2,20459.0
+Corporate Equity,30641,Total,89,Nonfin Corp Bus,10,2026Q2,83050847.1
+Corporate Equity,30641,Total,89,Rest of World,26,2026Q2,14442537.9
+Corporate Equity,30641,Total,89,GSE and Agency,42,2026Q2,456787.9
+Corporate Equity,30641,Total,89,Business Development Companies,45,2026Q2,283819.1
+Corporate Equity,30641,Total,89,Interval and Tender Offer Funds,46,2026Q2,264362.0
+Corporate Equity,30641,Total,89,Other Fin. Bus.,50,2026Q2,2431713.1
+Corporate Equity,30641,Total,89,PC Ins.,51,2026Q2,1584324.9
+Corporate Equity,30641,Total,89,Life Ins.,54,2026Q2,299581.9
+Corporate Equity,30641,Total,89,Closed-End Funds,55,2026Q2,266714.8
+Corporate Equity,30641,Total,89,ETFs,56,2026Q2,15702340.0
+Corporate Equity,30641,Total,89,Mortgage REITs,64,2026Q2,78863.9
+Mutual Fund Shares,30642,Total,89,Mutual Funds,65,2026Q2,25319653.0
+Corporate Equity,30641,Total,89,Broker/Dealers,66,2026Q2,235084.1
+Corporate Equity,30641,Total,89,Holding Companies,73,2026Q2,4457227.1
+Corporate Equity,30641,Total,89,US-Chartered,76,2026Q2,133028.9

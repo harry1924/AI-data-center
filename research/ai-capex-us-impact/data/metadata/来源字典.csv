@@ -1,0 +1,25 @@
+指标ID,中文名称,机构,URL,定位,资料时间或版本,频率和单位,属性,用途和转换,状态
+S01,AI建设公开数据,美联储,https://www.federalreserve.gov/econres/notes/feds-notes/the-ai-buildout-and-the-economy-publicly-available-data-to-assess-ais-impact-20260717.html,图4至图7及附录,2026-07-17,混合,披露观测和作者估计,全球购置不可作为美国AI投资，增长贡献为实际环比折年百分点,下载并重算
+S02,AI与美国经济证据,美联储,https://www.federalreserve.gov/econres/feds/files/2026074pap.pdf,印刷页5-6图2,2026-11,季度名义折年十亿美元,外部预测,年度取四个SAAR均值，管线转为核心的比例另列,已核验和近似读图
+S03,Barr金融稳定演讲,美联储,https://www.federalreserve.gov/newsevents/speech/barr20261116a.htm,Potential vulnerabilities,2026-11-16,名义存量,演讲引用估计,最大未折现名义承诺按类型去重，不作预期损失,已核验
+S03b,金融稳定报告,美联储,https://www.federalreserve.gov/publications/files/financial-stability-report-20261113.pdf,Box 2.2图B与印刷页23-25,2026-11,百分比和名义存量,官方数据与估计,历史累计资本支出与公开债务发行占GDP,已核验
+S04,WEO Scenario C,IMF,https://www.imf.org/-/media/files/publications/weo/2026/october/english/text.pdf,Box 1.2印刷页27-30和图1.2.2,2026-10,年度实际GDP水平%,外部模拟,政策内生，不加到本模型，图形矢量恢复,已对照
+S05,财富异质性,美联储,https://www.federalreserve.gov/econres/notes/feds-notes/wealth-heterogeneity-and-consumer-spending-20250805.html,表1/表2和第5节,2025-08-05,年度财富和收入MPC,文献估计,按资产区分总财富和股票，季度财富流量系数除4,已核验
+S06,股票财富效应,AER,https://www.aeaweb.org/articles?id=10.1257/aer.20200208,摘要和正文,2021-05,股票财富年度MPC,文献估计,3.2美分每美元的外部锚，按模型滞后传导,已取论文及附录，未独立重估
+S07,FCI-G,美联储,https://www.federalreserve.gov/econres/notes/feds-notes/a-new-index-to-measure-us-financial-conditions-20230630.html,表1和官方CSV,2026-11-20版,近一年增长百分点,官方模型输出,股票使用对数变化，BBB收益率假定国债利率固定,已核验原始分量与脉冲
+S08,FRB/US,美联储,https://www.federalreserve.gov/econres/us-models-about.htm,PyFRB/US 1.1.1及LONGBASE,2026-10-13基线,季度GDP水平%,模型重跑,通用企业固定投资和财富金融外溢对照,已重跑
+S09,固定资产口径,BEA,https://www.bea.gov/resources/learning-center/definitions-and-introduction-fixed-assets,Definitions,截至日可见,概念,资料,租赁、土地与设备按经济归属处理,已纳入边界
+S10,工程完成额,Census,https://www.census.gov/construction/c30/definitions.html,Value Put in Place,截至日可见,当期工程支出,资料,工程款与租赁合同金额分开，单体电气设施不重记,已纳入边界
+S11,国内投入产出,BEA,https://www.bea.gov/industry/input-output-accounts-data,After redefinitions Use / Import / IxC domestic requirements,2017细表与2026-09-29年度更新,生产者价和购买者价,官方数据加估算,购买者楔与行业映射在io目录,已下载与计算
+S12,国内就业需求,BLS,https://www.bls.gov/emp/data/emp-requirements.htm,NOMINAL_DOMEMPREQ_2025,2025,2025年美元每百万岗位数,官方数据加映射,直接乘国内最终需求，工资用BEA，换至2027价用1.067,已下载与计算
+S13,链式美元,BEA,https://www.bea.gov/help/glossary/chained-dollar-estimates,定义,截至日可见,概念,资料,用共同基准价，水平和SAAR分别换算,已纳入口径
+S14,实际GDP和消费,BEA经FRED,https://fred.stlouisfed.org/series/GDPC1,GDPC1与GDP及PCECC96 / NIPA 1.1.5/1.1.6,2026-11-25三季二次估计期,季度SAAR十亿美元,观测,用GDP隐含价格换为共同价格基准，再除4,已保存序列
+S15,非农就业,BLS经FRED,https://fred.stlouisfed.org/series/PAYEMS,CES,2026-10观察期,月度季调千人,观测,就业仅用于宏观尺度锚,已保存序列
+S16,住户股票穿透,美联储,https://www.federalreserve.gov/releases/z1/20260911/,Z.1 S1M.e.b和FWTW,2026Q2/2026-09-11,季度名义十亿美元,观测与研究者穿透,居民最终敞口，剔除境外持有人、私募股权和非营利估计,已下载与计算
+S17,股权持仓分布,美联储,https://www.federalreserve.gov/releases/z1/dataviz/dfa/,DFA by income dfa.zip,2026Q2,季度存量,官方估计,家庭收入组代理，用不同直接及间接权重,已下载
+S18,宏观增长与价格,CBO,https://www.cbo.gov/publication/61882,2026-2036经济展望表2-1,2026-02,实际GDP增速和价格,外部预测,1.8%作为中期增速参考，历史锚点自行拼接,已核验
+S19,公司现金购置及租赁,SEC,https://data.sec.gov/api/xbrl/companyfacts/,各CIK与accession见桥表,截至2026-12-04,季度名义十亿美元,企业披露,累计值按财年差分，留实际截止日，不补美国归属,7家公司已取
+S20,国际投资头寸,BEA,https://apps.bea.gov/iTable/?ReqID=22,表1.3 第11与43行,2026Q2,季度市值十亿美元,官方观测,海外敞口独立校验，跨表差额保留,已取
+S21,美国持有外国证券,Treasury TIC,https://home.treasury.gov/data/treasury-international-capital-tic-system-home-page/tic-forms-instructions/securities-b-portfolio-holdings-surveys,2025 SHC 表A6 p72,2025-12-31,年末市值,官方观测,用外国普通股占比缩放FWTW海外敞口,已取
+S22,历史IT投资,BEA,https://apps.bea.gov/iTable/?reqid=19,NIPA 1.1.5及5.3.1/5.3.5/5.3.6,2026-11-25,季度年率与占比%,观测,逾1995-2026全样本，保留宽口径,已下载
+S23,历史信用,Baa与国债经FRED,https://fred.stlouisfed.org/series/BAA10Y,BAA10Y,2026Q3截止,百分点,观测,仅历史校准，评级期限构成会变,已取
