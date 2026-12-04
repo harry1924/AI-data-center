@@ -682,7 +682,9 @@ def get_svg(figure):
         f'<text x="300" y="19" data-chart-role="title">{escape(figure.title)}</text>',
     ]
     widths = [sum(14.11 if ord(ch) > 127 else 8 for ch in curve.label) + 35 for curve in figure.curves]
-    start = (600 - sum(widths) - 15 * max(0, len(widths) - 1)) / 2
+    gaps = max(0, len(widths) - 1)
+    legend_gap = min(15, max(0, (584 - sum(widths)) / max(1, gaps)))
+    start = (600 - sum(widths) - legend_gap * gaps) / 2
     for i, curve in enumerate(figure.curves):
         dash = DASH_ARRAY[curve.dash]
         if figure.kind == "column":
@@ -691,7 +693,7 @@ def get_svg(figure):
             chunks.append(line(start, 43, start + 25, 43, "legend",
                                f'stroke="{curve.color}" stroke-width="2.65" stroke-dasharray="{dash or "none"}"'))
         chunks.append(f'<text x="{start + 31:.2f}" y="48">{escape(curve.label)}</text>')
-        start += widths[i] + 15
+        start += widths[i] + legend_gap
     axis_mid = left - 12 - max(len(f"{tick:.{digits}f}") for tick in ticks) * 4
     axis_mid = max(axis_mid, 8 + len(figure.unit) * 7.1)
     chunks.append(f'<text x="{axis_mid:.1f}" y="68" text-anchor="middle">{escape(figure.unit)}</text>')

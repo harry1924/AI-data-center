@@ -12,7 +12,7 @@ PNG margins LTRB: F14a 20 10 11 10
 PNG margins LTRB: F11b 20 11 10 14
 PNG margins LTRB: F05a 21 11 11 8
 PNG margins LTRB: F09b 21 10 11 10
-PNG margins LTRB: F11e 0 11 10 14
+PNG margins LTRB: F11e 6 11 10 14
 PNG margins LTRB: F07a 20 10 8 8
 PNG margins LTRB: F03c 7 11 11 14
 PNG margins LTRB: F03d 14 11 11 8
@@ -47,3 +47,4 @@ PNG margins LTRB: F12b 15 11 11 8
 PNG margins LTRB: F16b 14 11 10 14
 PNG margins LTRB: F11c 20 11 11 8
 offline request types: {('http', 'document')} page errors: []
+F11e SVG legend sample starts: 8.00, 147.41, 300.93, 440.34; all within the canvas.
