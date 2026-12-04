@@ -77,15 +77,15 @@ class Sheet:
 QUARTER_METRICS = ['baseline_gdp','investment','asset_construction','asset_equipment','asset_software',
  'asset_power','imports','inventory','first_round','checks_expenditure','wealth_target','wealth_pce',
  'wealth','credit','confidence','local','reallocation','capital_stock','productivity','other',
- 'policy_effect','income','gdp_gap','labor_income','tax','pce_gap','jobs_k','gdp_level_pct','gdp_saar_pp','price_gap_nominal','service_pce','service_exports','service_va','capital_structure','capital_equipment','capital_software','capital_power','deferred_balance','first_round_labor','first_round_jobs','consumption_imports','io_direct_imports','io_intermediate_imports','io_nonproduced_gap','io_independent_residual']
+ 'policy_effect','income','gdp_gap','labor_income','tax','pce_gap','jobs_k','gdp_level_pct','gdp_saar_pp','price_gap_nominal','service_pce','service_exports','service_va','capital_structure','capital_equipment','capital_software','capital_power','deferred_balance','first_round_labor','first_round_jobs','consumption_imports','io_direct_imports','io_intermediate_imports','io_nonproduced_gap','io_independent_residual','physical_resource_va']
 ANNUAL_METRICS = ['investment','first_round','wealth','credit','income','policy_effect','other',
  'gdp_gap','gdp_growth_pp','pce_gap','jobs_k','gdp_level_pct','baseline_gdp','imports','inventory',
- 'wealth_pce','confidence','local','reallocation','productivity','price_gap_nominal','service_pce','service_exports','service_va','deferred_balance','capital_stock','io_direct_imports','io_intermediate_imports','io_nonproduced_gap','io_independent_residual']
+ 'wealth_pce','confidence','local','reallocation','productivity','price_gap_nominal','service_pce','service_exports','service_va','deferred_balance','capital_stock','io_direct_imports','io_intermediate_imports','io_nonproduced_gap','io_independent_residual','physical_resource_va','first_round_labor','first_round_jobs']
 LABELS = dict(zip(QUARTER_METRICS,['基准GDP季度流量','固定投资差','土建','设备','软件研发','电力',
  '隐含进口及边界差','存货差','首轮国内增加值','支出法差额','财富消费目标','财富消费差',
  '财富GDP贡献','信用','信心','地方需求','再配置','新增资本存量差','生产率',
  '其他渠道合计','政策','工资消费GDP贡献','GDP差','劳动收入差','直接税差',
- '消费差','就业差（千人）','GDP水平差（%）','GDP环比折年增速差（百分点）','名义投资价格差','存量服务居民消费','存量服务出口','存量服务GDP贡献','建筑资本存量差','设备资本存量差','软件资本存量差','电力资本存量差','期末递延投资余额','首轮劳动报酬','首轮就业（千人）','消费进口差','进口矩阵直接进口','进口矩阵间接进口','二手及非生产资产边界','独立支出法残差']))
+ '消费差','就业差（千人）','GDP水平差（%）','GDP环比折年增速差（百分点）','名义投资价格差','存量服务居民消费','存量服务出口','存量服务GDP贡献','建筑资本存量差','设备资本存量差','软件资本存量差','电力资本存量差','期末递延投资余额','首轮劳动报酬','首轮就业（千人）','消费进口差','进口矩阵直接进口','进口矩阵间接进口','二手及非生产资产边界','独立支出法残差','物理资源变动对应增加值代理']))
 LABELS['gdp_growth_pp'] = 'GDP年度增速差（百分点）'
 
 def project(baseline, last, equity, spreads, investment, efficiency, price, p, responsive, save=None,
@@ -119,10 +119,12 @@ def project(baseline, last, equity, spreads, investment, efficiency, price, p, r
         intermediate_imports = io_flow('io_intermediate_import')
         nonproduced = io_flow('io_nonproduced')
         independent_residual = q+inventory-direct_imports-intermediate_imports-nonproduced-first
-        first_labor = sum(a*w for a,w in zip(assets,sector_labor))+inventory*sector_labor[1]
-        first_jobs = 4*(sum(a*w for a,w in zip(assets,sector_jobs))+inventory*sector_jobs[1])
-        if quality_only:
-            first_labor, first_jobs = 0, 0
+        # The physical-input proxy shares the investment mix and stock timing
+        # in the standard scenario. A pure quality gain holds both fixed.
+        physical_assets, physical_inventory = ([0]*len(assets), 0) if quality_only else (assets, inventory)
+        physical_resource_va = sum(a*w for a,w in zip(physical_assets,shares))+physical_inventory*shares[1]
+        first_labor = sum(a*w for a,w in zip(physical_assets,sector_labor))+physical_inventory*sector_labor[1]
+        first_jobs = 4*(sum(a*w for a,w in zip(physical_assets,sector_jobs))+physical_inventory*sector_jobs[1])
         wage_adjustment = first_labor-labor*first
         wealth_target = -p['equity_quarter_decay']**t*250*(
             equity*sum(w*m for w,m in zip(p['household_equity'],p['mpc_wealth']))+
@@ -135,7 +137,7 @@ def project(baseline, last, equity, spreads, investment, efficiency, price, p, r
             for i,w in enumerate(p['credit_weights']) if t>=i)
         confidence = -equity*p['confidence_per_stock_100pct']*p['equity_quarter_decay']**t
         local = p['local_per_construction_gap']*lag('asset_construction',2)
-        reallocation = -lag('first_round',4)*p['flex_reallocation']
+        reallocation = -lag('physical_resource_va',4)*p['flex_reallocation']
         capital_parts = [lag(k)*(1-d)+a for k,d,a in zip(
             ('capital_structure','capital_equipment','capital_software','capital_power'),p['asset_depreciation_q'],assets)]
         capital = sum(capital_parts)
@@ -161,7 +163,7 @@ def project(baseline, last, equity, spreads, investment, efficiency, price, p, r
                   first_jobs+(gdp-first)*4*p['employment_per_va'],100*gdp/baseline[t],saar,price[t],
                   service_pce,service_export,service_va,*capital_parts,deferred_balance,
                   first_labor,first_jobs,(income_c+wealth_c)*(1-domestic_c)+service_pce*(1-p['service_pce_domestic']),
-                  direct_imports,intermediate_imports,nonproduced,independent_residual]))
+                  direct_imports,intermediate_imports,nonproduced,independent_residual,physical_resource_va]))
         outputs.append(save(t,row) if save else row)
     return outputs
 
@@ -174,6 +176,7 @@ def annualize(q, previous_year):
         a['deferred_balance'] = window[-1]['deferred_balance']
         a['capital_stock'] = window[-1]['capital_stock']
         a['jobs_k'] = a['jobs_k']/4
+        a['first_round_jobs'] = a['first_round_jobs']/4
         a['gdp_level_pct'] = a['gdp_gap']/a['baseline_gdp']*100
         prev_gap = rows[-1]['gdp_gap'] if rows else 0
         prev_base = rows[-1]['baseline_gdp'] if rows else previous_year
@@ -221,7 +224,7 @@ def val(x):
 def main(root):
     data_dir = root/'data'
     VERSION = version(data_dir)
-    (data_dir/'run_metadata.json').write_text(json.dumps(dict(parameter_version=VERSION,generated_at=STAMP+' UTC')))
+    (data_dir/'run_metadata.json').write_text(json.dumps(dict(parameter_version=VERSION,model_revision='R2-01/R2-02',generated_at=STAMP+' UTC')))
     params = json.loads((data_dir/'parameters/core.json').read_text())
     scenarios = read(data_dir/'parameters/scenarios.csv')
     macro = read(data_dir/'raw/macro_quarterly.csv')

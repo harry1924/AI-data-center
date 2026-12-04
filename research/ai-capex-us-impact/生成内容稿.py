@@ -36,6 +36,27 @@ def table():
             out.append('| '+' | '.join([labels[sc],label,*values])+' |')
     return '\n'.join(out)
 
+def equipment_report():
+    sample=rows(ROOT/'data/equipment_sensitivity.csv')
+    fixed=[row for row in sample if row['policy']=='fixed' and row['year']=='2027'
+           and row['physical_equipment_unchanged']=='False']
+    linked='／'.join(f"{float(row['jobs_k']):.1f}" for row in fixed)
+    first='／'.join(f"{float(row['first_round_jobs']):.1f}" for row in fixed)
+    summary=('**设备降价后的岗位增量取决于物理投入。** 2027年政策固定且实际设备投入与劳动同比变化时，'
+             f'两种降价幅度的首轮岗位增{first}千人，总岗位增{linked}千人。'
+             '物理数量及安装工时固定时，首轮岗位均为零，首年总岗位也为零。政策和收入反馈可改变总岗位。')
+    headings='| 降速 | 政策 | 投入假设 | 实际投资差 | 价格项 | 名义缺口 | 首轮岗位差 | 反馈岗位差 | 总岗位差 |'
+    table=[headings,'|---|---|---|---:|---:|---:|---:|---:|---:|']
+    for case in ('efficiency','efficiency20'):
+        for policy in ('fixed','response'):
+            for held in ('False','True'):
+                chosen=[row for row in sample if (row['case'],row['policy'],row['physical_equipment_unchanged'])==(case,policy,held)]
+                keys=('investment','price_gap_nominal','target_nominal_investment_gap','first_round_jobs','feedback_jobs_k','jobs_k')
+                values=[' / '.join(f"{float(row[key])+0:.2f}" for row in chosen) for key in keys]
+                table.append('| '+' | '.join(['10点' if case=='efficiency' else '20点','固定' if policy=='fixed' else '响应',
+                    '实际设备投入与劳动同比变化' if held=='False' else '物理数量及安装工时不变',*values])+' |')
+    return summary,'\n'.join(table)
+
 def add_inline(p, value):
     # Source links stay visible and copyable in the editable content draft.
     for bit in re.split(r'(\*\*.+?\*\*|\[[^\]]+\]\([^)]+\))',value):
@@ -71,7 +92,7 @@ def export_docx(text):
         if line.startswith('#'):
             marker, value=line.split(' ',1)
             d.add_heading(value, len(marker)-1)
-        elif line:
+        elif line and not line.startswith('<!--'):
             add_inline(d.add_paragraph(),line)
         i+=1
     d.save(ROOT/'AI_CAPEX_美国经济影响_可编辑内容稿.docx')
@@ -89,7 +110,12 @@ if __name__=='__main__':
     if SCENARIO_TABLE in text:
         text=text.replace(SCENARIO_TABLE,computed)
     else:
-        text=re.sub(r'\| 情景 \| 政策 \| GDP金额差.+?\n\n政策固定时',
-                    computed+'\n\n政策固定时',text,flags=re.S)
+        text=re.sub(r'\| 情景 \| 政策 \| GDP金额差.+?(?=\n\n(?:### 设备降价|政策固定时))',
+                    computed,text,flags=re.S)
+    summary,equipment=equipment_report()
+    text=re.sub(r'^\*\*(?:同样的名义降速可以对应方向相反的实际投资变化|设备降价后的岗位增量取决于物理投入)。\*\*.*$',summary,text,flags=re.M)
+    block=f'<!-- EQUIPMENT_START -->\n\n{equipment}\n\n<!-- EQUIPMENT_END -->'
+    if '<!-- EQUIPMENT_START -->' in text:
+        text=re.sub(r'<!-- EQUIPMENT_START -->.*?<!-- EQUIPMENT_END -->',block,text,flags=re.S)
     REPORT.write_text(text)
     export_docx(text)

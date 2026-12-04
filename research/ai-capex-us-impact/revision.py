@@ -49,8 +49,8 @@ def extra_experiments(data_dir,p,macro,base,last,prior):
     unit_investment = [-w for w in p['quarter_weights']]+[0]*16
     center_mpc = sum(m*w for m,w in zip(p['mpc_wealth'],p['household_equity']))/sum(p['household_equity'])
 
-    def metric(base,last,prior,params,respond,I,eq,bp,svc=None,quality=False,equipment=False):
-        return annualize(project(base,last,eq,bp,I,zero,zero,params,respond,service=svc,
+    def metric(base,last,prior,params,respond,I,eq,bp,svc=None,quality=False,equipment=False,price_path=None):
+        return annualize(project(base,last,eq,bp,I,zero,price_path if price_path is not None else zero,params,respond,service=svc,
                                  quality_only=quality,equipment_only=equipment),prior)
 
     def growth_base(rate):
@@ -98,16 +98,19 @@ def extra_experiments(data_dir,p,macro,base,last,prior):
     write(data_dir/'finance_decomposition.csv',split)
 
     eq_sens=[]
+    equipment_cases={row['scenario']:row for row in read(data_dir/'parameters/scenarios.csv')}
     for policy in ('fixed','response'):
         for sc in ('efficiency','efficiency20'):
-            s=next(row for row in read(data_dir/'parameters/scenarios.csv') if row['scenario']==sc)
+            s=equipment_cases[sc]
             s={k:(v if i<3 or k in ('股票冲击类型','季度分布') else float(v)) for i,(k,v) in enumerate(s.items())}
-            inv,_,_,_=make_path(p,s)
+            inv,_,price_path,_=make_path(p,s)
             for quality in (False,True):
-                rows=metric(base,last,prior,p,policy=='response',inv,0,0,quality=quality,equipment=True)
+                rows=metric(base,last,prior,p,policy=='response',inv,0,0,quality=quality,equipment=True,price_path=price_path)
                 for year,row in enumerate(rows[:3],2027):
                     eq_sens.append(dict(parameter_version=ver,policy=policy,case=sc,
-                        physical_equipment_unchanged=quality,first_round_installation_jobs_held=quality,year=year,**row))
+                        physical_equipment_unchanged=quality,first_round_installation_jobs_held=quality,year=year,
+                        target_nominal_investment_gap=-s['名义缺口或标准']*p['baseline_ai_2026']*s[f'{year}系数'],
+                        feedback_jobs_k=row['jobs_k']-row['first_round_jobs'],**row))
     write(data_dir/'equipment_sensitivity.csv',eq_sens)
     employment=[]
     for policy, scale, secondary in product(('fixed','response'),(.75,1,1.25),(3.6,4.8,6)):

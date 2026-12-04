@@ -80,3 +80,5 @@
 原始矩阵及申报均沿用冻结目录和原文件名。SEC 原文的定位和哈希见 data/credit/filings_raw_manifest.csv。报告及原生工作簿沿用二轮复验版本。复核清单中的原任务会话地址已移除。原交付包的下载限制说明属于历史记录。
 
 公开归档排除了两份错误保存为 ZIP 的 NIPA 网页回执。可复算使用 data/io/cycle_raw/ 下的冻结表和 data/io/nipa_selected_tables_1995_present.csv。五个 BEA/BLS 原始矩阵 ZIP 均保留。
+
+PR #7 追加复审修订 R2-01/R2-02 保持参数版本不变。设备降价的配对结果见 data/equipment_sensitivity.csv、报告主表附表和 F11e。追加验收命令为 python qa/check_equipment_revision.py。
