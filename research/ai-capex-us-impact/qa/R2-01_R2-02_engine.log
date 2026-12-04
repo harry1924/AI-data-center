@@ -1,7 +1,7 @@
 Engine: LibreOfficeDev 26.8.0.0.alpha0 2c87e51eeaa2b413ff4ae097b2705eea1995d8e5
-Source SHA-256: cc7cec4c153a5ccdc8c91a7b6dad379c7c7572aae5812ac83735fc9d12234012
+Source SHA-256: 8e911ce199e19a9d171748893b835a9d6262c60af68004258ee4c6a9df5d5d35
 Cleared worksheet formula caches: 64203; formula cells: 64203; caches remaining: 0
-convert /workspace/work/r2_followup_recalc/input/AI_CAPEX_美国经济影响_测算底稿.xlsx as a Calc document -> /workspace/work/r2_followup_recalc/recalculated/AI_CAPEX_美国经济影响_测算底稿.xlsx using filter : Calc Office Open XML
+convert /workspace/work/r2_final_legend_recalc/input/AI_CAPEX_美国经济影响_测算底稿.xlsx as a Calc document -> /workspace/work/r2_final_legend_recalc/recalculated/AI_CAPEX_美国经济影响_测算底稿.xlsx using filter : Calc Office Open XML
 历史锚点: {'formulas': 192, 'numerical': 0, 'missing': 192, 'other': 0}
 基准: {'formulas': 22, 'numerical': 22, 'missing': 0, 'other': 0}
 季度: {'formulas': 43460, 'numerical': 43460, 'missing': 0, 'other': 0}

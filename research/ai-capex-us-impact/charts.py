@@ -226,14 +226,14 @@ def figures(data_dir):
         equipment = read_csv(equipment_file)
         curves = []
         for case, label, color in (("efficiency", "少10点", BLUE), ("efficiency20", "少20点", RED)):
-            for held, condition, dash in (("False", "投入同比变化", "solid"), ("True", "物理投入固定", "dash")):
+            for held, condition, dash in (("False", "量动", "solid"), ("True", "量固定", "dash")):
                 sample = sorted((row for row in equipment if row["case"] == case and row["policy"] == "fixed"
                                  and row["physical_equipment_unchanged"] == held), key=lambda row: row["year"])
                 curves.append(Curve(f"{label} · {condition}", color, [num(row["jobs_k"]) for row in sample],
                                     "jobs_k", sample, dash))
         result.append(Figure("F11e", 3, "设备降价情景的总岗位需求差", "千人",
                              [row["year"] for row in sample], curves, "equipment", 1, "设备联动敏感性",
-                             "政策固定。物理数量及安装工时固定时，首轮岗位为零，图示总岗位保留反馈影响。"))
+                             "政策固定。量动指实际设备投入与劳动同比变化。量固定指物理数量及安装工时固定，首轮岗位为零，总岗位保留反馈影响。"))
     add("F11c", 3, "回报下修与融资压力的季度GDP增速差", "个百分点",
         cases(["returns", "finance"], "gdp_saar_pp"),
         "增速差为情景与基准分别计算季度环比折年率后的差，政策固定。")
