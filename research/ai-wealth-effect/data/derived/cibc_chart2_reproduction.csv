@@ -1,0 +1,4 @@
+year,wealth_growth_pp,investment_net_growth_pp,combined_growth_pp,real_gdp_growth_pct,status,source_vintage,prior_year_GDP_current_vintage_real_bn,implied_change_in_dva_support_real_bn,implied_change_wealth_exposure_trn_at_center_mpc_dva
+2024,0.174,0.1,0.274,2.8,published_estimate,2026-07-09,22724.135,39.476,3.025
+2025,0.187,0.301,0.488,2.091,published_estimate,2026-07-09,23394.892,43.768,3.354
+2026,0.207,0.394,0.601,2.192,CIBC_2026_forecast,2026-07-09,23943.305,49.593,3.8

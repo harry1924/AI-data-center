@@ -1,0 +1,9 @@
+metric,broad_market_proxy
+holdout_quarters,18.0
+bias_bn,27.62229168632944
+mean_absolute_error_bn,369.46047157985396
+root_mean_square_error_bn,472.6797757388679
+largest_absolute_error_bn,1055.1022844701292
+US_listed_share,0.6538391394855831
+foreign_listed_share,0.11767588250276542
+excluded_equity_beta,0.9777137877010307

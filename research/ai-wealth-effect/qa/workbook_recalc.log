@@ -1,0 +1,15 @@
+交互参数: {'formulas': 1, 'numerical': 1, 'missing': 0, 'other': 0}
+长期季度计算: {'formulas': 680, 'numerical': 680, 'missing': 0, 'other': 0}
+季度结果: {'formulas': 421, 'numerical': 419, 'missing': 2, 'other': 0}
+年度结果: {'formulas': 55, 'numerical': 55, 'missing': 0, 'other': 0}
+W01: {'formulas': 180, 'numerical': 123, 'missing': 57, 'other': 0}
+W02: {'formulas': 180, 'numerical': 123, 'missing': 57, 'other': 0}
+W03: {'formulas': 120, 'numerical': 82, 'missing': 38, 'other': 0}
+W04: {'formulas': 60, 'numerical': 41, 'missing': 19, 'other': 0}
+W05: {'formulas': 120, 'numerical': 82, 'missing': 38, 'other': 0}
+W06: {'formulas': 30, 'numerical': 22, 'missing': 8, 'other': 0}
+W07: {'formulas': 180, 'numerical': 123, 'missing': 57, 'other': 0}
+W08: {'formulas': 22, 'numerical': 22, 'missing': 0, 'other': 0}
+W09: {'formulas': 76, 'numerical': 76, 'missing': 0, 'other': 0}
+All formula worksheets: {'formulas': 2125, 'numerical': 1849, 'missing': 276, 'other': 0}; max absolute numerical discrepancy: 5.8207660913467407e-11
+Failures: 0

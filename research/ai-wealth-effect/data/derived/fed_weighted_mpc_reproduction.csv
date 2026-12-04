@@ -1,0 +1,5 @@
+spec,annual_MPC_cents,se_cents,approximate_95_ci_low,approximate_95_ci_high
+FEDS Figure 5A equity,1.18,0.23,0.7291999999999998,1.6308
+R1 2026Q2 implied stock-specific calibration,1.4270095230409168,,,
+FEDS all-wealth group coefficients weighted by R1 stock shares (invalid as equity estimate),1.813975869582762,,,
+center group sensitivity if top/bottom MPC ratio is inherited at same R1 equity share,1.5,,,
