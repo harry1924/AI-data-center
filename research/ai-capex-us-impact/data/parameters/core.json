@@ -1,0 +1,175 @@
+{
+  "as_of": "2026-12-04 Asia/Shanghai",
+  "gdp_quarter_anchor": "2026-07-01",
+  "annual_gdp_growth": [
+    0.018,
+    0.018,
+    0.018,
+    0.018,
+    0.018
+  ],
+  "annual_gdp_inflation_2027": 0.024,
+  "asset_names": [
+    "土建及安装",
+    "服务器与网络",
+    "软件及研发",
+    "电力设施"
+  ],
+  "asset_mix": [
+    0.29,
+    0.49,
+    0.14,
+    0.08
+  ],
+  "quarter_weights": [
+    0.2,
+    0.23,
+    0.27,
+    0.3
+  ],
+  "baseline_ai_2026": 400,
+  "baseline_ai_2027": 600,
+  "domestic_va": [
+    0.909586,
+    0.3705556,
+    0.9256486500000001,
+    0.8483305
+  ],
+  "employment_per_va": 4.8,
+  "sector_labor": [
+    0.55587,
+    0.19488814999999998,
+    0.6572327499999999,
+    0.48700259999999995
+  ],
+  "sector_jobs": [
+    5.40240862230553,
+    1.5899111996251174,
+    3.6630800843486413,
+    4.752893439550141
+  ],
+  "labor_income_share": 0.55,
+  "effective_tax": 0.24,
+  "mpc_income": 0.55,
+  "consumption_domestic": 0.84,
+  "income_weights": [
+    0,
+    0.55,
+    0.3,
+    0.15
+  ],
+  "wealth_weights": [
+    0.1,
+    0.2,
+    0.3,
+    0.4
+  ],
+  "household_equity": [
+    42.063,
+    7.501
+  ],
+  "mpc_wealth": [
+    0.012,
+    0.027
+  ],
+  "credit_effect_per_100bp": 45,
+  "credit_weights": [
+    0.15,
+    0.35,
+    0.3,
+    0.2
+  ],
+  "policy_feedback": 0.15,
+  "policy_decay": 0.35,
+  "capital_service_per_q": 0.012,
+  "flex_reallocation": 0.08,
+  "confidence_per_stock_100pct": 0,
+  "local_per_construction_gap": 0.035,
+  "inventory_equipment": 0.2,
+  "baseline_ai_2028": 720,
+  "baseline_ai_2029": 805,
+  "baseline_ai_2030": 865,
+  "baseline_ai_2031": 920,
+  "baseline_pce_growth": 0.018,
+  "baseline_jobs_growth": 0.004,
+  "baseline_policy_rate": 0.034,
+  "asset_depreciation_q": [
+    0.0125,
+    0.0875,
+    0.12,
+    0.02
+  ],
+  "ai_equity_exposure_share": 0.25,
+  "service_pce_domestic": 0.8,
+  "service_export_domestic": 0.85,
+  "include_productivity": 0,
+  "quarter_weights_front": [
+    0.4,
+    0.3,
+    0.2,
+    0.1
+  ],
+  "quarter_weights_back": [
+    0.1,
+    0.2,
+    0.3,
+    0.4
+  ],
+  "household_foreign_equity": [
+    7.37,
+    1.55
+  ],
+  "io_direct_import": [
+    0.0,
+    0.6099814598540801,
+    0.04267457037052399,
+    0.08165907019143118
+  ],
+  "io_intermediate_import": [
+    0.08986612969731742,
+    0.018988734506934727,
+    0.03137450789452285,
+    0.06121150457068861
+  ],
+  "io_nonproduced": [
+    0.0004783339339510783,
+    0.0004540025563890371,
+    0.0002843333158035613,
+    0.008743757326627029
+  ],
+  "equity_quarter_decay": 0.87,
+  "credit_quarter_decay": 0.87,
+  "equipment_va_reference": 0.3705556,
+  "equipment_price_relative_2027": [
+    0.94,
+    1,
+    1.04,
+    1.08,
+    1.12,
+    1.16
+  ],
+  "structure_price_relative_2027": [
+    0.974,
+    1,
+    1.025,
+    1.051,
+    1.077,
+    1.104
+  ],
+  "software_price_relative_2027": [
+    0.982,
+    1,
+    1.018,
+    1.036,
+    1.055,
+    1.074
+  ],
+  "power_price_relative_2027": [
+    0.969,
+    1,
+    1.03,
+    1.061,
+    1.093,
+    1.126
+  ]
+}

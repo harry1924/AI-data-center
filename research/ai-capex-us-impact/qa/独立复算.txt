@@ -1,0 +1,8 @@
+std_recover fixed 2027: [('first_round', -63.19151), ('gdp_gap', -71.402328), ('pce_gap', -9.255199), ('jobs_k', -358.619352)]
+std_recover response 2027: [('first_round', -63.19151), ('gdp_gap', -66.337886), ('pce_gap', -9.025135), ('jobs_k', -334.310035)]
+rate_recover fixed 2027: [('first_round', -25.276604), ('gdp_gap', -28.560931), ('pce_gap', -3.70208), ('jobs_k', -143.447741)]
+rate_recover response 2027: [('first_round', -25.276604), ('gdp_gap', -26.535155), ('pce_gap', -3.610054), ('jobs_k', -133.724014)]
+1000 quarterly rows 250 annual rows 210 threshold combinations independently matched; max main-row err: 4.547473508864641e-13
+Characteristic roots: fixed [ 0.41453964+0.j         -0.15416292+0.21473769j -0.15416292-0.21473769j] largest magnitude 0.41453963710728214
+Characteristic roots: response [ 0.30980037+0.27441978j  0.30980037-0.27441978j -0.08169347+0.22916892j
+ -0.08169347-0.22916892j] largest magnitude 0.41386288152203154

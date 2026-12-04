@@ -1,0 +1,6 @@
+issuer_type,starting_cash,committed_credit,operating_cf,maintenance_capex,project_capex_due,interest_in_ocf,lease_in_ocf,lease_principal,maturities,non_ocf_contract_cash,refinancing_proceeds,collateral_book_value,secured_claim,unsecured_claim,guarantee_cap
+高现金流企业,30,10,28,4,19,2,3,2,10,3,8,25,8,12,2
+新云公司,2,2,3,1,8,1.2,0.9,1.1,4,1.8,2,15,9,4,2
+独立开发商,2,1,1.6,0.3,4,0.8,0.4,0.3,3,0.7,1.2,10,7,2,1.5
+模型公司,3,0.5,-2,0.2,0.2,0.1,0.7,0.3,1.5,1.0,1,2,1,2,0.5
+公用事业,6,4,5,2,5,1,0.5,0.5,3,0.8,3,20,5,4,3

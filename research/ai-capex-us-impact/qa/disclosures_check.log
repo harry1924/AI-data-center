@@ -1,0 +1,7 @@
+Manifest fields ('file', 'cik', 'accession', 'url', 'sha256')
+SEC frozen filing hashes verified: 22
+quarterly_cash_sources_uses.csv 45
+company_2027_conditional_funding_band.csv 7
+debt_and_commitment_wall.csv 92
+quarterly_commitment_allocation_bounds.csv 157
+network_edges.csv 11

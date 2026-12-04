@@ -1,0 +1,65 @@
+Engine: LibreOfficeDev 26.8.0.0.alpha0 2c87e51eeaa2b413ff4ae097b2705eea1995d8e5
+Source SHA-256: 5c046404cd7957eb0b4c10d2a1f44a57553d63ebf3135a5eaf58c4561aee96f6
+Cleared worksheet formula caches: 61494; formula cells: 61494; caches remaining: 0
+convert /workspace/work/a01/regression_broken/input/AI_CAPEX_美国经济影响_测算底稿.xlsx as a Calc document -> /workspace/work/a01/regression_broken/recalculated/AI_CAPEX_美国经济影响_测算底稿.xlsx using filter : Calc Office Open XML
+历史锚点: {'formulas': 192, 'numerical': 0, 'missing': 192, 'other': 0}
+基准: {'formulas': 22, 'numerical': 22, 'missing': 0, 'other': 0}
+季度: {'formulas': 42460, 'numerical': 42460, 'missing': 0, 'other': 0}
+年度: {'formulas': 7500, 'numerical': 7500, 'missing': 0, 'other': 0}
+反向阈值: {'formulas': 490, 'numerical': 490, 'missing': 0, 'other': 0}
+阈值单位冲击: {'formulas': 4748, 'numerical': 4748, 'missing': 0, 'other': 0}
+贷款压力示例: {'formulas': 27, 'numerical': 17, 'missing': 0, 'other': 0}
+AI基准桥接: {'formulas': 12, 'numerical': 0, 'missing': 12, 'other': 0}
+SEC公司投资: {'formulas': 4112, 'numerical': 0, 'missing': 4112, 'other': 0}
+项目记录: {'formulas': 12, 'numerical': 0, 'missing': 12, 'other': 0}
+国内增加值参数: {'formulas': 3, 'numerical': 0, 'missing': 3, 'other': 0}
+公司融资披露: {'formulas': 50, 'numerical': 0, 'missing': 50, 'other': 0}
+地方财政观测: {'formulas': 1, 'numerical': 0, 'missing': 1, 'other': 0}
+科技周期历史: {'formulas': 500, 'numerical': 0, 'missing': 500, 'other': 0}
+季度峰值: {'formulas': 158, 'numerical': 0, 'missing': 158, 'other': 0}
+F01: {'formulas': 19, 'numerical': 0, 'missing': 19, 'other': 0}
+F02a: {'formulas': 80, 'numerical': 80, 'missing': 0, 'other': 0}
+F04a: {'formulas': 60, 'numerical': 60, 'missing': 0, 'other': 0}
+F04b: {'formulas': 60, 'numerical': 60, 'missing': 0, 'other': 0}
+F04c: {'formulas': 60, 'numerical': 60, 'missing': 0, 'other': 0}
+F04d: {'formulas': 60, 'numerical': 60, 'missing': 0, 'other': 0}
+F05a: {'formulas': 80, 'numerical': 80, 'missing': 0, 'other': 0}
+F06a: {'formulas': 60, 'numerical': 60, 'missing': 0, 'other': 0}
+F06b: {'formulas': 40, 'numerical': 40, 'missing': 0, 'other': 0}
+F06c: {'formulas': 40, 'numerical': 40, 'missing': 0, 'other': 0}
+F08a: {'formulas': 4, 'numerical': 0, 'missing': 4, 'other': 0}
+F08c: {'formulas': 40, 'numerical': 40, 'missing': 0, 'other': 0}
+F09: {'formulas': 3, 'numerical': 0, 'missing': 3, 'other': 0}
+F03c: {'formulas': 12, 'numerical': 0, 'missing': 12, 'other': 0}
+F03d: {'formulas': 266, 'numerical': 250, 'missing': 16, 'other': 0}
+F10a: {'formulas': 40, 'numerical': 40, 'missing': 0, 'other': 0}
+F10b: {'formulas': 40, 'numerical': 40, 'missing': 0, 'other': 0}
+F11a: {'formulas': 20, 'numerical': 20, 'missing': 0, 'other': 0}
+F11b: {'formulas': 20, 'numerical': 20, 'missing': 0, 'other': 0}
+F11c: {'formulas': 40, 'numerical': 40, 'missing': 0, 'other': 0}
+F11d: {'formulas': 15, 'numerical': 15, 'missing': 0, 'other': 0}
+F12a: {'formulas': 80, 'numerical': 80, 'missing': 0, 'other': 0}
+F12b: {'formulas': 60, 'numerical': 60, 'missing': 0, 'other': 0}
+F15a: {'formulas': 8, 'numerical': 0, 'missing': 8, 'other': 0}
+A01 贷款压力示例!U3: workbook=5.750000000000002, recalculated='#VALUE!'
+A01 贷款压力示例!U4: workbook=0, recalculated='#VALUE!'
+A01 贷款压力示例!U5: workbook=0, recalculated='#VALUE!'
+A01 贷款压力示例!U6: workbook=0.10000000000000009, recalculated='#VALUE!'
+A01 贷款压力示例!U7: workbook=4.0, recalculated='#VALUE!'
+A01 贷款压力示例!V3: workbook=6.249999999999998, recalculated='#VALUE!'
+A01 贷款压力示例!V4: workbook=4.0, recalculated='#VALUE!'
+A01 贷款压力示例!V5: workbook=2.0, recalculated='#VALUE!'
+A01 贷款压力示例!V6: workbook=1.9, recalculated='#VALUE!'
+A01 贷款压力示例!V7: workbook=0.0, recalculated='#VALUE!'
+All formula worksheets: {'formulas': 61494, 'numerical': 56382, 'missing': 5102, 'other': 0}; max absolute numerical discrepancy: 2.9103830456733704e-11
+Failures: 10
+('贷款压力示例', 'U3', 'unexpected absent result or error', '=MIN(O3,MAX(0,M3*(1-S3)-N3)))', 5.750000000000002, '#VALUE!')
+('贷款压力示例', 'V3', 'unexpected absent result or error', '=N3+O3-T3-U3', 6.249999999999998, '#VALUE!')
+('贷款压力示例', 'U4', 'unexpected absent result or error', '=MIN(O4,MAX(0,M4*(1-S4)-N4)))', 0, '#VALUE!')
+('贷款压力示例', 'V4', 'unexpected absent result or error', '=N4+O4-T4-U4', 4.0, '#VALUE!')
+('贷款压力示例', 'U5', 'unexpected absent result or error', '=MIN(O5,MAX(0,M5*(1-S5)-N5)))', 0, '#VALUE!')
+('贷款压力示例', 'V5', 'unexpected absent result or error', '=N5+O5-T5-U5', 2.0, '#VALUE!')
+('贷款压力示例', 'U6', 'unexpected absent result or error', '=MIN(O6,MAX(0,M6*(1-S6)-N6)))', 0.10000000000000009, '#VALUE!')
+('贷款压力示例', 'V6', 'unexpected absent result or error', '=N6+O6-T6-U6', 1.9, '#VALUE!')
+('贷款压力示例', 'U7', 'unexpected absent result or error', '=MIN(O7,MAX(0,M7*(1-S7)-N7)))', 4.0, '#VALUE!')
+('贷款压力示例', 'V7', 'unexpected absent result or error', '=N7+O7-T7-U7', 0.0, '#VALUE!')

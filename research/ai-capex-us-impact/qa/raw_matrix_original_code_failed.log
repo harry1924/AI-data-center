@@ -1,0 +1,13 @@
+bea_ar.zip: OK
+bea_req.zip: OK
+bea_dir.zip: OK
+bls_emp.zip: OK
+bls_io.zip: OK
+Max absolute production-expenditure residual 1.226713 pp per investment dollar
+Max absolute reconstruction-production residual 0.643831 pp per investment dollar
+Max BLS rounded table job coefficient residual 0.000000006 thousand jobs per million dollars
+Traceback (most recent call last):
+  File "/workspace/work/r2_io_check/check_io.py", line 115, in <module>
+    assert max_r<0.025 and max_d<0.001
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

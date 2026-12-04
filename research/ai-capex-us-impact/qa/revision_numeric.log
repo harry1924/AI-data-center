@@ -1,0 +1,12 @@
+2028 complete financing center level -1.1047920221061343 PASS
+2028 persistent finance 3.2% MPC level -1.846588734730224 PASS
+2027 persistent finance 3.2% MPC growth -1.2283324051836075 PASS
+Upper stress investment threshold / no service 598.0352346305921 PASS
+full fixed growth 2027 -0.9624344855978295 PASS
+without_service fixed growth 2027 -0.9265759727638212 PASS
+full response growth 2027 -0.9034393123428908 PASS
+without_service response growth 2027 -0.870203386148205 PASS
+Feasibility classes {'基准投资范围内': 140, '超出基准投资': 70} PASS
+Parameter provenance for report, gallery and supplements R2-8319e87a6644 PASS
+equipment_va_25pct {'first_round': -57.638719, 'io_direct_imports': -35.190906, 'first_round_wages': -35.273651, 'first_round_jobs': -295.382544, 'pce_gap': -8.569355, 'jobs_k': -332.029142, 'io_independent_residual': -0.003337}
+equipment_va_50pct {'first_round': -69.153719, 'io_direct_imports': -23.071096, 'first_round_wages': -41.329792, 'first_round_jobs': -344.788969, 'pce_gap': -9.991613, 'jobs_k': -387.170111, 'io_independent_residual': -0.003965}

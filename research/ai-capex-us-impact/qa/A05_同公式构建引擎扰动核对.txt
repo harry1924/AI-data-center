@@ -1,0 +1,36 @@
+Engine: LibreOfficeDev 26.8.0.0.alpha0 2c87e51eeaa2b413ff4ae097b2705eea1995d8e5
+Direct edit engine samples from R2 pre-disclosure workbook, independently performed using three cache-cleared copies.
+Audited earlier workbook SHA-256 before clearing: 40da15b8233f3ec6d6f22a8a7f9bd6c2f93e8b5624067648a1a13148e8372ed2
+The subsequent R2 final disclosure-only build passed its own full clear-cache engine test.
+参数 formulas and inputs exactly matched; refresh stamp deltas: 0
+情景 formulas and inputs exactly matched; refresh stamp deltas: 0
+基准 formulas and inputs exactly matched; refresh stamp deltas: 0
+历史锚点 formulas and inputs exactly matched; refresh stamp deltas: 0
+季度 formulas and inputs exactly matched; refresh stamp deltas: 0
+年度 formulas and inputs exactly matched; refresh stamp deltas: 0
+反向阈值 formulas and inputs exactly matched; refresh stamp deltas: 0
+阈值单位冲击 formulas and inputs exactly matched; refresh stamp deltas: 0
+F04d formulas and inputs exactly matched; refresh stamp deltas: 1
+F13a formulas and inputs exactly matched; refresh stamp deltas: 1
+F08a formulas and inputs exactly matched; refresh stamp deltas: 1
+F14a formulas and inputs exactly matched; refresh stamp deltas: 1
+convert /workspace/work/a01/perturb0403/input/base2026.xlsx as a Calc document -> /workspace/work/a01/perturb0403/recalculated/base2026.xlsx using filter : Calc Office Open XML
+convert /workspace/work/a01/perturb0403/input/equipment_va.xlsx as a Calc document -> /workspace/work/a01/perturb0403/recalculated/equipment_va.xlsx using filter : Calc Office Open XML
+convert /workspace/work/a01/perturb0403/input/wealth_double.xlsx as a Calc document -> /workspace/work/a01/perturb0403/recalculated/wealth_double.xlsx using filter : Calc Office Open XML
+base2026
+2027 investment, annual GDP growth gap, F04d B2: (-40.0, -0.08483851472582682, -0.05682643098213676) -> (-50, -0.106048143407267, -0.071033038727671)
+F04d actual regenerated chart series cache: -0.071033038727671
+F08a and F14a intentionally unchanged and marked as static
+wealth_double
+2027 first round / wealth contribution, annual GDP growth gap: (-53.9138155308858, -0.9624344855978295) -> (-107.827631061772, -1.13409952448962)
+F13a C2 and 阈值 E23: 154.8046719916857 -> 73.867357401763
+F13a actual regenerated chart series cache: 73.867357401763
+F08a and F14a intentionally unchanged and marked as static
+equipment_va
+2027 first round / wealth contribution, annual GDP growth gap: (-63.19151003600001, -0.21209628681453374) -> (-57.6387191, -0.193890759425175)
+2027Q1 隐含进口及边界差 -5.910100276 -> -6.85525618
+2027Q1 首轮劳动报酬 -7.371424956 -> -6.87433440982518
+2027Q1 首轮就业（千人） -246.64051021555767 -> -230.419312023854
+F13a B2 and 阈值 E2: 235.74198658160844 -> 257.877168298831
+F13a actual regenerated chart series cache: 257.877168298831
+F08a and F14a intentionally unchanged and marked as static

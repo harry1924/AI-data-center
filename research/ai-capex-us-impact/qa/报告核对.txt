@@ -1,0 +1,4 @@
+Abstract paragraph character counts: [127, 127, 125, 128] within 125–129: True
+Main report section count: 4 8 body headings, 14 body paragraphs
+Word content draft opened: 42 paragraphs, 2 editable tables
+Annual report table round-trip points: 480
