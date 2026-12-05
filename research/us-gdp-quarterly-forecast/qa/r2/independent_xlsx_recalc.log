@@ -1,0 +1,40 @@
+Cleared worksheet formula caches: 3324; formula cells: 3324; caches remaining: 0
+AI季度贡献桥: {'formulas': 36, 'numerical': 0, 'missing': 36, 'other': 0}
+AI年度贡献桥: {'formulas': 17, 'numerical': 0, 'missing': 17, 'other': 0}
+季度基准: {'formulas': 318, 'numerical': 0, 'missing': 318, 'other': 0}
+季度情景: {'formulas': 26, 'numerical': 0, 'missing': 26, 'other': 0}
+所有季度情景: {'formulas': 370, 'numerical': 0, 'missing': 370, 'other': 0}
+季度预测对照: {'formulas': 23, 'numerical': 0, 'missing': 23, 'other': 0}
+日历年预测对照: {'formulas': 1, 'numerical': 0, 'missing': 1, 'other': 0}
+支出分项预测: {'formulas': 189, 'numerical': 0, 'missing': 189, 'other': 0}
+AI贡献明细: {'formulas': 38, 'numerical': 0, 'missing': 38, 'other': 0}
+投资金额传导年度: {'formulas': 2, 'numerical': 0, 'missing': 2, 'other': 0}
+G03: {'formulas': 161, 'numerical': 161, 'missing': 0, 'other': 0}
+G03b: {'formulas': 36, 'numerical': 36, 'missing': 0, 'other': 0}
+G07a: {'formulas': 130, 'numerical': 130, 'missing': 0, 'other': 0}
+G07c: {'formulas': 195, 'numerical': 195, 'missing': 0, 'other': 0}
+G07b: {'formulas': 124, 'numerical': 118, 'missing': 6, 'other': 0}
+G09a: {'formulas': 129, 'numerical': 129, 'missing': 0, 'other': 0}
+G09d: {'formulas': 39, 'numerical': 39, 'missing': 0, 'other': 0}
+G09b: {'formulas': 26, 'numerical': 26, 'missing': 0, 'other': 0}
+G09c: {'formulas': 52, 'numerical': 52, 'missing': 0, 'other': 0}
+G10a: {'formulas': 24, 'numerical': 24, 'missing': 0, 'other': 0}
+G10b: {'formulas': 24, 'numerical': 24, 'missing': 0, 'other': 0}
+G11a: {'formulas': 32, 'numerical': 32, 'missing': 0, 'other': 0}
+G08b: {'formulas': 52, 'numerical': 52, 'missing': 0, 'other': 0}
+G08e: {'formulas': 52, 'numerical': 52, 'missing': 0, 'other': 0}
+G08d: {'formulas': 16, 'numerical': 16, 'missing': 0, 'other': 0}
+G08f: {'formulas': 16, 'numerical': 16, 'missing': 0, 'other': 0}
+G01: {'formulas': 181, 'numerical': 143, 'missing': 38, 'other': 0}
+G02: {'formulas': 257, 'numerical': 257, 'missing': 0, 'other': 0}
+G04: {'formulas': 109, 'numerical': 89, 'missing': 20, 'other': 0}
+G05a: {'formulas': 90, 'numerical': 67, 'missing': 23, 'other': 0}
+G05b: {'formulas': 23, 'numerical': 22, 'missing': 1, 'other': 0}
+G05c: {'formulas': 12, 'numerical': 12, 'missing': 0, 'other': 0}
+G06a: {'formulas': 65, 'numerical': 65, 'missing': 0, 'other': 0}
+G06b: {'formulas': 82, 'numerical': 82, 'missing': 0, 'other': 0}
+G08a: {'formulas': 52, 'numerical': 52, 'missing': 0, 'other': 0}
+G08c: {'formulas': 16, 'numerical': 16, 'missing': 0, 'other': 0}
+组合核算: {'formulas': 309, 'numerical': 309, 'missing': 0, 'other': 0}
+All formula worksheets: {'formulas': 3324, 'numerical': 2216, 'missing': 1108, 'other': 0}; max absolute numerical discrepancy: 5.6843418860808015e-13
+Failures: 0

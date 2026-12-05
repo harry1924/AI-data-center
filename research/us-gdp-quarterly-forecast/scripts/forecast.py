@@ -60,24 +60,24 @@ def aipaths():
 def wealth_history():
     return historical_wealth_support()
 
-def channel(k,a):
+def channel(k,a,stock_import_share=STOCK_IMPORT_SHARE):
     if k in AI: return a.get('ai_'+k+'_bn') or 0.
     w=a.get('wealth_all_saar_bn') or 0.
     housing=a.get(HOUSING_FIELDS.get(k,'')) or 0.
     if k=='goods': return P['wealth_goods_fraction']*w+housing
     if k=='services': return (1-P['wealth_goods_fraction'])*w+housing
-    if k=='imports': return (a.get('ai_import_bn') or 0.)+STOCK_IMPORT_SHARE*w+housing
+    if k=='imports': return (a.get('ai_import_bn') or 0.)+stock_import_share*w+housing
     return 0.
 
-def series(history,wealth,housing=None):
+def series(history,wealth,housing=None,stock_import_share=STOCK_IMPORT_SHARE):
     housing=housing or {}
     rates={k:[] for k in (*FLOW,'income','gdp')}
     for old,r in zip(history,history[1:]):
         for k in FLOW:
             before,after=old[f'{k}_real_bn'],r[f'{k}_real_bn']
             if k in HOUSING_FIELDS:
-                before-=channel(k,{**housing.get(old['quarter'],{}),'wealth_all_saar_bn':wealth.get(old['quarter'],0.)})
-                after-=channel(k,{**housing.get(r['quarter'],{}),'wealth_all_saar_bn':wealth.get(r['quarter'],0.)})
+                before-=channel(k,{**housing.get(old['quarter'],{}),'wealth_all_saar_bn':wealth.get(old['quarter'],0.)},stock_import_share)
+                after-=channel(k,{**housing.get(r['quarter'],{}),'wealth_all_saar_bn':wealth.get(r['quarter'],0.)},stock_import_share)
             rates[k].append(rate(after,before))
         rates['income'].append(rate(r['disposable_income_real_bn'],old['disposable_income_real_bn']))
         rates['gdp'].append(rate(r['gdp_level_bn'],old['gdp_level_bn']))
@@ -118,7 +118,7 @@ def policies():
             a['investment_incentive']+=sign*.22*wave
             yield dict(quarter=date_step('2026Q4',t),scenario=s,**a)
 
-def forecast_rate(k,own,last2,last_income,b,a,prior,total_demand,employment,savings_gap,core_pce,output_gap):
+def forecast_rate(k,own,last2,last_income,b,a,prior,total_demand,employment,savings_gap,core_pce,output_gap,feedback_scale=1.):
     long_run=P['long_run_saar'][k]
     center=.38*ar(b,own,last2,last_income)+.62*long_run
     # Coefficients convert a 1-point macro deviation to a component SAAR point.
@@ -143,7 +143,7 @@ def forecast_rate(k,own,last2,last_income,b,a,prior,total_demand,employment,savi
         'exports': 1.05*a_fx-.32*dollar_change-.10*tariff_change,
         'imports': 1.05*(total_demand-2)+.26*dollar_change-.36*tariff_change-.035*(a['tariff_rate']-10),
     }
-    capacity_drag=.38*max(output_gap-.3,0) if k in ('goods','services',*FIXED) else 0.
+    capacity_drag=feedback_scale*.38*max(output_gap-.3,0) if k in ('goods','services',*FIXED) else 0.
     return float(np.clip(center+adjustments[k]-capacity_drag,*P['bounds_saar'][k]))
 
 def aggregate(previous,real,prices):
@@ -160,19 +160,20 @@ def aggregate(previous,real,prices):
             {k:x*saar_multiplier for k,x in dollars.items()},saar_multiplier)
 
 def build(history,paths,wealth,*,scenarios=SCENARIOS,policy_rows=None,forecast_only=False,
-          housing_spec='central',housing_case='baseline',horizon=13,rolling=False):
+          housing_spec='central',housing_case='baseline',horizon=13,rolling=False,
+          stock_import_share=STOCK_IMPORT_SHARE,feedback_scale=1.,save_inputs=True):
     anchor=history[-1]['quarter']
     housing=housing_history(housing_spec)
-    rates=series(history,wealth,housing)
+    rates=series(history,wealth,housing,stock_import_share)
     train_dates=[r['quarter'] for r in history[1:]]
     coeff={k:fitted(rates,k,train_dates) for k in FLOW}
-    if not forecast_only: write('estimated_coefficients.csv',[
+    if not forecast_only and save_inputs: write('estimated_coefficients.csv',[
         {'component':k,'intercept':b[0],'lag1_div5':b[1],'lag2_div5':b[2],'income_lag_div5':b[3],
          'last_training':'2019Q4' if k in AI else train_dates[-1]} for k,b in coeff.items()])
     raw_nowcast={r['component']:float(r['growth_saar_pct']) for r in read('nowcast.csv')}
     assert set(COMP)<=set(raw_nowcast),raw_nowcast.keys()
     assumptions=list(policies()) if policy_rows is None else policy_rows
-    if not forecast_only: write('assumptions.csv',assumptions)
+    if not forecast_only and save_inputs: write('assumptions.csv',assumptions)
     amap={(a['scenario'],a['quarter']):a for a in assumptions}
 
     qq=[]; detailed=[]; channels=[]; diagnostic=[]; path_by={}
@@ -200,11 +201,11 @@ def build(history,paths,wealth,*,scenarios=SCENARIOS,policy_rows=None,forecast_o
             gross=mult*sum(price(k)*change('ai_'+k+'_bn') for k in AI)
             imp=-mult*price('imports')*change('ai_import_bn')
             wp=P['wealth_goods_fraction']*price('goods')+(1-P['wealth_goods_fraction'])*price('services')
-            net=wp-price('imports')*STOCK_IMPORT_SHARE
+            net=wp-price('imports')*stock_import_share
             wgross=mult*wp*change('wealth_ai_saar_bn')
             aw=mult*net*change('wealth_ai_saar_bn')
             wtotal=mult*net*change('wealth_all_saar_bn')
-            wimp=-mult*price('imports')*STOCK_IMPORT_SHARE*change('wealth_all_saar_bn')
+            wimp=-mult*price('imports')*stock_import_share*change('wealth_all_saar_bn')
             ai=gross+imp
         row=record(q,'base','actual',r['gdp_level_bn'],g,rate(r['gdp_level_bn'],hist_by[date_step(q,-4)]['gdp_level_bn'],1) if date_step(q,-4) in hist_by else None,
                    raw,residual,ai,aw)
@@ -268,11 +269,11 @@ def build(history,paths,wealth,*,scenarios=SCENARIOS,policy_rows=None,forecast_o
                     prices[k]=current[k+'_price']*factor(P['price_saar'][k])
             for k in FLOW:
                 last_level=current[k+'_real_bn']
-                old_channel=channel(k,stock)
-                new_channel=channel(k,target)
+                old_channel=channel(k,stock,stock_import_share)
+                new_channel=channel(k,target,stock_import_share)
                 if not bridge_active:
                     gr=forecast_rate(k,state[k][-1],state[k][-2],income,coeff[k],a,previous_a,
-                                     prev_gdp_growth,employed_saar,5.-savings,core_pce,gap)
+                                     prev_gdp_growth,employed_saar,5.-savings,core_pce,gap,feedback_scale)
                     real[k]=(last_level-old_channel)*factor(gr)+new_channel
                 else:
                     # The expenditure nowcast already contains wealth and AI.
@@ -292,7 +293,7 @@ def build(history,paths,wealth,*,scenarios=SCENARIOS,policy_rows=None,forecast_o
             gross_inv=m*sum(current[k+'_price']*((target.get('ai_'+k+'_bn') or 0)-(stock.get('ai_'+k+'_bn') or 0)) for k in AI)
             ai_import=-m*current['imports_price']*((target.get('ai_import_bn') or 0)-(stock.get('ai_import_bn') or 0))
             wprice=sum(current[k+'_price']*v for k,v in [('goods',P['wealth_goods_fraction']),('services',1-P['wealth_goods_fraction'])])
-            net_wm=wprice-current['imports_price']*STOCK_IMPORT_SHARE
+            net_wm=wprice-current['imports_price']*stock_import_share
             dw=(target['wealth_ai_saar_bn']-stock['wealth_ai_saar_bn'])
             dw_all=(target['wealth_all_saar_bn']-stock['wealth_all_saar_bn'])
             # Hold prices and non-wealth components fixed. The alternate
@@ -301,7 +302,7 @@ def build(history,paths,wealth,*,scenarios=SCENARIOS,policy_rows=None,forecast_o
             alternate=dict(real)
             alternate['goods']-=P['wealth_goods_fraction']*difference
             alternate['services']-=(1-P['wealth_goods_fraction'])*difference
-            alternate['imports']-=STOCK_IMPORT_SHARE*difference
+            alternate['imports']-=stock_import_share*difference
             alt_level,alt_nominal,alt_total,_,_=aggregate(counter,alternate,prices)
             exact=g-rate(alt_level,counter['gdp_level_bn'])
             counter.update(gdp_level_bn=alt_level,gdp_nominal_bn=alt_total)
@@ -316,7 +317,7 @@ def build(history,paths,wealth,*,scenarios=SCENARIOS,policy_rows=None,forecast_o
             channels.append(dict(quarter=q,scenario=scenario,status=status,ai_direct_pp=ai,
                 ai_investment_gross_pp=gross_inv,ai_import_pp=ai_import,ai_wealth_pp=aw,
                 wealth_all_pp=m*net_wm*dw_all,wealth_ai_gross_pp=m*wprice*dw,wealth_all_gross_pp=m*wprice*dw_all,
-                wealth_import_pp=-m*current['imports_price']*STOCK_IMPORT_SHARE*dw_all,
+                wealth_import_pp=-m*current['imports_price']*stock_import_share*dw_all,
                 non_ai_pp=row['non_ai_pp'],ai_wealth_exact_pp=exact))
             for k in COMP:
                 detailed.append(dict(quarter=q,scenario=scenario,status=status,component=k,real_bn=real[k],
@@ -329,7 +330,7 @@ def build(history,paths,wealth,*,scenarios=SCENARIOS,policy_rows=None,forecast_o
             potential=P['potential_growth_pct']+eps
             gap+=.25*(g-potential)
             unemp=max(3.0,min(8.0,unemp-.11*(g-potential)))
-            employed_saar=.68+.42*(g-potential)
+            employed_saar=.68+.42*feedback_scale*(g-potential)
             income=2+.42*(employed_saar-.68)+a['fiscal_income']-.04*100*(a['wti']/previous_a['wti']-1)
             savings=.77*savings+.23*4.5 + .07*(a['hy_spread']-3)
             core_pce=2+.81*(core_pce-2)+.07*gap+.08*(a['tariff_rate']-previous_a['tariff_rate'])

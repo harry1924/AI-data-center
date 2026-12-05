@@ -11,4 +11,5 @@
 | 正式图表 | [离线HTML](reports/美国季度实际GDP预测_图集.html) · [原生Excel](reports/美国季度实际GDP预测_测算底稿.xlsx) · [高清PNG包](reports/美国季度实际GDP预测_高清图.zip) |
 | 年度核算及投资历史桥 | [年度桥](data/annual_ai_bridge.csv) · [历史桥](data/ai_investment_historical_bridge.csv) |
 | AI条件情景和住房财富 | [四组对照](data/ai_shock_annual.csv) · [Shapley](data/ai_shapley_annual.csv) · [住房敏感性](data/housing_sensitivity_annual.csv) |
+| 投资者版R2 | [金额传导](data/AI_TRANSMISSION_AMOUNTS.md) · [24组压力](data/ai_stress_annual.csv) · [完整GDP敏感性](data/ai_gdp_sensitivity.csv) · [独立核验](qa/r2/) |
 | 复现与校验 | [重跑](rebuild.py) · [实际日志](qa/) · [SHA256](SHA256SUMS.txt) |

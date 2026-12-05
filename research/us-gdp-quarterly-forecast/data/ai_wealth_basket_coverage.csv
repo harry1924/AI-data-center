@@ -1,0 +1,9 @@
+ticker,company,role,issuer_link,opening_household_exposure_nominal_bn,cutoff_household_exposure_nominal_bn
+GOOG,Alphabet,Google Cloud TPU and advertising application layer,https://abc.xyz/investor/,2613.340169196564,2160.910411967403
+NVDA,NVIDIA,Data center accelerating hardware and networking,https://investor.nvidia.com/financial-info/financial-reports-and-sec-filings/default.aspx,3451.608269341642,2097.897036504498
+MSFT,Microsoft,Azure infrastructure and Microsoft Copilot,https://www.microsoft.com/en-us/Investor/,2388.4022030479728,2095.498031218499
+AMZN,Amazon,AWS capacity Bedrock and Trainium,https://ir.aboutamazon.com/,1685.3119600293116,1721.6360336147782
+META,Meta Platforms,Recommendation advertising and infrastructure,https://investor.atmeta.com/,1156.4811386224144,997.8353924013504
+AVGO,Broadcom,AI custom silicon and Ethernet,https://investors.broadcom.com/,1051.3256643258026,949.5129821252657
+AMD,AMD,Data center processors and accelerators,https://ir.amd.com/,626.2878907891717,461.85354340669136
+ORCL,Oracle,Cloud infrastructure regulated enterprise workloads,https://investor.oracle.com/,260.3519277925078,184.92001864537596

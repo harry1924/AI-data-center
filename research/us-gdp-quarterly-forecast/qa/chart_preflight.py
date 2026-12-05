@@ -6,6 +6,7 @@ Use a secure loopback fixture for actual browser clipboard permission.
 from __future__ import annotations
 
 import argparse
+import json
 from hashlib import sha256
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 from io import BytesIO
@@ -13,18 +14,19 @@ from pathlib import Path
 from threading import Thread
 from zipfile import ZipFile
 
-from lxml import etree
+from lxml import etree,html
 from openpyxl import load_workbook
 from PIL import Image, ImageChops
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
 ORIGINAL = {"G01","G02","G03","G04","G05a","G05b","G05c","G06a","G06b"}
-CHARTS = ORIGINAL | {"G03b","G07a","G07b","G07c","G08a","G08b","G08c","G08d"}
+CHARTS = ORIGINAL | {"G03b","G07a","G07b","G07c","G08a","G08b","G08c","G08d","G08e","G08f",
+                     "G09a","G09b","G09c","G09d","G10a","G10b","G11a"}
 SEAMS = {"G01","G02","G03","G03b","G04","G05a","G06a","G06b","G07a","G07b","G07c"}
 
 
-def inspect_workbook(file):
+def inspect_workbook(file,gallery):
     parsed=load_workbook(file)
     chart_sheets={ws.title for ws in parsed if ws._charts}
     assert chart_sheets==CHARTS, chart_sheets
@@ -52,7 +54,9 @@ def inspect_workbook(file):
                 axis_formats=root.xpath('//*[local-name()="valAx"]/*[local-name()="numFmt"]')
                 assert len(axis_formats)==1 and axis_formats[0].get("sourceLinked")=="0",name
                 assert axis_formats[0].get("formatCode") in ("0","0.0"),name
-            if source in ("G02","G03","G03b"):
+            if source in ("G10a","G10b"):
+                assert types==["scatterChart"],types
+            if source in ("G02","G03","G03b","G09a"):
                 assert types==["barChart","lineChart"],types
                 assert root.xpath('//*[local-name()="grouping"]/@val')[0]=="stacked",name
         for name in package.namelist():
@@ -69,10 +73,23 @@ def inspect_workbook(file):
                 assert (high[0]-low[0],high[1]-low[1])==(4320000,2880000),name
     cached=load_workbook(file,data_only=True)
     assert any(cell.data_type=="e" and cell.value=="#N/A" for row in cached["G05a"].iter_rows() for cell in row)
+    dom=html.fromstring(gallery.read_text(encoding="utf-8"))
+    payload=json.loads(dom.xpath('//script[@id="chart-data"]')[0].text)
+    checked=0
+    for plot in payload["figures"]:
+        ws=cached[plot["id"]]
+        for column,series in enumerate(plot["series"],2):
+            for row,point in enumerate(series["values"],2):
+                cell_value=ws.cell(row,column)
+                if point is None:
+                    assert cell_value.data_type=="e" and cell_value.value=="#N/A",(plot["id"],cell_value.coordinate)
+                else:
+                    assert abs(cell_value.value-point)<=1e-10*max(1,abs(point)),(plot["id"],cell_value.coordinate,point)
+                checked+=1
     results=cached["组合核算"]
     max_residual=max(abs(row[4].value) for row in results.iter_rows(min_row=2))
     assert max_residual<3e-7
-    print(f"原生图 {len(charts)} 张、实际锚点12×8厘米、同表公式来源、外向刻度、代数残差 {max_residual:.3g}")
+    print(f"原生图 {len(charts)} 张、实际锚点12×8厘米、同表公式来源、外向刻度、代数残差 {max_residual:.3g}，HTML与Excel数据点逐项比对 {checked} 个")
 
 
 def browser_checks(file,data_file,zip_file,chromium):
@@ -99,6 +116,9 @@ def browser_checks(file,data_file,zip_file,chromium):
             page.route("https://**/*",lambda route:route.abort())
             page.goto(f"http://127.0.0.1:{server.server_port}")
             page.evaluate("document.fonts.ready")
+            archive=page.locator("details").filter(has_text="补充情景")
+            assert archive.count()==1 and archive.get_attribute("open") is None
+            archive.locator("summary").click()
             figures=page.locator("article").evaluate_all("""cards=>cards.map(card=>{
               const svg=card.querySelector('svg');
               const title=svg.querySelector('[data-chart-role=title]');
@@ -113,7 +133,10 @@ def browser_checks(file,data_file,zip_file,chromium):
             assert all(f["title"]=="16.93px" and f["axis"]=="rgb(91, 155, 213)" and not f["clipped"] for f in figures),figures
             assert page.locator('#G01 polygon[data-series="interval"]').count()>0
             assert page.locator('#G01 path[stroke-dasharray="8 4"]').count()>0
-            assert page.locator('#G01 [data-chart-role=forecast-boundary]').count()==1
+            assert page.locator('#G01 [data-chart-role=forecast-boundary]').count()==2
+            assert '2026Q4即时估计' in page.locator("#G03").inner_text()
+            assert '2027Q1预测' in page.locator("#G03").inner_text()
+            assert any('历史AI研究估计' in text for text in page.locator("#G07a title").all_text_contents())
             assert page.locator("article").first.get_attribute("id")=="G03"
             for chart in ("G02","G03","G03b"):
                 assert page.locator(f"#{chart} rect[data-series]").count()>0
@@ -127,6 +150,20 @@ def browser_checks(file,data_file,zip_file,chromium):
                 control.select_option("real")
                 assert page.locator(f'#{chart} path[data-series*="_nominal_"]').count()==0
                 control.select_option("both")
+            period=page.locator("#wealth-bridge-year")
+            period.select_option("2028")
+            parent_bridge=page.locator('[data-bridge]').filter(has=period)
+            assert parent_bridge.locator('[data-bridge-period="2028"]').is_visible()
+            assert not parent_bridge.locator('[data-bridge-period="2027"]').is_visible()
+            page.locator("#investment-bridge-year").select_option("2029")
+            assert page.locator('[data-bridge-period="2029"]:visible').count()==1
+            assert '2028年' in page.locator("#stress-matrix caption").inner_text()
+            assert page.locator("#stress-matrix tbody tr").count()==6
+            assert page.locator("#stress-matrix td[data-under]").count()>0
+            page.locator("#stress-year").select_option("2029")
+            page.locator("#stress-metric").select_option("cumulative_real_output_diff_bn")
+            assert "累计实际产出差" in page.locator("#stress-matrix caption").inner_text()
+            assert "-737.17" in page.locator("#stress-matrix").inner_text()
             first=page.locator("#G01")
             focus=first.locator("[data-focus]")
             assert first.locator('rect[aria-hidden="true"]').count()==32
@@ -162,7 +199,7 @@ def browser_checks(file,data_file,zip_file,chromium):
             with page.expect_download() as ai_zip:
                 page.locator("#ai-csv").click()
             with ZipFile(ai_zip.value.path()) as ai_tables:
-                assert ai_tables.testzip() is None and len(ai_tables.namelist())==4
+                assert ai_tables.testzip() is None and len(ai_tables.namelist())==12
                 for raw_file in ai_tables.namelist():
                     assert ai_tables.read(raw_file).decode("utf-8-sig")==data_file.with_name(raw_file).read_text(encoding="utf-8-sig")
             with page.expect_download() as all_items:
@@ -189,7 +226,7 @@ def browser_checks(file,data_file,zip_file,chromium):
         server.shutdown()
     if zip_file:
         zip_file.write_bytes(package)
-    print(f"SVG {len(figures)} 张、切换32/16季、价格口径切换、主及AI数据逐字一致、PNG 1417×945/300dpi、剪贴板真实PNG")
+    print(f"SVG {len(figures)} 张、切换32/16季、价格/金额桥/压力矩阵切换、主及AI数据逐字一致、PNG 1417×945/300dpi、剪贴板真实PNG")
     print("逐图白边（左上右下像素）",margins)
 
 
@@ -201,5 +238,5 @@ if __name__=="__main__":
     parser.add_argument("--png-zip",type=Path)
     parser.add_argument("--chromium",default="/usr/bin/chromium")
     args=parser.parse_args()
-    inspect_workbook(args.xlsx)
+    inspect_workbook(args.xlsx,args.html)
     browser_checks(args.html,args.csv,args.png_zip,args.chromium)

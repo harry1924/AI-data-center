@@ -14,7 +14,8 @@ function element(parent, tag, attrs, content) {
 }
 
 function axisRange(spec) {
-  const values = [0, ...spec.series.flatMap(c=>c.values.filter(v=>v!==null))];
+  const values = spec.series.flatMap(c=>c.values.filter(v=>v!==null));
+  if (spec.id!=='G10a') values.push(0);
   if (spec.band) values.push(...spec.band.low.filter(x=>x!==null),...spec.band.high.filter(x=>x!==null));
   if (spec.mode==='stack') {
     const bars = spec.series.filter(s=>s.kind==='column');
@@ -48,7 +49,7 @@ function visibleSpec(spec, compact) {
   if (!compact) return spec;
   const start=spec.labels.findIndex(x=>x>='2026Q1');
   const labels=spec.labels.slice(start);
-  return {...spec,labels,states:spec.states.slice(start),ticks:chooseTicks(labels.length,4),
+  return {...spec,labels,states:spec.states.slice(start),ai_estimates:spec.ai_estimates.slice(start),ticks:chooseTicks(labels.length,4),
     series:spec.series.map(s=>({...s,values:s.values.slice(start)})),
     band:spec.band?{...spec.band,low:spec.band.low.slice(start),high:spec.band.high.slice(start)}:null};
 }
@@ -93,14 +94,19 @@ function makeSVG(base, compact=false, measure='both') {
   const maxTick=Math.max(...tickLabels.map(x=>ctxMeasure.measureText(x).width));
   const unitWidth=ctxMeasure.measureText(spec.unit).width;
   const left=Math.max(12+maxTick,9+unitWidth/2+maxTick/2);
-  const top=79, bottom=371;
+  const response=spec.mode==='response';
+  const top=79, bottom=response?341:371;
   const endpoint=spec.series.some(s=>s.kind==='point'&&s.values.at(-1)!==null);
   const right=endpoint?593:596;
   const padded=spec.mode==='stack';
   const gap=(right-left)/Math.max(1,padded?spec.labels.length:spec.labels.length-1);
-  const xAt=i=>left+(i+(padded?.5:0))*gap;
+  const pressure=response?spec.labels.map(Number):[];
+  const pxMin=response?Math.min(-20,20*Math.floor(Math.min(...pressure)/20)):0;
+  const pxMax=response?20*Math.ceil(Math.max(...pressure)/20):0;
+  const xValue=value=>left+(value-pxMin)/(pxMax-pxMin)*(right-left);
+  const xAt=i=>response?xValue(pressure[i]):left+(i+(padded?.5:0))*gap;
   const yAt=y=>bottom-(y-scale.min)*(bottom-top)/(scale.max-scale.min);
-  const current=spec.states.findIndex(state=>state!=='actual');
+  const startLabels={'nowcast':'即时估计','forecast':'预测'};
   if (spec.band) {
     let group=[];
     const emit=()=>{
@@ -117,9 +123,18 @@ function makeSVG(base, compact=false, measure='both') {
     emit();
   }
 
-  if (current>0) {
-    const boundary=xAt(current);
-    line(boundary,top,boundary,bottom,'forecast-boundary',{stroke:'#5B9BD5','stroke-width':1.35,'stroke-dasharray':'3 4'});
+  spec.states.forEach((phase,i)=>{
+    if (i===0 || phase===spec.states[i-1] || !startLabels[phase]) return;
+    const boundary=xAt(i);
+    line(boundary,top,boundary,bottom,'forecast-boundary',{stroke:'#5B9BD5',
+      'stroke-width':1.35,'stroke-dasharray':phase==='forecast'?'3 4':'1.2 4'});
+    if (['G03','G01'].includes(spec.id)) {
+      const tag=`${spec.labels[i]}${startLabels[phase]}`;
+      text(boundary+(phase==='forecast'?4:-4),72,tag,'boundary-label',phase==='forecast'?'start':'end');
+    }
+  });
+  if (spec.id==='G10a' && scale.min < 2 && scale.max > 2) {
+    line(left,yAt(2),right,yAt(2),'threshold',{stroke:'#9E0000','stroke-width':1,'stroke-dasharray':'3 4'});
   }
   if(scale.min<0 && scale.max>0) line(left,yAt(0),right,yAt(0),'zero',{stroke:'#B4CBE1','stroke-width':1});
   line(left,bottom,right,bottom,'axis');
@@ -130,12 +145,22 @@ function makeSVG(base, compact=false, measure='both') {
     line(left-5,curve,left,curve,'tick');
     text(left-9,curve+4.9,tickLabels[i],'tick-label','end');
   });
-  for(const i of spec.ticks) {
-    const period=spec.labels[i];
-    const label=period.includes('Q')?(period.endsWith('Q1')?period.slice(0,4):period.slice(2)):period;
-    const x=xAt(i), half=ctxMeasure.measureText(label).width/2;
-    line(x,bottom,x,bottom+5,'tick');
-    text(Math.min(596-half,Math.max(4+half,x)),spec.labels[0].includes('Q')?394:395,label,'tick-label','middle');
+  if(response) {
+    for(let value=pxMin;value<=pxMax;value+=20) {
+      const x=xValue(value);
+      line(x,bottom,x,bottom+5,'tick');
+      const label=String(value), half=ctxMeasure.measureText(label).width/2;
+      text(Math.min(595-half,Math.max(4+half,x)),bottom+22,label,'tick-label','middle');
+    }
+    text((left+right)/2,394,'AI实际投资增速（%）','unit','middle');
+  } else {
+    for(const i of spec.ticks) {
+      const period=spec.labels[i];
+      const label=period.includes('Q')?(period.endsWith('Q1')?period.slice(0,4):period.slice(2)):period;
+      const x=xAt(i), half=ctxMeasure.measureText(label).width/2;
+      line(x,bottom,x,bottom+5,'tick');
+      text(Math.min(596-half,Math.max(4+half,x)),spec.labels[0].includes('Q')?394:395,label,'tick-label','middle');
+    }
   }
   const plus=spec.labels.map(()=>0), minus=spec.labels.map(()=>0);
   for(const s of spec.series) {
@@ -171,7 +196,7 @@ function makeSVG(base, compact=false, measure='both') {
         currentPath=null;
         continue;
       }
-      const dash=spec.states[i]!=='actual';
+      const dash=['forecast','nowcast'].includes(spec.states[i]);
       const stop=`${xAt(i).toFixed(2)},${yAt(s.values[i]).toFixed(2)}`;
       if(!currentPath||currentPath.dash!==dash) {
         const start=`${xAt(i-1).toFixed(2)},${yAt(s.values[i-1]).toFixed(2)}`;
@@ -183,12 +208,25 @@ function makeSVG(base, compact=false, measure='both') {
     for(const path of paths) element(svg,'path',{d:path.d.join(' '),fill:'none',stroke:s.color,
       'stroke-width':2.8,'stroke-dasharray':path.dash?'8 4':'none',
       'stroke-linejoin':'round','data-series':s.key});
+    if (response) s.values.forEach((v,i)=>{
+      if (v!==null) element(svg,'circle',{cx:xAt(i),cy:yAt(v),r:3.5,fill:s.color,'data-series':s.key});
+    });
+    if (spec.id==='G03b' && s.key==='gdp_calendar_pct') {
+      spec.labels.forEach((label,i)=>{
+        if (!['2027','2028','2029'].includes(label) || s.values[i]===null) return;
+        text(xAt(i),Math.max(top+12,yAt(s.values[i])-8),`${s.values[i].toFixed(2)}%`,'point-label','middle');
+        const ai=spec.annotation_ai_totals[i];
+        if(ai!==null) text(xAt(i),yAt(ai)-6,`AI ${ai.toFixed(2)}`,'point-label','middle');
+      });
+    }
   }
   for(let i=0;i<spec.labels.length;i++) {
     const column=element(svg,'rect',{x:Math.max(left,xAt(i)-gap/2),y:top,
       width:Math.min(right,xAt(i)+gap/2)-Math.max(left,xAt(i)-gap/2),
       height:bottom-top,fill:'transparent','aria-hidden':'true'});
-    const state={'actual':'已公布','nowcast':'即时估计','forecast':'预测'}[spec.states[i]];
+    const phase=spec.states[i];
+    const state=phase==='actual' && spec.ai_estimates[i] ? '历史AI研究估计' :
+      {'actual':'已公布','nowcast':'即时估计','forecast':'预测','conditional':'条件规格'}[phase];
     const values=spec.series.map(s=>s.values[i]===null?'':`${s.label} ${s.values[i].toFixed(2)}`).filter(Boolean);
     element(column,'title',{},[`${spec.labels[i]} ${state}`,...values].join(' · '));
   }
@@ -347,3 +385,49 @@ document.getElementById('ai-csv').onclick=()=>{
   save(storedZip(files),'美国GDP预测_AI数据.zip');
   status.textContent='AI数据压缩包已生成';
 };
+
+for (const bridge of document.querySelectorAll('[data-bridge]')) {
+  const selector=bridge.querySelector('[data-bridge-select]');
+  selector.onchange=()=>{
+    for (const panel of bridge.querySelectorAll('[data-bridge-period]')) {
+      panel.hidden=panel.dataset.bridgePeriod!==selector.value;
+    }
+  };
+}
+
+function updatePressureTable() {
+  const year=document.getElementById('stress-year').value;
+  const metric=document.getElementById('stress-metric');
+  const wrapper=document.getElementById('stress-matrix');
+  const data=payload.stress_grid.filter(row=>row.year===year);
+  const growths=[...new Set(data.map(row=>Number(row.ai_investment_growth_2027_pct)))].sort((a,b)=>b-a);
+  const changes=[0,10,20,30];
+  const div=document.createElement('div'), table=document.createElement('table');
+  div.className='summary';
+  const caption=table.createCaption();
+  caption.textContent=`${year}年 ${metric.selectedOptions[0].textContent}`;
+  const head=table.createTHead().insertRow();
+  for (const label of ['2027年AI实际投资增速',...changes.map(share=>`篮子回撤${share}%`)]) {
+    const th=document.createElement('th');
+    th.scope='col';th.textContent=label;head.append(th);
+  }
+  const body=table.createTBody();
+  for (const growth of growths) {
+    const tr=body.insertRow(), th=document.createElement('th');
+    th.scope='row';th.textContent=`${growth.toFixed(2)}%`;tr.append(th);
+    for (const decline of changes) {
+      const row=data.find(row=>Number(row.ai_investment_growth_2027_pct)===growth
+        && Number(row.stock_drop_pct)===decline);
+      const td=tr.insertCell();
+      const value=row && row[metric.value]!=='' ? Number(row[metric.value]) : null;
+      td.textContent=value===null?'缺测':value.toFixed(metric.value==='cumulative_real_output_diff_bn'?2:3);
+      if (value!==null && metric.value==='gdp_calendar_pct' && value<2) td.dataset.under='true';
+    }
+  }
+  div.append(table);
+  wrapper.replaceChildren(div);
+}
+for (const selector of ['stress-year','stress-metric']) {
+  document.getElementById(selector).onchange=updatePressureTable;
+}
+updatePressureTable();

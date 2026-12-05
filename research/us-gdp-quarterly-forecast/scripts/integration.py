@@ -13,7 +13,7 @@ CONTRIBUTIONS=('ai_direct_pp','ai_wealth_pp','non_ai_pp')
 def real_ai(row):
     return sum(row[k] for k in ASSET_LEVELS)
 
-def shock_inputs(paths):
+def shock_inputs(paths, publish=True):
     def year_total(y):
         return sum(real_ai(paths[f'{y}Q{i}','base']) for i in range(1,5))
     y0,y1=year_total(2026),year_total(2027)
@@ -40,9 +40,9 @@ def shock_inputs(paths):
         rows.append(dict(quarter=q,scenario='B',investment_proportional_wedge=0,ai_real_bn=real_ai(b),
                          **{k:b[k] for k in (*SHOCK_LEVELS,*STOCK_LEVELS)}))
     assert abs((sum(real_ai(paths[f'2027Q{i}','I']) for i in range(1,5))-y1)/y0+.1)<1e-12
-    write('ai_shock_inputs.csv',rows)
+    if publish: write('ai_shock_inputs.csv',rows)
 
-def bridges(qdata,details,annual,paths,selected=SCENARIOS):
+def bridges(qdata,details,annual,paths,selected=SCENARIOS,publish=True):
     all_base={r['quarter']:r for r in qdata if r['scenario']=='base'}
     all_q={(r['quarter'],r['scenario']):r for r in qdata}
     component={(r['quarter'],r['scenario']):r for r in details}
@@ -103,8 +103,9 @@ def bridges(qdata,details,annual,paths,selected=SCENARIOS):
                 d['ai_total_pp']=contrib['ai_direct_pp']+contrib['ai_wealth_pp']
             comparisons(d,old,'gdp_calendar_pct','yoy')
             previous[y]=d;years.append(d)
-    write('quarterly_ai_bridge.csv',records)
-    write('annual_ai_bridge.csv',years)
+    if publish:
+        write('quarterly_ai_bridge.csv',records)
+        write('annual_ai_bridge.csv',years)
     return years
 
 def comparisons(row,prev,gdp,label):

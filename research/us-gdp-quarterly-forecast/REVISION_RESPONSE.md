@@ -1,6 +1,6 @@
 # PR #9 融合修订回应
 
-研究版本 **GDP-20261205-r1**。基准提交为 3e9796ce54adfb2a6c2b7071bd45f5540dffccb6。修订任务对应 540908ef6cc6dbef6bb4237400edbcd2360486c9。PR保留待复审。
+投资者版为 **GDP-20261205-r2**。下表保留融合版 **GDP-20261205-r1** 的回应。融合版基准提交为 3e9796ce54adfb2a6c2b7071bd45f5540dffccb6。修订任务对应 540908ef6cc6dbef6bb4237400edbcd2360486c9。PR保留待复审。
 
 | 项目 | 完成内容 | 证据与边界 |
 |---|---|---|
@@ -14,3 +14,17 @@
 | P2-02与P2-03 格式 | 同一HTML重新排序，加入年度桥、投资规模及额外情景。Excel补分界、独立数字格式、绘图兼容层和真实缺失源格 | [主图集](reports/美国季度实际GDP预测_图集.html) · [独立验收](qa/revision/INDEPENDENT_REVIEW.md) |
 
 重跑命令见 [README](README.md)。所有增长差为百分点，GDP水平和累计量用2017年购买力。季度及年度分解为会计解释，条件冲击采用完整模型差额。基准已含AI投资减速。
+
+## 投资者版 R2-01至R2-05
+
+对照提交 f03069260ce70272c16a9cf385c027106620154c。 [复审任务](https://github.com/harry1924/AI-data-center/pull/9#issuecomment-7440366577)
+
+| 项目 | 修订和复算 |
+|---|---|
+| R2-01 主读序 | 同一HTML按基准贡献、投资规模、金额传导、压力和不确定性排列。2028年AI减少0.193308个百分点，非AI减少0.160374个百分点。2029年AI份额为70.38%。 |
+| R2-02 金额传导 | [投资连续分解](data/ai_investment_mechanism_quarterly.csv) · [I年均金额](data/ai_investment_mechanism_annual.csv) · [W季度传导](data/ai_wealth_mechanism_quarterly.csv) · [居民覆盖](data/ai_wealth_basket_coverage.csv) |
+| R2-03 强度矩阵 | 精确实现2027六种投资增长率和四种股价回撤组合，24个情景均保持交付非负。零投资增长且无额外股价回撤时，2028 GDP为1.889%。[按季](data/ai_stress_quarterly.csv) · [按年](data/ai_stress_annual.csv) |
+| R2-04 完整模型敏感性 | 趋势、股权参数组合、就业收入及容量反馈重新经过GDP入口。2028 AI核算份额32.13%-63.89%。[基准和冲击结果](data/ai_gdp_sensitivity.csv) |
+| R2-05 增长及水平 | IW在2029增速差+0.02564个百分点、水平差−0.12021%、累计差−88.05十亿美元。图集同页展示三者，历史AI数据标为估计。 |
+
+R2保留R1的中心点预测。复算和实际图表验收见 [R2独立复核](qa/r2/INDEPENDENT_REVIEW.md)。历史桥和冲击是条件估计。
