@@ -1,0 +1,11 @@
+metric,value
+gain_ai_bottom_bn,-1701.3925857094493
+gain_ai_top_bn,-4471.141291080944
+gain_resident_listed_bn,-2322.071013560422
+gain_all_bn,-2962.7669131184443
+gain_ai_bn,-3086.2669383951966
+opening_us_listed_bn,48951.19015628132
+opening_foreign_listed_bn,8655.12326662354
+q4_to_cutoff_US_stock_return,-0.03831764833285156
+q4_to_cutoff_non_US_stock_return,-0.05157367606754215
+ai_group_company_exposure_coefficient,0.37097828331943783

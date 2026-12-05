@@ -1,0 +1,9 @@
+Saved 60 rows. Non-overlap, scenario-anchor and previous wealth reproduction checks passed.
+quarter scenario  ai_direct_pp  ai_investment_gross_pp  ai_import_pp  wealth_ai_gross_pp  wealth_all_gross_pp  wealth_ai_pp  wealth_all_pp  wealth_ai_saar_bn  wealth_all_saar_bn  ai_equipment_bn  ai_structures_bn  ai_ipp_bn  ai_import_bn
+ 2026Q4     base         0.631                   1.161        -0.531              -0.013                0.217        -0.011          0.188             38.797             374.355          230.332            73.634     42.423       155.328
+ 2026Q4       up         0.631                   1.161        -0.531              -0.013                0.217        -0.011          0.188             38.797             374.355          230.332            73.634     42.423       155.328
+ 2026Q4     down         0.631                   1.161        -0.531              -0.013                0.217        -0.011          0.188             38.797             374.355          230.332            73.634     42.423       155.328
+Full valuation reversal of 1,000 nominal billion with price deflator held fixed restores explicit marked stock.
+Legacy decay model produces an additional residual after full nominal price reversal, as disclosed.
+Expenditure-style AI investment, investment imports and wealth consumption imports identities passed.
+Quarter labels continuous with explicit statuses and common Q3/Q4 future scenarios.

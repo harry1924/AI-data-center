@@ -1,0 +1,5 @@
+Quarter status, level ratios, expenditure/AI contribution closures and annual aggregation passed {'rows': 114, 'saar': 114, 'yoy': 114, 'exp': 114, 'ai': 58, 'bands': 13, 'annual': 29, 'carry_entering': 29}
+Nominal identities, chain forward and long-form contribution checks passed 114 component-quarter groups; 390 forecast component contributions
+AI detail gross minus import closures passed 39 forecast component-quarters
+All 39 same-price no-AI-wealth counterfactuals separately recomputed, holding other components fixed
+18 trade/capital delivery/PCE sensitivity cases validated; central case and shifted annual quantiles match

@@ -1,0 +1,19 @@
+num cards 9
+draw sections [('G01', '美国实际GDP季度增长'), ('G04', '基准及条件情景增长路径'), ('G02', '支出法季度增长贡献'), ('G03', 'AI与非AI的季度增长贡献'), ('G05a', '季度增长的专业预测对照'), ('G05b', '日历年增长的专业预测对照'), ('G05c', '年末同比的专业预测对照'), ('G06a', '美国实际GDP季度同比'), ('G06b', '美国实际GDP年度增长')]
+box/style residuals []
+single padding 7 7 canvas width 1400
+mobile padding 7 7 canvas width 420
+clipboard 已复制图片
+clipboard real MIME: [1417, 945, 120204, ['image/png']]
+Clipboard PNG byte SHA matches False
+Clipboard and single PNG pixels match
+PNG margins LTRB: G03 11 11 9 8
+PNG margins LTRB: G05c 8 11 7 12
+PNG margins LTRB: G01 8 11 7 8
+PNG margins LTRB: G02 11 11 9 8
+PNG margins LTRB: G06b 8 11 7 12
+PNG margins LTRB: G05a 7 11 7 8
+PNG margins LTRB: G06a 7 11 7 8
+PNG margins LTRB: G04 7 11 7 8
+PNG margins LTRB: G05b 8 11 7 12
+offline request types: {('http', 'document')} page errors: []
