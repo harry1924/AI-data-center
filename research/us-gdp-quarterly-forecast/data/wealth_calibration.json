@@ -1,0 +1,56 @@
+{
+  "low": {
+    "mpc": 0.0075,
+    "domestic": 0.84,
+    "permanence": 0.5,
+    "decay": 0.55,
+    "bottom_weight": 0.75,
+    "weights": [
+      0.03,
+      0.06,
+      0.1,
+      0.14,
+      0.17,
+      0.17,
+      0.17,
+      0.16
+    ]
+  },
+  "center": {
+    "mpc": 0.015,
+    "domestic": 0.87,
+    "permanence": 0.75,
+    "decay": 0.65,
+    "bottom_weight": 0.5,
+    "weights": [
+      0.08,
+      0.13,
+      0.18,
+      0.22,
+      0.22,
+      0.17
+    ]
+  },
+  "high": {
+    "mpc": 0.032,
+    "domestic": 0.91,
+    "permanence": 0.9,
+    "decay": 0.78,
+    "bottom_weight": 0.25,
+    "weights": [
+      0.227,
+      0.339,
+      0,
+      0.249,
+      0.137,
+      0,
+      0.048,
+      0
+    ]
+  },
+  "source": "PR #8 historical and forward common scenario parameters, parameters.json (WEALTH-20261204-v1)",
+  "price_shock_W": {
+    "starts": "2027Q1",
+    "ai_price_level_multiplier": 0.8
+  }
+}

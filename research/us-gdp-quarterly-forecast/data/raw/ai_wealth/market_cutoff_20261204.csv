@@ -1,0 +1,16 @@
+asset,url,2026-12-03,2026-12-04
+VTI,https://query1.finance.yahoo.com/v8/finance/chart/VTI?period1=1796256000&period2=1796428800&interval=1d,364.8699951171875,359.8999938964844
+ACWX,https://query1.finance.yahoo.com/v8/finance/chart/ACWX?period1=1796256000&period2=1796428800&interval=1d,72.4000015258789,71.72000122070312
+RSP,https://query1.finance.yahoo.com/v8/finance/chart/RSP?period1=1796256000&period2=1796428800&interval=1d,219.94000244140625,219.77999877929688
+SPY,https://query1.finance.yahoo.com/v8/finance/chart/SPY?period1=1796256000&period2=1796428800&interval=1d,739.1799926757812,728.0800170898438
+NVDA,https://query1.finance.yahoo.com/v8/finance/chart/NVDA?period1=1796256000&period2=1796428800&interval=1d,150.57000732421875,138.80999755859375
+MSFT,https://query1.finance.yahoo.com/v8/finance/chart/MSFT?period1=1796256000&period2=1796428800&interval=1d,467.1099853515625,450.0
+AMZN,https://query1.finance.yahoo.com/v8/finance/chart/AMZN?period1=1796256000&period2=1796428800&interval=1d,258.7799987792969,254.52000427246094
+GOOG,https://query1.finance.yahoo.com/v8/finance/chart/GOOG?period1=1796256000&period2=1796428800&interval=1d,287.739990234375,281.75
+META,https://query1.finance.yahoo.com/v8/finance/chart/META?period1=1796256000&period2=1796428800&interval=1d,627.510009765625,625.7000122070312
+ORCL,https://query1.finance.yahoo.com/v8/finance/chart/ORCL?period1=1796256000&period2=1796428800&interval=1d,107.69000244140625,97.5199966430664
+AVGO,https://query1.finance.yahoo.com/v8/finance/chart/AVGO?period1=1796256000&period2=1796428800&interval=1d,344.0799865722656,317.17999267578125
+AMD,https://query1.finance.yahoo.com/v8/finance/chart/AMD?period1=1796256000&period2=1796428800&interval=1d,490.42999267578125,451.1400146484375
+GSPC,https://query1.finance.yahoo.com/v8/finance/chart/%5EGSPC?period1=1796256000&period2=1796428800&interval=1d,7405.97998046875,7297.06982421875
+VIX,https://query1.finance.yahoo.com/v8/finance/chart/%5EVIX?period1=1796256000&period2=1796428800&interval=1d,18.459999084472656,21.670000076293945
+TNX,https://query1.finance.yahoo.com/v8/finance/chart/%5ETNX?period1=1796256000&period2=1796428800&interval=1d,5.076000213623047,5.021999835968018

@@ -1,0 +1,4 @@
+Core HTML series compared to their frozen canonical CSVs: 516
+Native dashed forecast dividers at correct starts: 11
+HTML-to-workbook cached data comparison: {'panels': 17, 'numeric': 946, 'missing': 50, 'stack': 71}
+Value-axis formats independent of source: {'AI与非AI的季度增长贡献': ['0'], 'AI与非AI的年度增长贡献': ['0.0'], '美国AI投资的季度规模': ['0'], 'AI投资与财富的净拉动': ['0.0'], '美国AI投资的季度同比': ['0'], '额外AI冲击下GDP季度增长': ['0.0'], '额外AI冲击的季度增长差': ['0.00'], '额外AI冲击下GDP全年增长': ['0.0'], '额外AI冲击的全年增长差': ['0.00'], '美国实际GDP季度增长': ['0'], '支出法季度增长贡献': ['0'], '基准及条件情景增长路径': ['0'], '季度增长的专业预测对照': ['0'], '日历年增长的专业预测对照': ['0.0'], '年末同比的专业预测对照': ['0.0'], '美国实际GDP季度同比': ['0'], '美国实际GDP年度增长': ['0']}

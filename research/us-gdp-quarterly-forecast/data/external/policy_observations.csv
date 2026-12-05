@@ -1,0 +1,21 @@
+series,reference_period,release_date,value,unit,status,source_url,source_locator,note
+Fed funds target lower,2026-10-28,2026-10-28,3.75,percent,official_policy,https://www.federalreserve.gov/newsevents/pressreleases/monetary20261028a.htm,FOMC statement,目标区间下限
+Fed funds target upper,2026-10-28,2026-10-28,4,percent,official_policy,https://www.federalreserve.gov/newsevents/pressreleases/monetary20261028a.htm,FOMC statement,目标区间上限
+IORB,2026-10-29,2026-10-28,3.90,percent,official_policy,https://www.federalreserve.gov/newsevents/pressreleases/monetary20261028a1.htm,Implementation Note,准备金利率
+Desk survey December expected policy change,2026-12,2026-11-18,25,basis points,external_expectation,https://www.federalreserve.gov/monetarypolicy/fomcminutes20261028.htm,Developments in Financial Markets and Open Market Operations,10月会议纪要中的调查中位数
+SEP federal funds midpoint,2026Q4,2026-09-16,4.1,percent,external_forecast,https://www.federalreserve.gov/monetarypolicy/fomcprojtabl20260916.htm,Table 1,年底中位数
+SEP federal funds midpoint,2027Q4,2026-09-16,4.1,percent,external_forecast,https://www.federalreserve.gov/monetarypolicy/fomcprojtabl20260916.htm,Table 1,年底中位数
+US federal budget deficit,FY2026,2026-11-09,2000,USD billions,observed_preliminary,https://www.cbo.gov/publication/61986,Summary,CBO预算月报估计值约数
+US federal budget deficit change,FY2026,2026-11-09,217,USD billions,observed_preliminary,https://www.cbo.gov/publication/61986,Summary,相对FY2025的增加额
+US federal budget deficit versus February baseline,FY2026,2026-11-09,140,USD billions,observed_preliminary,https://www.cbo.gov/publication/61986,Summary,相对CBO二月预测的增加额
+US general government deficit,2026,2026-12-04,7.4,percent of GDP,external_forecast,https://www.oecd.org/en/publications/oecd-economic-outlook-volume-2026-issue-2_7d1b78b8-en/full-report/united-states_0fee3590.html,Monetary policy is set to tighten in the near term,一般政府口径
+US structural primary general government deficit,2026,2026-12-04,3.7,percent of GDP,external_forecast,https://www.oecd.org/en/publications/oecd-economic-outlook-volume-2026-issue-2_7d1b78b8-en/full-report/united-states_0fee3590.html,Monetary policy is set to tighten in the near term,结构性基础赤字口径
+US ETR static import weights,2024,2026-08-20,2,percent,official_estimate,https://www.cbo.gov/publication/62704,Policy through July 31 2026,使用2024年进口权重的估计
+US ETR static import weights,2025-11,2026-08-20,15,percent,official_estimate,https://www.cbo.gov/publication/62704,Policy through July 31 2026,使用2024年进口权重的估计
+US ETR static import weights,2026-07-31,2026-08-20,10,percent,official_estimate,https://www.cbo.gov/publication/62704,Policy through July 31 2026,使用2024年进口权重的估计
+US ETR current as of cutoff,2026-12-04,,,percent,unavailable,https://www.cbo.gov/publication/62704,Policy through July 31 2026,7月以后政策组合变化 12月有效税率未核实
+Eligible asset first year deduction,2025-01-20,2026-01-14,100,percent,official_policy,https://www.irs.gov/newsroom/treasury-irs-issue-guidance-on-the-additional-first-year-depreciation-deduction-amended-as-part-of-the-one-big-beautiful-bill,Notice 2026-11,适用多数2025年1月19日之后取得的合格资产
+Broad nominal dollar,2026-11-27,2026-11-30,123.9881,January 2006 index 100,observed,https://www.federalreserve.gov/releases/h10/20261130/,Table H.10,当期已发布广义名义美元指数
+Brent Europe FOB,2026-12-01,,98.28,USD per barrel,observed,https://www.eia.gov/dnav/pet/hist/RBRTED.htm,2026 Nov-30 to Dec-4,所获日表最后一个有效值
+Brent Europe FOB,2026-10,2026-11-10,124,USD per barrel,observed,https://www.eia.gov/outlooks/steo/archives/Nov26.pdf,November STEO,原油布伦特十月平均价 取整
+Brent Europe FOB,2026-12,2026-11-10,100,USD per barrel,external_forecast,https://www.eia.gov/outlooks/steo/archives/Nov26.pdf,November STEO,十一月版大致路径

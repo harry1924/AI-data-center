@@ -1,0 +1,4 @@
+{'test': 'baseline', 'services_fit_intercept': 1.88997940908012, 'wealth_2022q4_ai_bn': -5.527969595124875, 'wealth_2026q3_all_bn': 361.00084166533355, 'wealth_2027q2_ai_bn': 32.075487701169635, 'gdp_2027_pct': 2.590184413683483, 'q4_nowcast_pct': 1.423073191093227}
+{'test': 'mpc_plus_20pct', 'services_fit_intercept': 1.8716764748304957, 'wealth_2022q4_ai_bn': -6.63356351414985, 'wealth_2026q3_all_bn': 433.20100999840025, 'wealth_2027q2_ai_bn': 38.490585241403565, 'gdp_2027_pct': 2.595474604297743, 'q4_nowcast_pct': 1.423073191093227}
+{'test': 'lag_first_two_swapped', 'services_fit_intercept': 1.893885573349626, 'wealth_2022q4_ai_bn': -5.7980714744949875, 'wealth_2026q3_all_bn': 360.69740209560854, 'wealth_2027q2_ai_bn': 32.09127332630659, 'gdp_2027_pct': 2.596849671015744, 'q4_nowcast_pct': 1.423073191093227}
+Historic wealth, consumption estimation and forecast all respond to both perturbations; Q4 fixed bridge is invariant.

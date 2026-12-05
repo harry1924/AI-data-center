@@ -1,0 +1,349 @@
+/* SVG chart construction. No external dependencies or network requests. */
+const payload = JSON.parse(document.getElementById('chart-data').textContent);
+const namespace = 'http://www.w3.org/2000/svg';
+const fontFamily = 'Arial,"Microsoft YaHei","Noto Sans CJK SC","PingFang SC",sans-serif';
+const ctxMeasure = document.createElement('canvas').getContext('2d');
+ctxMeasure.font = `14.11px ${fontFamily}`;
+
+function element(parent, tag, attrs, content) {
+  const node = document.createElementNS(namespace, tag);
+  for (const [key,value] of Object.entries(attrs)) node.setAttribute(key,value);
+  if (content !== undefined) node.textContent=content;
+  parent.append(node);
+  return node;
+}
+
+function axisRange(spec) {
+  const values = [0, ...spec.series.flatMap(c=>c.values.filter(v=>v!==null))];
+  if (spec.band) values.push(...spec.band.low.filter(x=>x!==null),...spec.band.high.filter(x=>x!==null));
+  if (spec.mode==='stack') {
+    const bars = spec.series.filter(s=>s.kind==='column');
+    for (let i=0;i<spec.labels.length;i++) {
+      values.push(bars.reduce((sum,s)=>sum+Math.max(0,s.values[i]),0),
+                  bars.reduce((sum,s)=>sum+Math.min(0,s.values[i]),0));
+    }
+  }
+  const min=Math.min(...values), max=Math.max(...values);
+  const span=(max-min)/6||1, base=10**Math.floor(Math.log10(span));
+  const step=[1,2,2.5,5,10].map(x=>x*base).find(x=>x>=span-1e-12);
+  const left=Math.floor(min/step+1e-12);
+  const right=Math.max(left+1,Math.ceil(max/step-1e-12));
+  let digits=Math.max(0,-Math.floor(Math.log10(step)));
+  if (Math.abs(step*10**digits-Math.round(step*10**digits))>1e-9) digits++;
+  return {min:left*step,max:right*step,digits,ticks:Array.from({length:right-left+1},(_,i)=>(left+i)*step)};
+}
+
+function chooseTicks(length, step) {
+  const result=[];
+  for(let i=0;i<length;i+=step) result.push(i);
+  const last=length-1;
+  if (result.at(-1)!==last) {
+    if (last-result.at(-1)<Math.max(2,step-1)) result.pop();
+    result.push(last);
+  }
+  return result;
+}
+
+function visibleSpec(spec, compact) {
+  if (!compact) return spec;
+  const start=spec.labels.findIndex(x=>x>='2026Q1');
+  const labels=spec.labels.slice(start);
+  return {...spec,labels,states:spec.states.slice(start),ticks:chooseTicks(labels.length,4),
+    series:spec.series.map(s=>({...s,values:s.values.slice(start)})),
+    band:spec.band?{...spec.band,low:spec.band.low.slice(start),high:spec.band.high.slice(start)}:null};
+}
+
+function makeSVG(base, compact=false, measure='both') {
+  const visible=visibleSpec(base,compact);
+  const spec=measure==='both'?visible:{...visible,
+    series:visible.series.filter(s=>s.key.includes(`_${measure}_`))};
+  const frame=document.getElementById(base.id).querySelector('figure');
+  frame.replaceChildren();
+  const svg=element(frame,'svg',{xmlns:namespace,viewBox:'0 0 600 400',role:'img',
+    'aria-label':spec.title,'data-report-chart':''});
+  const text=(x,y,content,role='label',anchor='start')=>
+    element(svg,'text',{x,y,'data-chart-role':role,'text-anchor':anchor},content);
+  const line=(x1,y1,x2,y2,role,attrs={})=>
+    element(svg,'line',{x1,y1,x2,y2,'data-chart-role':role,...attrs});
+  element(svg,'rect',{width:600,height:400,fill:'#FFFFFF'});
+  text(300,19,spec.title,'title','middle');
+
+  const legend=[
+    ...spec.series,
+    ...(spec.band?[{...spec.band,kind:'band'}]:[]),
+    ...(spec.id==='G01'?[{label:'即时估计及预测',kind:'dash',color:'#003296'}]:[]),
+  ];
+  const widths=legend.map(s=>29+ctxMeasure.measureText(s.label).width+11);
+  let cursor=(600-widths.reduce((a,b)=>a+b,0)+11)/2;
+  for (let i=0;i<legend.length;i++) {
+    const s=legend[i];
+    if (s.kind==='column'||s.kind==='band') {
+      element(svg,'rect',{x:cursor,y:36,width:19,height:9,fill:s.color});
+    } else if (s.kind==='point') {
+      element(svg,'circle',{cx:cursor+9,cy:40.5,r:3.5,fill:s.color});
+    } else {
+      line(cursor,40, cursor+20,40,'legend',{stroke:s.color,'stroke-width':2.8,
+        'stroke-dasharray':s.kind==='dash'?'7 4':'none'});
+    }
+    text(cursor+25,45,s.label,'legend');
+    cursor+=widths[i];
+  }
+  const scale=axisRange(spec);
+  const tickLabels=scale.ticks.map(t=>t.toFixed(scale.digits));
+  const maxTick=Math.max(...tickLabels.map(x=>ctxMeasure.measureText(x).width));
+  const unitWidth=ctxMeasure.measureText(spec.unit).width;
+  const left=Math.max(12+maxTick,9+unitWidth/2+maxTick/2);
+  const top=79, bottom=371;
+  const endpoint=spec.series.some(s=>s.kind==='point'&&s.values.at(-1)!==null);
+  const right=endpoint?593:596;
+  const padded=spec.mode==='stack';
+  const gap=(right-left)/Math.max(1,padded?spec.labels.length:spec.labels.length-1);
+  const xAt=i=>left+(i+(padded?.5:0))*gap;
+  const yAt=y=>bottom-(y-scale.min)*(bottom-top)/(scale.max-scale.min);
+  const current=spec.states.findIndex(state=>state!=='actual');
+  if (spec.band) {
+    let group=[];
+    const emit=()=>{
+      if (!group.length) return;
+      const upper=group.map(i=>`${xAt(i)},${yAt(spec.band.high[i])}`);
+      const lower=[...group].reverse().map(i=>`${xAt(i)},${yAt(spec.band.low[i])}`);
+      element(svg,'polygon',{points:[...upper,...lower].join(' '),fill:spec.band.color,'data-series':'interval'});
+      group=[];
+    };
+    spec.labels.forEach((_,i)=>{
+      if (spec.band.low[i]===null||spec.band.high[i]===null) emit();
+      else group.push(i);
+    });
+    emit();
+  }
+
+  if (current>0) {
+    const boundary=xAt(current);
+    line(boundary,top,boundary,bottom,'forecast-boundary',{stroke:'#5B9BD5','stroke-width':1.35,'stroke-dasharray':'3 4'});
+  }
+  if(scale.min<0 && scale.max>0) line(left,yAt(0),right,yAt(0),'zero',{stroke:'#B4CBE1','stroke-width':1});
+  line(left,bottom,right,bottom,'axis');
+  line(left,top,left,bottom,'axis');
+  text(Math.max(4+unitWidth/2,left-9-maxTick/2),64,spec.unit,'unit','middle');
+  scale.ticks.forEach((value,i)=>{
+    const curve=yAt(value);
+    line(left-5,curve,left,curve,'tick');
+    text(left-9,curve+4.9,tickLabels[i],'tick-label','end');
+  });
+  for(const i of spec.ticks) {
+    const period=spec.labels[i];
+    const label=period.includes('Q')?(period.endsWith('Q1')?period.slice(0,4):period.slice(2)):period;
+    const x=xAt(i), half=ctxMeasure.measureText(label).width/2;
+    line(x,bottom,x,bottom+5,'tick');
+    text(Math.min(596-half,Math.max(4+half,x)),spec.labels[0].includes('Q')?394:395,label,'tick-label','middle');
+  }
+  const plus=spec.labels.map(()=>0), minus=spec.labels.map(()=>0);
+  for(const s of spec.series) {
+    if(s.kind==='column') {
+      s.values.forEach((v,i)=>{
+        if(v===null||v===0) return;
+        const side=v>0?plus:minus, before=yAt(side[i]);
+        side[i]+=v;
+        const after=yAt(side[i]);
+        element(svg,'rect',{x:xAt(i)-gap*.34,y:Math.min(after,before),width:gap*.68,height:Math.abs(after-before),
+          fill:s.color,'fill-opacity':spec.states[i]==='actual'?1:.62,'data-series':s.key});
+      });
+      continue;
+    }
+    if(s.kind==='point') {
+      s.values.forEach((v,i)=>{
+        if(v===null) return;
+        element(svg,'circle',{cx:xAt(i),cy:yAt(v),r:4,fill:s.color,'data-series':s.key});
+        if(s.key==='base_turn') {
+          const callout=`${spec.labels[i]} ${v.toFixed(1)}`;
+          const half=ctxMeasure.measureText(callout).width/2;
+          const x=Math.max(4+half,Math.min(596-half,xAt(i)));
+          const y=Math.max(top+3,yAt(v)-11);
+          text(x,y,callout,'turn-label','middle');
+        }
+      });
+      continue;
+    }
+    let currentPath=null;
+    const paths=[];
+    for(let i=1;i<s.values.length;i++) {
+      if(s.values[i]===null||s.values[i-1]===null) {
+        currentPath=null;
+        continue;
+      }
+      const dash=spec.states[i]!=='actual';
+      const stop=`${xAt(i).toFixed(2)},${yAt(s.values[i]).toFixed(2)}`;
+      if(!currentPath||currentPath.dash!==dash) {
+        const start=`${xAt(i-1).toFixed(2)},${yAt(s.values[i-1]).toFixed(2)}`;
+        currentPath={dash,d:[`M${start}`]};
+        paths.push(currentPath);
+      }
+      currentPath.d.push(`L${stop}`);
+    }
+    for(const path of paths) element(svg,'path',{d:path.d.join(' '),fill:'none',stroke:s.color,
+      'stroke-width':2.8,'stroke-dasharray':path.dash?'8 4':'none',
+      'stroke-linejoin':'round','data-series':s.key});
+  }
+  for(let i=0;i<spec.labels.length;i++) {
+    const column=element(svg,'rect',{x:Math.max(left,xAt(i)-gap/2),y:top,
+      width:Math.min(right,xAt(i)+gap/2)-Math.max(left,xAt(i)-gap/2),
+      height:bottom-top,fill:'transparent','aria-hidden':'true'});
+    const state={'actual':'已公布','nowcast':'即时估计','forecast':'预测'}[spec.states[i]];
+    const values=spec.series.map(s=>s.values[i]===null?'':`${s.label} ${s.values[i].toFixed(2)}`).filter(Boolean);
+    element(column,'title',{},[`${spec.labels[i]} ${state}`,...values].join(' · '));
+  }
+}
+
+for (const figure of payload.figures) {
+  makeSVG(figure);
+  if (figure.measures) {
+    const measure=document.getElementById(figure.id).querySelector('[data-measure]');
+    measure.onchange=()=>makeSVG(figure,false,measure.value);
+  }
+  if (figure.zoom) {
+    const button=document.getElementById(figure.id).querySelector('[data-focus]');
+    button.onclick=()=>{
+      const zoom=button.getAttribute('aria-pressed')==='false';
+      makeSVG(figure,zoom);
+      button.setAttribute('aria-pressed',String(zoom));
+      button.textContent=zoom?'显示 2022-2029':'聚焦 2026-2029';
+    };
+  }
+}
+
+const charts = [...document.querySelectorAll('article')];
+const status = document.getElementById('status');
+const encoder = new TextEncoder();
+const pngSignature = new Uint8Array([137,80,78,71,13,10,26,10]);
+const crcTable = Uint32Array.from({length:256},(_,i)=>{
+  for(let k=0;k<8;k++) i=i&1?(0xedb88320^(i>>>1)):i>>>1;
+  return i>>>0;
+});
+function crc32(bytes){
+  let c=0xffffffff;
+  for(const b of bytes) c=crcTable[(c^b)&255]^(c>>>8);
+  return (c^0xffffffff)>>>0;
+}
+async function at300dpi(blob){
+  const input=new Uint8Array(await blob.arrayBuffer());
+  const density=new Uint8Array(21), view=new DataView(density.buffer);
+  view.setUint32(0,9);
+  density.set(encoder.encode('pHYs'),4);
+  view.setUint32(8,11811);view.setUint32(12,11811);density[16]=1;
+  view.setUint32(17,crc32(density.subarray(4,17)));
+  const inputView=new DataView(input.buffer);
+  const pieces=[pngSignature];
+  for(let i=8;i<input.length;){
+    const len=inputView.getUint32(i)+12;
+    const kind=String.fromCharCode(...input.subarray(i+4,i+8));
+    if(kind!=='pHYs') pieces.push(input.subarray(i,i+len));
+    if(kind==='IHDR') pieces.push(density);
+    i+=len;
+  }
+  return new Blob(pieces,{type:'image/png'});
+}
+async function render(card){
+  await document.fonts.ready;
+  const svg=card.querySelector('svg'), copy=svg.cloneNode(true);
+  copy.setAttribute('width','1417');copy.setAttribute('height','945');
+  const originals=[svg,...svg.querySelectorAll('*')], copies=[copy,...copy.querySelectorAll('*')];
+  let keys=['font-family','font-size','font-weight','fill','stroke','stroke-width','text-anchor','font-variant-numeric'];
+  originals.forEach((node,i)=>{
+    const style=getComputedStyle(node);
+    keys.forEach(k=>copies[i].style.setProperty(k,style.getPropertyValue(k)));
+  });
+  const source=new XMLSerializer().serializeToString(copy);
+  const url=URL.createObjectURL(new Blob([source],{type:'image/svg+xml;charset=utf-8'}));
+  try{
+    const image=new Image();
+    image.src=url;
+    await image.decode();
+    const canvas=document.createElement('canvas');
+    canvas.width=1417;canvas.height=945;
+    const ctx=canvas.getContext('2d');
+    ctx.fillStyle='#fff';ctx.fillRect(0,0,1417,945);
+    ctx.drawImage(image,0,0,1417,945);
+    const png=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error('无法生成图片')),'image/png'));
+    return await at300dpi(png);
+  }finally{URL.revokeObjectURL(url);}
+}
+function save(blob,name){
+  const url=URL.createObjectURL(blob), link=document.createElement('a');
+  link.href=url;link.download=name;
+  document.body.append(link);link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
+function nameFor(card){
+  const title=card.querySelector('svg').getAttribute('aria-label').replace(/[\\/:*?"<>|]/g,'-');
+  return card.id+' '+title+'.png';
+}
+function storedZip(entries){
+  const chunks=[], directory=[];
+  let offset=0, directorySize=0;
+  const allocate=n=>{const bytes=new Uint8Array(n);return {bytes,view:new DataView(bytes.buffer)};};
+  for(const entry of entries){
+    const name=encoder.encode(entry.name);
+    const checksum=crc32(entry.data), size=entry.data.length;
+    const local=allocate(30), cent=allocate(46);
+    local.view.setUint32(0,0x04034b50,true);local.view.setUint16(4,20,true);
+    local.view.setUint16(6,2048,true);local.view.setUint16(12,33,true);
+    local.view.setUint32(14,checksum,true);local.view.setUint32(18,size,true);
+    local.view.setUint32(22,size,true);local.view.setUint16(26,name.length,true);
+    cent.view.setUint32(0,0x02014b50,true);cent.view.setUint16(4,20,true);
+    cent.view.setUint16(6,20,true);cent.view.setUint16(8,2048,true);cent.view.setUint16(14,33,true);
+    cent.view.setUint32(16,checksum,true);cent.view.setUint32(20,size,true);
+    cent.view.setUint32(24,size,true);cent.view.setUint16(28,name.length,true);
+    cent.view.setUint32(42,offset,true);
+    chunks.push(local.bytes,name,entry.data);directory.push(cent.bytes,name);
+    offset+=30+name.length+size;directorySize+=46+name.length;
+  }
+  const end=allocate(22);
+  end.view.setUint32(0,0x06054b50,true);end.view.setUint16(8,entries.length,true);
+  end.view.setUint16(10,entries.length,true);end.view.setUint32(12,directorySize,true);
+  end.view.setUint32(16,offset,true);
+  return new Blob([...chunks,...directory,end.bytes],{type:'application/zip'});
+}
+document.querySelector('#layout').onclick=e=>{
+  const single=document.body.classList.toggle('single');
+  e.currentTarget.setAttribute('aria-pressed',String(single));
+  e.currentTarget.textContent=single?'双列显示':'单列显示';
+};
+document.querySelector('#all').onclick=async e=>{
+  const button=e.currentTarget;
+  button.disabled=true;status.textContent='正在生成图表';
+  try{
+    const files=[];
+    for(const card of charts) files.push({name:nameFor(card),data:new Uint8Array(await (await render(card)).arrayBuffer())});
+    save(storedZip(files),'美国GDP预测图集.zip');
+    status.textContent='批量下载已生成';
+  }catch(error){status.textContent='批量下载失败。'+error.message;}
+  finally{button.disabled=false;}
+};
+for(const card of charts){
+  const result=card.querySelector('[role=status]');
+  card.querySelector('[data-download]').onclick=async()=>{
+    try{save(await render(card),nameFor(card));result.textContent='下载已生成';}
+    catch(error){result.textContent='下载失败。'+error.message;}
+  };
+  card.querySelector('[data-copy]').onclick=async()=>{
+    try{
+      if(!navigator.clipboard?.write||!window.ClipboardItem) throw new Error('当前浏览器未开放图片剪贴板。可使用下载 PNG。');
+      await navigator.clipboard.write([new ClipboardItem({'image/png':render(card)})]);
+      result.textContent='已复制图片';
+    }catch(error){result.textContent='复制失败。'+error.message;}
+  };
+}
+
+document.getElementById('csv').onclick=()=>{
+  save(new Blob(['\uFEFF',payload.quarterly],{type:'text/csv;charset=utf-8'}),'美国季度实际GDP预测_季度数据.csv');
+  status.textContent='季度数据已生成';
+};
+
+document.getElementById('ai-csv').onclick=()=>{
+  const files=Object.entries(payload.ai_downloads).map(([name,content])=>({
+    name,
+    data:encoder.encode('﻿'+content),
+  }));
+  save(storedZip(files),'美国GDP预测_AI数据.zip');
+  status.textContent='AI数据压缩包已生成';
+};

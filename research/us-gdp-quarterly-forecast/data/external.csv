@@ -1,0 +1,57 @@
+institution,vintage_date,period,metric,value,source_url,note
+SPF,2026-11-16,2026Q4,qoq_saar_pct,2.3,https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/spf-q4-2026,发布摘要中位数；季度、年度由受访者各自预测分布取中位数。
+SPF,2026-11-16,2027Q1,qoq_saar_pct,2.1,https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/spf-q4-2026,发布摘要中位数；季度、年度由受访者各自预测分布取中位数。
+SPF,2026-11-16,2027Q2,qoq_saar_pct,2.2,https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/spf-q4-2026,发布摘要中位数；季度、年度由受访者各自预测分布取中位数。
+SPF,2026-11-16,2027Q3,qoq_saar_pct,2.2,https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/spf-q4-2026,发布摘要中位数；季度、年度由受访者各自预测分布取中位数。
+SPF,2026-11-16,2027Q4,qoq_saar_pct,2.1,https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/spf-q4-2026,发布摘要中位数；季度、年度由受访者各自预测分布取中位数。
+SPF,2026-11-16,2026,calendar_yoy_pct,2.4,https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/spf-q4-2026,发布摘要中位数；季度、年度由受访者各自预测分布取中位数。
+SPF,2026-11-16,2027,calendar_yoy_pct,2.3,https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/spf-q4-2026,发布摘要中位数；季度、年度由受访者各自预测分布取中位数。
+SPF,2026-11-16,2028,calendar_yoy_pct,2.1,https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/spf-q4-2026,发布摘要中位数；季度、年度由受访者各自预测分布取中位数。
+SPF,2026-11-16,2029,calendar_yoy_pct,2.2,https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/spf-q4-2026,发布摘要中位数；季度、年度由受访者各自预测分布取中位数。
+GDPNow,2026-12-01,2026Q4,qoq_saar_pct,3.1,https://www.atlantafed.org/research-and-data/data/gdpnow/current-and-past-gdpnow-commentaries,12月1日实时估计；官方下一次更新为12月8日。
+SEP,2026-09-16,2026,q4q4_pct,2.3,https://www.federalreserve.gov/monetarypolicy/fomcprojtabl20260916.htm,FOMC参与者中位数；第四季度同比口径。
+SEP,2026-09-16,2027,q4q4_pct,2.4,https://www.federalreserve.gov/monetarypolicy/fomcprojtabl20260916.htm,FOMC参与者中位数；第四季度同比口径。
+SEP,2026-09-16,2028,q4q4_pct,2.2,https://www.federalreserve.gov/monetarypolicy/fomcprojtabl20260916.htm,FOMC参与者中位数；第四季度同比口径。
+SEP,2026-09-16,2029,q4q4_pct,2.1,https://www.federalreserve.gov/monetarypolicy/fomcprojtabl20260916.htm,FOMC参与者中位数；第四季度同比口径。
+SEP,2026-09-16,long_run,long_run_pct,2.0,https://www.federalreserve.gov/monetarypolicy/fomcprojtabl20260916.htm,FOMC参与者中位数；第四季度同比口径。
+CBO,2026-02-11,2026Q4,qoq_saar_pct,1.901,https://www.cbo.gov/system/files/2026-02/51135-2026-02-Economic-Projections.xlsx,1. Quarterly 第14行；直接公布。
+CBO,2026-02-11,2026Q4,level_real_bn_saar,24573.2,https://www.cbo.gov/system/files/2026-02/51135-2026-02-Economic-Projections.xlsx,1. Quarterly 第13行；2017链式美元，十亿，季调折年。
+CBO,2026-02-11,2027Q1,qoq_saar_pct,1.76,https://www.cbo.gov/system/files/2026-02/51135-2026-02-Economic-Projections.xlsx,1. Quarterly 第14行；直接公布。
+CBO,2026-02-11,2027Q1,level_real_bn_saar,24680.6,https://www.cbo.gov/system/files/2026-02/51135-2026-02-Economic-Projections.xlsx,1. Quarterly 第13行；2017链式美元，十亿，季调折年。
+CBO,2026-02-11,2027Q2,qoq_saar_pct,1.784,https://www.cbo.gov/system/files/2026-02/51135-2026-02-Economic-Projections.xlsx,1. Quarterly 第14行；直接公布。
+CBO,2026-02-11,2027Q2,level_real_bn_saar,24790.0,https://www.cbo.gov/system/files/2026-02/51135-2026-02-Economic-Projections.xlsx,1. Quarterly 第13行；2017链式美元，十亿，季调折年。
+CBO,2026-02-11,2027Q3,qoq_saar_pct,1.844,https://www.cbo.gov/system/files/2026-02/51135-2026-02-Economic-Projections.xlsx,1. Quarterly 第14行；直接公布。
+CBO,2026-02-11,2027Q3,level_real_bn_saar,24903.5,https://www.cbo.gov/system/files/2026-02/51135-2026-02-Economic-Projections.xlsx,1. Quarterly 第13行；2017链式美元，十亿，季调折年。
+CBO,2026-02-11,2027Q4,qoq_saar_pct,1.834,https://www.cbo.gov/system/files/2026-02/51135-2026-02-Economic-Projections.xlsx,1. Quarterly 第14行；直接公布。
+CBO,2026-02-11,2027Q4,level_real_bn_saar,25016.9,https://www.cbo.gov/system/files/2026-02/51135-2026-02-Economic-Projections.xlsx,1. Quarterly 第13行；2017链式美元，十亿，季调折年。
+CBO,2026-02-11,2028Q1,qoq_saar_pct,1.847,https://www.cbo.gov/system/files/2026-02/51135-2026-02-Economic-Projections.xlsx,1. Quarterly 第14行；直接公布。
+CBO,2026-02-11,2028Q1,level_real_bn_saar,25131.6,https://www.cbo.gov/system/files/2026-02/51135-2026-02-Economic-Projections.xlsx,1. Quarterly 第13行；2017链式美元，十亿，季调折年。
+CBO,2026-02-11,2028Q2,qoq_saar_pct,1.777,https://www.cbo.gov/system/files/2026-02/51135-2026-02-Economic-Projections.xlsx,1. Quarterly 第14行；直接公布。
+CBO,2026-02-11,2028Q2,level_real_bn_saar,25242.6,https://www.cbo.gov/system/files/2026-02/51135-2026-02-Economic-Projections.xlsx,1. Quarterly 第13行；2017链式美元，十亿，季调折年。
+CBO,2026-02-11,2028Q3,qoq_saar_pct,1.723,https://www.cbo.gov/system/files/2026-02/51135-2026-02-Economic-Projections.xlsx,1. Quarterly 第14行；直接公布。
+CBO,2026-02-11,2028Q3,level_real_bn_saar,25350.7,https://www.cbo.gov/system/files/2026-02/51135-2026-02-Economic-Projections.xlsx,1. Quarterly 第13行；2017链式美元，十亿，季调折年。
+CBO,2026-02-11,2028Q4,qoq_saar_pct,1.741,https://www.cbo.gov/system/files/2026-02/51135-2026-02-Economic-Projections.xlsx,1. Quarterly 第14行；直接公布。
+CBO,2026-02-11,2028Q4,level_real_bn_saar,25460.4,https://www.cbo.gov/system/files/2026-02/51135-2026-02-Economic-Projections.xlsx,1. Quarterly 第13行；2017链式美元，十亿，季调折年。
+CBO,2026-02-11,2029Q1,qoq_saar_pct,1.768,https://www.cbo.gov/system/files/2026-02/51135-2026-02-Economic-Projections.xlsx,1. Quarterly 第14行；直接公布。
+CBO,2026-02-11,2029Q1,level_real_bn_saar,25572.2,https://www.cbo.gov/system/files/2026-02/51135-2026-02-Economic-Projections.xlsx,1. Quarterly 第13行；2017链式美元，十亿，季调折年。
+CBO,2026-02-11,2029Q2,qoq_saar_pct,1.744,https://www.cbo.gov/system/files/2026-02/51135-2026-02-Economic-Projections.xlsx,1. Quarterly 第14行；直接公布。
+CBO,2026-02-11,2029Q2,level_real_bn_saar,25683.0,https://www.cbo.gov/system/files/2026-02/51135-2026-02-Economic-Projections.xlsx,1. Quarterly 第13行；2017链式美元，十亿，季调折年。
+CBO,2026-02-11,2029Q3,qoq_saar_pct,1.761,https://www.cbo.gov/system/files/2026-02/51135-2026-02-Economic-Projections.xlsx,1. Quarterly 第14行；直接公布。
+CBO,2026-02-11,2029Q3,level_real_bn_saar,25795.4,https://www.cbo.gov/system/files/2026-02/51135-2026-02-Economic-Projections.xlsx,1. Quarterly 第13行；2017链式美元，十亿，季调折年。
+CBO,2026-02-11,2029Q4,qoq_saar_pct,1.792,https://www.cbo.gov/system/files/2026-02/51135-2026-02-Economic-Projections.xlsx,1. Quarterly 第14行；直接公布。
+CBO,2026-02-11,2029Q4,level_real_bn_saar,25910.2,https://www.cbo.gov/system/files/2026-02/51135-2026-02-Economic-Projections.xlsx,1. Quarterly 第13行；2017链式美元，十亿，季调折年。
+CBO,2026-02-11,2026,calendar_yoy_pct,2.364,https://www.cbo.gov/system/files/2026-02/51135-2026-02-Economic-Projections.xlsx,2. Calendar Year 第14行；直接公布。
+CBO,2026-02-11,2026,q4q4_pct,2.228175857822756,https://www.cbo.gov/system/files/2026-02/51135-2026-02-Economic-Projections.xlsx,1. Quarterly公开第13行数量水平计算；保留原表精度。
+CBO,2026-02-11,2027,calendar_yoy_pct,1.861,https://www.cbo.gov/system/files/2026-02/51135-2026-02-Economic-Projections.xlsx,2. Calendar Year 第14行；直接公布。
+CBO,2026-02-11,2027,q4q4_pct,1.8056256409421767,https://www.cbo.gov/system/files/2026-02/51135-2026-02-Economic-Projections.xlsx,1. Quarterly公开第13行数量水平计算；保留原表精度。
+CBO,2026-02-11,2028,calendar_yoy_pct,1.805,https://www.cbo.gov/system/files/2026-02/51135-2026-02-Economic-Projections.xlsx,2. Calendar Year 第14行；直接公布。
+CBO,2026-02-11,2028,q4q4_pct,1.7728015861277813,https://www.cbo.gov/system/files/2026-02/51135-2026-02-Economic-Projections.xlsx,1. Quarterly公开第13行数量水平计算；保留原表精度。
+CBO,2026-02-11,2029,calendar_yoy_pct,1.754,https://www.cbo.gov/system/files/2026-02/51135-2026-02-Economic-Projections.xlsx,2. Calendar Year 第14行；直接公布。
+CBO,2026-02-11,2029,q4q4_pct,1.76666509559944,https://www.cbo.gov/system/files/2026-02/51135-2026-02-Economic-Projections.xlsx,1. Quarterly公开第13行数量水平计算；保留原表精度。
+IMF,2026-10-13,2026,calendar_yoy_pct,2.3,https://www.imf.org/external/datamapper/api/v1/NGDP_RPCH/USA,2026年10月WEO，DataMapper现行快照。
+IMF,2026-10-13,2027,calendar_yoy_pct,2.3,https://www.imf.org/external/datamapper/api/v1/NGDP_RPCH/USA,2026年10月WEO，DataMapper现行快照。
+IMF,2026-10-13,2028,calendar_yoy_pct,2.1,https://www.imf.org/external/datamapper/api/v1/NGDP_RPCH/USA,2026年10月WEO，DataMapper现行快照。
+IMF,2026-10-13,2029,calendar_yoy_pct,1.9,https://www.imf.org/external/datamapper/api/v1/NGDP_RPCH/USA,2026年10月WEO，DataMapper现行快照。
+OECD,2026-12-04,2026,calendar_yoy_pct,2.5,https://www.oecd.org/en/publications/oecd-economic-outlook-volume-2026-issue-2_7d1b78b8-en/full-report/united-states_0fee3590.html,2026年12月4日巴黎发布，12月5日北京时间截点前。
+OECD,2026-12-04,2027,calendar_yoy_pct,2.4,https://www.oecd.org/en/publications/oecd-economic-outlook-volume-2026-issue-2_7d1b78b8-en/full-report/united-states_0fee3590.html,2026年12月4日巴黎发布，12月5日北京时间截点前。
+OECD,2026-12-04,2028,calendar_yoy_pct,2.2,https://www.oecd.org/en/publications/oecd-economic-outlook-volume-2026-issue-2_7d1b78b8-en/full-report/united-states_0fee3590.html,2026年12月4日巴黎发布，12月5日北京时间截点前。

@@ -1,0 +1,304 @@
+{
+  "market_cutoff": "2026-12-04 America/New_York",
+  "historical_data_center_ai_share": {
+    "2021": [
+      0.14,
+      0.14,
+      0.15,
+      0.16
+    ],
+    "2022": [
+      0.16,
+      0.17,
+      0.18,
+      0.2
+    ],
+    "2023": [
+      0.24,
+      0.29,
+      0.34,
+      0.39
+    ],
+    "2024": [
+      0.43,
+      0.47,
+      0.52,
+      0.57
+    ],
+    "2025": [
+      0.62,
+      0.66,
+      0.7,
+      0.72
+    ],
+    "2026": [
+      0.75,
+      0.78,
+      0.81,
+      0.82
+    ]
+  },
+  "equipment_share_of_data_center_pipeline": 0.6666666666666666,
+  "by_q4_nominal_construction_monthly_growth": 0.03,
+  "historical_equipment_pipeline_completion_fraction": 0.9,
+  "construction_adjustment_speed": 0.24,
+  "ipp_fraction_of_attributed_dc_equipment_and_premises": 0.12,
+  "offsite_power_fraction_of_attributed_dc_equipment_and_premises": 0.055,
+  "power_precedes_new_ai_load_fraction": 0.3,
+  "price_q4_growth": {
+    "equipment": 0.026,
+    "structures": 0.009,
+    "ipp": 0.002
+  },
+  "scenario": {
+    "base": {
+      "pipeline_series": "inflow_1x_usd_bn_saar",
+      "ai_share_2027": [
+        0.83,
+        0.84,
+        0.85,
+        0.86
+      ],
+      "delivery_2027": [
+        0.9,
+        0.9,
+        0.9,
+        0.89
+      ],
+      "mature_pipeline_growth_q": 0.018,
+      "pipeline_growth_persistence": 0.63,
+      "construction_q_growth_cap": 0.16,
+      "equipment_price_q": [
+        0.016,
+        0.01,
+        0.006,
+        0.004,
+        0.003,
+        0.003,
+        0.003,
+        0.003,
+        0.002,
+        0.002,
+        0.002,
+        0.002
+      ],
+      "structures_price_q": 0.0075,
+      "ipp_price_q": 0.0025,
+      "pce_price_q": 0.006,
+      "ai_price_return": [
+        0.016,
+        0.015,
+        0.014,
+        0.013,
+        0.013,
+        0.013,
+        0.012,
+        0.012,
+        0.012,
+        0.012,
+        0.012,
+        0.012
+      ],
+      "us_other_price_return": [
+        0.01,
+        0.01,
+        0.011,
+        0.011,
+        0.011,
+        0.011,
+        0.011,
+        0.011,
+        0.011,
+        0.011,
+        0.011,
+        0.011
+      ],
+      "foreign_price_return": [
+        0.009,
+        0.009,
+        0.009,
+        0.01,
+        0.01,
+        0.01,
+        0.01,
+        0.01,
+        0.01,
+        0.01,
+        0.01,
+        0.01
+      ]
+    },
+    "up": {
+      "pipeline_series": "inflow_2x_usd_bn_saar",
+      "ai_share_2027": [
+        0.85,
+        0.87,
+        0.88,
+        0.89
+      ],
+      "delivery_2027": [
+        0.95,
+        0.96,
+        0.96,
+        0.95
+      ],
+      "mature_pipeline_growth_q": 0.023,
+      "pipeline_growth_persistence": 0.73,
+      "construction_q_growth_cap": 0.2,
+      "equipment_price_q": [
+        0.018,
+        0.013,
+        0.01,
+        0.009,
+        0.007,
+        0.006,
+        0.005,
+        0.004,
+        0.004,
+        0.004,
+        0.003,
+        0.003
+      ],
+      "structures_price_q": 0.009,
+      "ipp_price_q": 0.003,
+      "pce_price_q": 0.0067,
+      "ai_price_return": [
+        0.05,
+        0.04,
+        0.035,
+        0.028,
+        0.026,
+        0.025,
+        0.023,
+        0.021,
+        0.02,
+        0.02,
+        0.02,
+        0.02
+      ],
+      "us_other_price_return": [
+        0.025,
+        0.024,
+        0.023,
+        0.022,
+        0.02,
+        0.019,
+        0.018,
+        0.017,
+        0.016,
+        0.016,
+        0.016,
+        0.016
+      ],
+      "foreign_price_return": [
+        0.018,
+        0.018,
+        0.017,
+        0.016,
+        0.015,
+        0.015,
+        0.014,
+        0.014,
+        0.013,
+        0.013,
+        0.013,
+        0.013
+      ]
+    },
+    "down": {
+      "pipeline_series": "inflow_025x_usd_bn_saar",
+      "ai_share_2027": [
+        0.79,
+        0.76,
+        0.74,
+        0.72
+      ],
+      "delivery_2027": [
+        0.85,
+        0.78,
+        0.72,
+        0.71
+      ],
+      "mature_pipeline_growth_q": 0.01,
+      "pipeline_growth_persistence": 0.64,
+      "construction_q_growth_cap": 0.1,
+      "equipment_price_q": [
+        0.008,
+        0.004,
+        -0.002,
+        -0.004,
+        -0.004,
+        -0.002,
+        0,
+        0.001,
+        0.002,
+        0.002,
+        0.002,
+        0.002
+      ],
+      "structures_price_q": 0.005,
+      "ipp_price_q": 0.001,
+      "pce_price_q": 0.0048,
+      "ai_price_return": [
+        -0.12,
+        -0.08,
+        -0.027,
+        -0.005,
+        0.004,
+        0.008,
+        0.01,
+        0.012,
+        0.013,
+        0.013,
+        0.013,
+        0.013
+      ],
+      "us_other_price_return": [
+        -0.045,
+        -0.028,
+        -0.01,
+        0.002,
+        0.006,
+        0.009,
+        0.01,
+        0.011,
+        0.011,
+        0.011,
+        0.011,
+        0.011
+      ],
+      "foreign_price_return": [
+        -0.025,
+        -0.02,
+        -0.008,
+        0.003,
+        0.006,
+        0.007,
+        0.008,
+        0.009,
+        0.01,
+        0.01,
+        0.01,
+        0.01
+      ]
+    }
+  },
+  "equipment_history_trends": {
+    "center": [
+      "2015Q1",
+      "2022Q4"
+    ],
+    "earlier_fit": [
+      "2010Q1",
+      "2019Q4"
+    ],
+    "later_fit": [
+      "2018Q1",
+      "2022Q4"
+    ]
+  },
+  "equipment_pipeline_overlap_for_calibration": [
+    "2026Q1",
+    "2026Q3"
+  ]
+}
