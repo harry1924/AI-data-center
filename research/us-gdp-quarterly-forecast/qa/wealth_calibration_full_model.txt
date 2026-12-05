@@ -1,0 +1,6 @@
+MPC x1.2 scales the historical adjustment and projected PCE stock-flow response by x1.2.
+A one-quarter lag delay moves the historical adjustment and projected support jointly.
+Underlying marked stock assets are invariant to a pure consumption-coefficient or lag change.
+2027Q4 GDP level (2017 USD bn SAAR) 25387.278687 25387.538691 25403.561059
+2028Q4 GDP level (2017 USD bn SAAR) 25927.749566 25927.684465 25932.132269
+2029Q4 GDP level (2017 USD bn SAAR) 26451.69468 26452.368845 26455.493382

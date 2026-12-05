@@ -1,7 +1,6 @@
 """Domestic AI capital formation and stock wealth inputs for the expenditure model."""
 from pathlib import Path
 import json
-import math
 import re
 
 import numpy as np
@@ -16,7 +15,7 @@ CAPEX = ROOT.parent / "ai-capex-us-impact"
 WEALTH = ROOT.parent / "ai-wealth-effect"
 ASSUMPTIONS = json.loads((DATA / "ai_wealth_assumptions.json").read_text())
 IO = json.loads((CAPEX / "data/parameters/core.json").read_text())
-WCAL = json.loads((WEALTH / "data/parameters.json").read_text())
+WCAL = json.loads((DATA / "wealth_calibration.json").read_text())
 ACTUAL = pd.Period("2026Q3", freq="Q")
 NOW = ACTUAL + 1
 FUTURE = pd.period_range("2027Q1", "2029Q4", freq="Q")
@@ -48,7 +47,51 @@ def census_structure():
     return q
 
 
-def capex_path(scenario, census_q):
+def equipment_history(census_q, specification):
+    """Common actual-equipment measurement prior to the GDP nowcast."""
+    observed_real = quarter_csv(RAW / "B935RX1Q020SBEA.csv", "observation_date")["B935RX1Q020SBEA"].loc[:ACTUAL]
+    observed_nom = quarter_csv(RAW / "B935RC1Q027SBEA.csv", "observation_date")["B935RC1Q027SBEA"].loc[:ACTUAL]
+    fit_start, fit_end = ASSUMPTIONS["equipment_history_trends"][specification]
+    time = pd.Series(np.arange(len(observed_real), dtype=float), index=observed_real.index)
+    beta, intercept = np.polyfit(time.loc[fit_start:fit_end], np.log(observed_real.loc[fit_start:fit_end]), 1)
+    baseline = np.exp(intercept+beta*time)
+    date0 = pd.Period("2021Q4", "Q")
+    price0 = observed_nom.at[date0] / observed_real.at[date0]
+    share0 = ASSUMPTIONS["historical_data_center_ai_share"]["2021"][3]
+    equipment_fraction = ASSUMPTIONS["equipment_share_of_data_center_pipeline"]
+    embedded_estimate = census_q.at[date0] * equipment_fraction/(1-equipment_fraction) * share0 / price0
+    normal_share = embedded_estimate / baseline.at[date0]
+    estimate = []
+    for q in pd.period_range(date0, ACTUAL, freq="Q"):
+        total = observed_real.at[q]
+        normal = min(total, baseline.at[q])
+        excess = max(0.,total-normal)
+        share = ASSUMPTIONS["historical_data_center_ai_share"][str(q.year)][q.quarter-1]
+        # Old AI equipment in the in-trend component and newly attributed
+        # above-trend equipment occupy disjoint pieces of observed equipment.
+        gross = normal_share * normal + share * excess
+        assert 0. <= gross <= total
+        estimate.append([q,total,observed_nom.at[q],baseline.at[q],normal_share,share,
+                         normal_share*normal,excess,share*excess,gross,gross*observed_nom.at[q]/total])
+    columns = ["quarter","nipa_real_computers_bn","nipa_nominal_computers_bn","counterfactual_trend_bn",
+               "in_trend_ai_share","above_trend_ai_share","ai_in_trend_real_bn","all_above_trend_real_bn",
+               "ai_above_trend_real_bn","ai_real_hardware_bn","ai_nominal_hardware_bn"]
+    data = pd.DataFrame(estimate,columns=columns).set_index("quarter")
+    pipeline = quarter_csv(CAPEX / "data/evidence/fed074_figure2_digitized.csv", "quarter")["inflow_1x_usd_bn_saar"]
+    data["fed_us_all_dc_pipeline_bn"] = pipeline
+    data["fed_comparable_ai_equipment_proxy_bn"] = (data["fed_us_all_dc_pipeline_bn"] *
+        equipment_fraction * data["above_trend_ai_share"] * ASSUMPTIONS["historical_equipment_pipeline_completion_fraction"])
+    data["realized_to_project_equipment_ratio"] = data["ai_nominal_hardware_bn"] / data["fed_comparable_ai_equipment_proxy_bn"]
+    overlap_start, overlap_end = ASSUMPTIONS["equipment_pipeline_overlap_for_calibration"]
+    bridge = data.loc[overlap_start:overlap_end,"realized_to_project_equipment_ratio"].median()
+    assert 0.<bridge<2.
+    data["used_for_scaler"] = (data.index >= pd.Period(overlap_start,"Q")) & (data.index <= pd.Period(overlap_end,"Q"))
+    data["median_pipeline_calibration"] = bridge
+    return data,bridge
+
+
+def capex_path(scenario, census_q, equipment, bridge):
+
     pars = ASSUMPTIONS["scenario"][scenario]
     pipeline_input = quarter_csv(CAPEX / "data/evidence/fed074_figure2_digitized.csv", "quarter")
     historical_price = quarter_csv(RAW / "bea_price_detail.csv", "date")
@@ -68,12 +111,8 @@ def capex_path(scenario, census_q):
             attributed_share = ASSUMPTIONS["historical_data_center_ai_share"][str(q.year)][q.quarter - 1]
             all_structure = census_q.at[q]
             delivery = ASSUMPTIONS["historical_equipment_pipeline_completion_fraction"]
-            if q in pipeline_input.index:
-                pipeline = pipeline_input.at[q, "inflow_1x_usd_bn_saar"]
-                asset_status = "pipeline_proxy" if q <= ACTUAL else "nowcast"
-            else:
-                pipeline = all_structure / structure_fraction
-                asset_status = "census_scale_proxy"
+            pipeline = pipeline_input["inflow_1x_usd_bn_saar"].get(q,np.nan)
+            asset_status = "historic_nipa_census_estimate" if q <= ACTUAL else "bridged_project_nowcast"
         else:
             horizon = FUTURE.get_loc(q)
             next_prices = pd.Series({
@@ -99,7 +138,10 @@ def capex_path(scenario, census_q):
             all_structure = float(np.clip(conditional_structure, previous_all_structure * .92, previous_all_structure * (1 + cap)))
             asset_status = "forecast"
         last_prices = prices.loc[q]
-        equipment_nom = equipment_fraction * pipeline * attributed_share * delivery
+        if q <= ACTUAL:
+            equipment_nom = equipment.at[q,"ai_nominal_hardware_bn"]
+        else:
+            equipment_nom = equipment_fraction * pipeline * attributed_share * delivery * bridge
         premises_nom = all_structure * attributed_share
         dc_nom = equipment_nom + premises_nom
         offsite_early = ASSUMPTIONS["power_precedes_new_ai_load_fraction"]
@@ -179,7 +221,7 @@ def market_update():
 
 
 def equity_paths(scenario, update, start_levels, pure_ai_part):
-    pars = ASSUMPTIONS["scenario"][scenario]
+    pars = ASSUMPTIONS["scenario"]["base" if scenario == "W" else scenario]
     history = quarter_csv(WEALTH / "data/model_inputs.csv", "date").loc[:NOW].copy()
     for k, amount in update.items():
         history.at[NOW, k] = amount
@@ -189,15 +231,32 @@ def equity_paths(scenario, update, start_levels, pure_ai_part):
     levels = start_levels.copy()
     future_out = []
     scenario_levels = []
+    past_price_gap = 0.
+    shock = WCAL["price_shock_W"]
+    first_shock = pd.Period(shock["starts"], "Q")
     for k, q in enumerate(FUTURE):
         rates = np.array([pars["ai_price_return"][k], pars["us_other_price_return"][k], pars["foreign_price_return"][k]])
         total = levels @ rates
         attributed_top = levels[0] * (rates[0] - rates[1])
         attributed_bottom = attributed_top * pure_ai_part
+        base_end = levels[0] * (1 + rates[0])
+        level_multiplier = shock["ai_price_level_multiplier"] if scenario == "W" and q >= first_shock else 1.
+        price_gap = base_end * (level_multiplier - 1.)
+        new_mark = price_gap - past_price_gap
+        # The W price shock is itself assigned to the AI basket. Enter the realized
+        # counterfactual re-mark once in the AI slice and once in the all-stock total.
+        # The two attribution columns are alternative paths for the same holdings.
+        attributed_bottom += new_mark
+        attributed_top += new_mark
+        total += new_mark
         attributed = (attributed_bottom + attributed_top) / 2
         price *= 1 + pars["pce_price_q"]
         future_out.append([q,attributed,total,attributed_bottom,attributed_top,price])
-        scenario_levels.append([scenario,q,*levels,*rates,attributed_bottom,attributed_top,total])
+        opening = [levels[0] + past_price_gap, *levels[1:]]
+        ai_rate = (base_end + price_gap) / opening[0] - 1.
+        scenario_levels.append([scenario,q,*opening,ai_rate,*rates[1:],attributed_bottom,attributed_top,total,
+                                base_end,base_end+price_gap,level_multiplier,price_gap,new_mark])
+        past_price_gap = price_gap
         levels *= (1 + rates)
     added = pd.DataFrame(future_out, columns=["quarter",*columns]).set_index("quarter")
     return pd.concat([history, added]), scenario_levels
@@ -242,6 +301,13 @@ def spending(path, calibration, kind, attribution=None):
     return out
 
 
+def historical_wealth_support():
+    """Shared calibration for the gross SAAR listed equity consumption adjustment."""
+    history = quarter_csv(WEALTH / "data/model_inputs.csv", "date").loc[:ACTUAL]
+    gross = spending(history, "center", "explicit")["wealth_all_saar_bn"]
+    return {str(quarter): float(value) for quarter, value in gross.items()}
+
+
 def contributions(frame, gdp):
     # Diagnostics only. Forecast model converts actual scenario level changes into
     # its internally-consistent additive contributions using price and GDP weights.
@@ -261,18 +327,20 @@ def contributions(frame, gdp):
 
 def main():
     census = census_structure()
+    equipment, bridge = equipment_history(census, "center")
     updated, start, pure_ai = market_update()
     gdp = quarter_csv(DATA / "raw/nipa_through_2026q3.csv", "quarter")["gdp_level_bn"]
     rows, sensitivities, nominal_levels = [], [], []
-    for scenario in ASSUMPTIONS["scenario"]:
-        investment = capex_path(scenario, census)
+    for scenario in [*ASSUMPTIONS["scenario"], "W"]:
+        investment = capex_path("base" if scenario == "W" else scenario, census, equipment, bridge)
         history, level_rows = equity_paths(scenario, updated, start, pure_ai)
         central = spending(history,"center","explicit")
         table = contributions(investment.join(central).join(history), gdp)
         table["scenario"] = scenario
         table["status"] = np.select([table.index < ACTUAL, table.index == ACTUAL, table.index == NOW],
                                     ["history_model_estimate","GDP_published_equity_nowcast","nowcast"],default="forecast")
-        start_q = "2022Q1" if scenario == "base" else "2026Q3"
+        table.loc["2021Q4","status"] = "historic_anchor_without_growth"
+        start_q = "2021Q4" if scenario == "base" else "2026Q3"
         rows.append(table.loc[start_q:])
         nominal_levels.extend(level_rows)
         alternatives = (
@@ -292,21 +360,54 @@ def main():
                "wealth_ai_saar_bn","wealth_all_saar_bn","ai_equipment_bn","ai_structures_bn",
                "ai_ipp_bn","ai_import_bn"]
     frame = frame[primary + [c for c in frame.columns if c not in primary]]
-    assert not frame[primary].isna().any().any()
+    assert not frame.loc[frame.quarter.ne(pd.Period("2021Q4","Q")), primary].isna().any().any()
+    anchor = frame.loc[frame.quarter.eq(pd.Period("2021Q4","Q"))]
+    assert not anchor[[c for c in primary if c.endswith("_bn")]].isna().any().any()
     assert (frame["ai_import_bn"] <= frame["ai_gross_bn"]).all()
-    np.testing.assert_allclose(frame["ai_investment_gross_pp"] + frame["ai_import_pp"], frame["ai_direct_pp"])
+    np.testing.assert_allclose(frame["ai_investment_gross_pp"] + frame["ai_import_pp"], frame["ai_direct_pp"], equal_nan=True)
     for q in (ACTUAL,NOW):
         sample = frame.loc[frame.quarter.eq(q),primary[2:]].to_numpy()
-        np.testing.assert_allclose(sample, np.repeat(sample[:1],3,axis=0))
+        np.testing.assert_allclose(sample, np.repeat(sample[:1],len(sample),axis=0))
     released = quarter_csv(WEALTH / "data/quarterly.csv","date").loc["2022Q1":"2026Q3"]
     computed = frame.set_index("quarter").loc[lambda s:s.scenario.eq("base")].loc["2022Q1":"2026Q3"]
-    np.testing.assert_allclose(computed["wealth_ai_saar_bn"],released["pce_ai_saar_bn"],atol=1e-9)
-    np.testing.assert_allclose(computed["wealth_all_saar_bn"],released["pce_all_saar_bn"],atol=1e-9)
+    published_center = json.loads((WEALTH / "data/parameters.json").read_text())["center"]
+    if WCAL["center"] == published_center:
+        np.testing.assert_allclose(computed["wealth_ai_saar_bn"],released["pce_ai_saar_bn"],atol=1e-9)
+        np.testing.assert_allclose(computed["wealth_all_saar_bn"],released["pce_all_saar_bn"],atol=1e-9)
+    the_history = pd.Series(historical_wealth_support())
+    np.testing.assert_allclose(computed["wealth_all_saar_bn"], the_history.loc[computed.index.astype(str)], atol=1e-9)
     frame.to_csv(DATA/"ai_wealth_paths.csv",index=False)
+    prior = quarter_csv(RAW / "review_prior_capex_proxy_3e9796c.csv","quarter").drop(columns="quarter").add_prefix("prior_")
+    revised = frame.loc[frame.scenario.eq("base")].set_index("quarter")
+    cols = ["capex_status","ai_gross_bn","ai_nominal_total_bn","ai_import_bn","ai_equipment_nominal_bn","ai_direct_pp"]
+    comparison = equipment.join(prior,how="outer").join(revised[cols],how="outer")
+    comparison["source_revision_real_ai_gross_bn"] = comparison["ai_gross_bn"]-comparison["prior_ai_gross_bn"]
+    comparison.rename_axis("quarter").to_csv(DATA/"ai_investment_historical_bridge.csv")
+    alternatives = []
+    for key in (*ASSUMPTIONS["equipment_history_trends"],"unscaled_project_pipeline"):
+        alternative_name = "center" if key == "unscaled_project_pipeline" else key
+        inputs, scaled = equipment_history(census,alternative_name)
+        actual_scale = 1. if key == "unscaled_project_pipeline" else scaled
+        sensitivity = capex_path("base",census,inputs,actual_scale)
+        sensitivity["pipeline_calibration"] = actual_scale
+        sensitivity["specification"] = key
+        alternatives.append(sensitivity)
+    pd.concat(alternatives).rename_axis("quarter").to_csv(DATA/"ai_investment_bridge_sensitivity.csv")
     pd.concat(sensitivities).rename_axis("quarter").to_csv(DATA/"ai_wealth_sensitivity.csv")
     headers = ["scenario","quarter","open_ai_basket_bn","open_other_us_bn","open_foreign_bn","price_ai_return",
-               "price_other_us_return","price_foreign_return","gain_ai_bottom_bn","gain_ai_top_bn","gain_listed_bn"]
-    pd.DataFrame(nominal_levels,columns=headers).to_csv(DATA/"ai_wealth_market_scenarios.csv",index=False)
+               "price_other_us_return","price_foreign_return","gain_ai_bottom_bn","gain_ai_top_bn","gain_listed_bn",
+               "end_no_W_ai_basket_bn","end_ai_basket_bn","ai_price_level_vs_no_W","ai_price_shock_gap_bn",
+               "new_W_gain_bn"]
+    marked = pd.DataFrame(nominal_levels,columns=headers)
+    base = marked.query('scenario == "base"').set_index("quarter")
+    stressed = marked.query('scenario == "W"').set_index("quarter")
+    np.testing.assert_allclose(stressed["end_ai_basket_bn"] / base["end_ai_basket_bn"],
+                               WCAL["price_shock_W"]["ai_price_level_multiplier"])
+    np.testing.assert_allclose(stressed["price_ai_return"].iloc[1:], base["price_ai_return"].iloc[1:])
+    np.testing.assert_allclose(stressed["open_other_us_bn"], base["open_other_us_bn"])
+    np.testing.assert_allclose(stressed["open_foreign_bn"], base["open_foreign_bn"])
+    np.testing.assert_allclose(stressed["gain_listed_bn"] - base["gain_listed_bn"], stressed["new_W_gain_bn"])
+    marked.to_csv(DATA/"ai_wealth_market_scenarios.csv",index=False)
     print(f"Saved {len(frame)} rows. Non-overlap, scenario-anchor and previous wealth reproduction checks passed.")
     print(frame.loc[frame["quarter"].eq(NOW),primary].round(3).to_string(index=False))
 

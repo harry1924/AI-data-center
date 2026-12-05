@@ -53,8 +53,10 @@ function visibleSpec(spec, compact) {
     band:spec.band?{...spec.band,low:spec.band.low.slice(start),high:spec.band.high.slice(start)}:null};
 }
 
-function makeSVG(base, compact=false) {
-  const spec=visibleSpec(base,compact);
+function makeSVG(base, compact=false, measure='both') {
+  const visible=visibleSpec(base,compact);
+  const spec=measure==='both'?visible:{...visible,
+    series:visible.series.filter(s=>s.key.includes(`_${measure}_`))};
   const frame=document.getElementById(base.id).querySelector('figure');
   frame.replaceChildren();
   const svg=element(frame,'svg',{xmlns:namespace,viewBox:'0 0 600 400',role:'img',
@@ -116,7 +118,7 @@ function makeSVG(base, compact=false) {
   }
 
   if (current>0) {
-    const boundary=spec.id==='G01'?xAt(current):(xAt(current-1)+xAt(current))/2;
+    const boundary=xAt(current);
     line(boundary,top,boundary,bottom,'forecast-boundary',{stroke:'#5B9BD5','stroke-width':1.35,'stroke-dasharray':'3 4'});
   }
   if(scale.min<0 && scale.max>0) line(left,yAt(0),right,yAt(0),'zero',{stroke:'#B4CBE1','stroke-width':1});
@@ -129,7 +131,9 @@ function makeSVG(base, compact=false) {
     text(left-9,curve+4.9,tickLabels[i],'tick-label','end');
   });
   for(const i of spec.ticks) {
-    const label=spec.labels[i], x=xAt(i), half=ctxMeasure.measureText(label).width/2;
+    const period=spec.labels[i];
+    const label=period.includes('Q')?(period.endsWith('Q1')?period.slice(0,4):period.slice(2)):period;
+    const x=xAt(i), half=ctxMeasure.measureText(label).width/2;
     line(x,bottom,x,bottom+5,'tick');
     text(Math.min(596-half,Math.max(4+half,x)),spec.labels[0].includes('Q')?394:395,label,'tick-label','middle');
   }
@@ -192,6 +196,10 @@ function makeSVG(base, compact=false) {
 
 for (const figure of payload.figures) {
   makeSVG(figure);
+  if (figure.measures) {
+    const measure=document.getElementById(figure.id).querySelector('[data-measure]');
+    measure.onchange=()=>makeSVG(figure,false,measure.value);
+  }
   if (figure.zoom) {
     const button=document.getElementById(figure.id).querySelector('[data-focus]');
     button.onclick=()=>{
@@ -329,4 +337,13 @@ for(const card of charts){
 document.getElementById('csv').onclick=()=>{
   save(new Blob(['\uFEFF',payload.quarterly],{type:'text/csv;charset=utf-8'}),'美国季度实际GDP预测_季度数据.csv');
   status.textContent='季度数据已生成';
+};
+
+document.getElementById('ai-csv').onclick=()=>{
+  const files=Object.entries(payload.ai_downloads).map(([name,content])=>({
+    name,
+    data:encoder.encode('﻿'+content),
+  }));
+  save(storedZip(files),'美国GDP预测_AI数据.zip');
+  status.textContent='AI数据压缩包已生成';
 };

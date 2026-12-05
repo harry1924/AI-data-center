@@ -1,0 +1,24 @@
+{
+  "version": "housing-wealth-v1-2026-12-05",
+  "last_observed_z1_quarter": "2026Q2",
+  "last_observed_fhfa_quarter": "2026Q3",
+  "first_fhfa_quarter": "1991Q1",
+  "price_basis": "PCE 2017=100",
+  "central_annual_mpc": 0.03,
+  "gross_goods_share": 0.35,
+  "gross_import_share": 0.13,
+  "calibrated_lag_q0_to_q7": [0.08, 0.12, 0.15, 0.17, 0.16, 0.13, 0.11, 0.08],
+  "specs": {
+    "central": {},
+    "off": {"annual_mpc": 0.0},
+    "low_mpc": {"annual_mpc": 0.015},
+    "high_mpc": {"annual_mpc": 0.047},
+    "fast": {"lags": [0.20, 0.35, 0.28, 0.17]},
+    "slow": {"lags": [0.00, 0.03, 0.05, 0.07, 0.09, 0.11, 0.13, 0.13, 0.12, 0.11, 0.09, 0.07]}
+  },
+  "price_diagnostics_nominal_saar": {
+    "rise": 5.0,
+    "flat": 0.0,
+    "fall": -5.0
+  }
+}

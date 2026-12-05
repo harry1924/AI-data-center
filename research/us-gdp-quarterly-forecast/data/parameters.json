@@ -1,5 +1,5 @@
 {
-  "version":"GDP-20261205-v1",
+  "version":"GDP-20261205-r1",
   "as_of_beijing":"2026-12-05",
   "last_actual":"2026Q3",
   "forecast_end":"2029Q4",
@@ -10,7 +10,6 @@
   "initial_core_pce_pct":3.4,
   "initial_unemployment_pct":4.0,
   "wealth_goods_fraction":0.27,
-  "wealth_import_fraction":0.13,
   "long_run_saar":{"goods":1.9,"services":2.1,"residential":1.4,"equipment":3.0,"structures":0.8,"ipp":4.5,"government":1.5,"exports":2.5,"imports":2.7,"income":2.0},
   "price_saar":{"goods":1.35,"services":2.65,"residential":2.5,"equipment":0.8,"structures":2.8,"ipp":1.0,"inventory":2.0,"government":2.7,"exports":1.8,"imports":1.8},
   "ridge":18,

@@ -19,7 +19,9 @@ from PIL import Image, ImageChops
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
-CHARTS = {"G01","G02","G03","G04","G05a","G05b","G05c","G06a","G06b"}
+ORIGINAL = {"G01","G02","G03","G04","G05a","G05b","G05c","G06a","G06b"}
+CHARTS = ORIGINAL | {"G03b","G07a","G07b","G07c","G08a","G08b","G08c","G08d"}
+SEAMS = {"G01","G02","G03","G03b","G04","G05a","G06a","G06b","G07a","G07b","G07c"}
 
 
 def inspect_workbook(file):
@@ -44,8 +46,13 @@ def inspect_workbook(file):
             types=[tag.tag.split("}")[-1] for tag in root.xpath('//*[local-name()="plotArea"]/*') if tag.tag.endswith("Chart")]
             if source=="G01":
                 assert types==["areaChart","lineChart"],types
+            if source in SEAMS:
                 assert bool(root.xpath('//*[local-name()="errBars"]')),name
-            if source in ("G02","G03"):
+            if source in ORIGINAL:
+                axis_formats=root.xpath('//*[local-name()="valAx"]/*[local-name()="numFmt"]')
+                assert len(axis_formats)==1 and axis_formats[0].get("sourceLinked")=="0",name
+                assert axis_formats[0].get("formatCode") in ("0","0.0"),name
+            if source in ("G02","G03","G03b"):
                 assert types==["barChart","lineChart"],types
                 assert root.xpath('//*[local-name()="grouping"]/@val')[0]=="stacked",name
         for name in package.namelist():
@@ -60,7 +67,9 @@ def inspect_workbook(file):
                             coordinates["row"]*20*9525+coordinates["rowOff"])
                 low,high=position("from"),position("to")
                 assert (high[0]-low[0],high[1]-low[1])==(4320000,2880000),name
-    results=load_workbook(file,data_only=True)["组合核算"]
+    cached=load_workbook(file,data_only=True)
+    assert any(cell.data_type=="e" and cell.value=="#N/A" for row in cached["G05a"].iter_rows() for cell in row)
+    results=cached["组合核算"]
     max_residual=max(abs(row[4].value) for row in results.iter_rows(min_row=2))
     assert max_residual<3e-7
     print(f"原生图 {len(charts)} 张、实际锚点12×8厘米、同表公式来源、外向刻度、代数残差 {max_residual:.3g}")
@@ -105,9 +114,19 @@ def browser_checks(file,data_file,zip_file,chromium):
             assert page.locator('#G01 polygon[data-series="interval"]').count()>0
             assert page.locator('#G01 path[stroke-dasharray="8 4"]').count()>0
             assert page.locator('#G01 [data-chart-role=forecast-boundary]').count()==1
-            for chart in ("G02","G03"):
+            assert page.locator("article").first.get_attribute("id")=="G03"
+            for chart in ("G02","G03","G03b"):
                 assert page.locator(f"#{chart} rect[data-series]").count()>0
-                assert page.locator(f'#{chart} path[data-series="gdp_qoq_saar_pct"]').count()==2
+                key="gdp_calendar_pct" if chart=="G03b" else "gdp_qoq_saar_pct"
+                assert page.locator(f'#{chart} path[data-series="{key}"]').count()==2
+            for chart in ("G07a","G07b"):
+                control=page.locator(f"#{chart} [data-measure]")
+                control.select_option("nominal")
+                assert page.locator(f'#{chart} path[data-series*="_real_"]').count()==0
+                assert page.locator(f'#{chart} path[data-series*="_nominal_"]').count()>0
+                control.select_option("real")
+                assert page.locator(f'#{chart} path[data-series*="_nominal_"]').count()==0
+                control.select_option("both")
             first=page.locator("#G01")
             focus=first.locator("[data-focus]")
             assert first.locator('rect[aria-hidden="true"]').count()==32
@@ -140,6 +159,12 @@ def browser_checks(file,data_file,zip_file,chromium):
             with page.expect_download() as raw:
                 page.locator("#csv").click()
             assert Path(raw.value.path()).read_text(encoding="utf-8-sig")==data_file.read_text(encoding="utf-8-sig")
+            with page.expect_download() as ai_zip:
+                page.locator("#ai-csv").click()
+            with ZipFile(ai_zip.value.path()) as ai_tables:
+                assert ai_tables.testzip() is None and len(ai_tables.namelist())==4
+                for raw_file in ai_tables.namelist():
+                    assert ai_tables.read(raw_file).decode("utf-8-sig")==data_file.with_name(raw_file).read_text(encoding="utf-8-sig")
             with page.expect_download() as all_items:
                 page.locator("#all").click()
             package=Path(all_items.value.path()).read_bytes()
@@ -147,7 +172,7 @@ def browser_checks(file,data_file,zip_file,chromium):
             with ZipFile(BytesIO(package)) as z:
                 assert z.testzip() is None and len(z.namelist())==len(CHARTS)
                 assert all('/' not in n and '\\' not in n for n in z.namelist())
-                assert z.read(z.namelist()[0])==single
+                assert z.read(next(name for name in z.namelist() if name.startswith("G01 ")))==single
                 for name in z.namelist():
                     with Image.open(BytesIO(z.read(name))) as im:
                         assert im.size==(1417,945)
@@ -164,7 +189,7 @@ def browser_checks(file,data_file,zip_file,chromium):
         server.shutdown()
     if zip_file:
         zip_file.write_bytes(package)
-    print(f"SVG {len(figures)} 张、切换32/16季、CSV逐字一致、PNG 1417×945/300dpi、剪贴板真实PNG")
+    print(f"SVG {len(figures)} 张、切换32/16季、价格口径切换、主及AI数据逐字一致、PNG 1417×945/300dpi、剪贴板真实PNG")
     print("逐图白边（左上右下像素）",margins)
 
 

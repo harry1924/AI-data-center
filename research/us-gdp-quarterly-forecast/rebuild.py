@@ -10,11 +10,13 @@ STEPS=(
   ('realtime_backtest','scripts/realtime_backtest.py'),
   ('nowcast_replay','scripts/nowcast.py'),
   ('ai_wealth_replay','scripts/build_ai_wealth_paths.py'),
+  ('housing_module_replay','scripts/housing_wealth.py'),
   ('forecast_replay','scripts/forecast.py'),
   ('independent_sources','qa/check_sources.py'),
   ('independent_arithmetic','qa/check_arithmetic.py'),
   ('independent_backtest','qa/check_backtest.py'),
   ('nowcast_checks','qa/check_nowcast.py'),
+  ('housing_checks','qa/check_housing.py'),
   ('chart_delivery','scripts/chart_delivery.py'),
 )
 if __name__=='__main__':

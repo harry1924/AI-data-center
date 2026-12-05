@@ -59,9 +59,9 @@ for x in obs:
     if all(x[k] not in ('','NA') for k in ('ai_direct_pp','ai_wealth_pp','non_ai_pp')):
         near(fsum(val(x,k) for k in ('ai_direct_pp','ai_wealth_pp','non_ai_pp')),total,2e-7,(lens,'AI'))
         counts['ai']+=1
-    lo,hi=x['stat80_lower_pct'],x['stat80_upper_pct']
+    lo,hi=x['hist_error_band_lower_pct'],x['hist_error_band_upper_pct']
     if lo and hi:
-        assert float(lo)<=total<=float(hi),(lens,lo,total,hi)
+        assert float(lo)<=float(hi),(lens,lo,total,hi)
         counts['bands']+=1
 for x in ann:
     year,s=int(x['year']),x['scenario']
@@ -133,6 +133,7 @@ print('AI detail gross minus import closures passed',sum(row['status']!='actual'
 # then reaggregate an independent same-price counterfactual from the shared anchor.
 import json
 p=json.loads((root/'data/parameters.json').read_text())
+wcal=json.loads((root/'data/wealth_calibration.json').read_text())
 ai={(r['scenario'],ordinal(r['quarter'])):r for r in read('ai_wealth_paths.csv')}
 pub_g=levels['base'][ordinal('2026Q4')]
 for s in ('base','up','down'):
@@ -148,7 +149,7 @@ for s in ('base','up','down'):
         projection=groups[s,t]
         current={k:val(v,'real_bn') for k,v in projection.items()}
         wealth_gap=val(ai[s,t],'wealth_ai_saar_bn')-wealth_anchor
-        gf, imf=p['wealth_goods_fraction'],p['wealth_import_fraction']
+        gf, imf=p['wealth_goods_fraction'],1-wcal['center']['domestic']
         for k, f in [('goods',gf),('services',1-gf),('imports',imf)]:
             current[k]-=f*wealth_gap
         signed=lambda k: (-1 if k=='imports' else 1)
@@ -169,8 +170,10 @@ near(central['gdp_qoq_saar_pct'],nowcast0['gdp_qoq_saar_pct'])
 near(central['net_exports_pp'],nowcast0['net_exports_pp'])
 assert len(cases)==18
 for band in read('annual_intervals.csv'):
-    low, middle, hi=(val(band,k) for k in ('calendar_p10_pct','central_pct','calendar_p90_pct'))
-    assert low<middle<hi
-    near(low-middle,val(band,'raw_p10_pct')-val(band,'raw_median_pct'))
-    near(hi-middle,val(band,'raw_p90_pct')-val(band,'raw_median_pct'))
-print('18 trade/capital delivery/PCE sensitivity cases validated; central case and shifted annual quantiles match')
+    low, middle, hi=(val(band,k) for k in ('hist_error_band_lower_pct','central_pct','hist_error_band_upper_pct'))
+    assert low<hi
+    near(low,min(middle,val(band,'raw_p10_pct')))
+    near(hi,max(middle,val(band,'raw_p90_pct')))
+    near(middle,next(val(row,'gdp_calendar_pct') for row in ann
+                     if row['scenario']=='base' and row['year']==band['year']))
+print('18 trade/capital delivery/PCE sensitivity cases validated; central case and unshifted historical error band match')

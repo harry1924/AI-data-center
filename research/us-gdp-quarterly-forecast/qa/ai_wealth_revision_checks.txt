@@ -1,0 +1,3 @@
+Unified 2021Q4-2026Q3 history, change at Q1 2025 and overlap median checked.
+W: price exactly 80% of B quarterly; same post-shock price returns. No separate wealth decay.
+W AI investment, fixed-asset mix and import levels match B.
