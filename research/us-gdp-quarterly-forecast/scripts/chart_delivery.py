@@ -13,6 +13,8 @@ from math import ceil, floor, isfinite, log10
 from pathlib import Path
 from types import MethodType
 
+from capex_chart_data import ANNUAL_CSV, QUARTER_CSV, prepare as prepare_capex_charts
+
 import xlsxwriter
 from xlsxwriter.utility import xl_rowcol_to_cell
 
@@ -149,7 +151,11 @@ def build_panel(panel, source):
         "id":panel.id,"group":panel.group,"title":panel.title,"unit":panel.unit,
         "labels":labels,"states":states,"series":series,"band":band,"mode":panel.mode,"zoom":panel.zoom,"measures":panel.measures,
         "secondary_unit":panel.secondary_unit,
-        "numeric_domain":([-30,30,10,"股价额外涨跌幅（%）"] if panel.id in ("G13c","G13d") else None),
+        "numeric_domain": {
+            "G13c":[-30,30,10,"股价额外涨跌幅（%）"],
+            "G13d":[-30,30,10,"股价额外涨跌幅（%）"],
+            "G15a":[-20,100,20,"2027年美国境内AI实际投资增速（%）"],
+        }.get(panel.id),
         "waterfall":([{"begin":float(row["bridge_begin"]),"end":float(row["bridge_end"]),
                        "annotation":row["bridge_label"],"category":row["bridge_category"]}
                       for row in source] if panel.mode=="waterfall" else []),
@@ -269,7 +275,7 @@ def native_units(chart,label,scatter=False,right=False):
 
 
 def native_scale(spec):
-    values=[] if spec["id"]=="G10a" else [0.0]
+    values=[] if spec["id"] in ("G10a","G15a","G15b") else [0.0]
     values.extend(v for c in spec["series"] for v in c["values"] if v is not None)
     if spec["band"]:
         values.extend(v for bound in ("low","high") for v in spec["band"][bound] if v is not None)
@@ -317,6 +323,7 @@ def native_charts(book,pairs,columns,fmt,version):
         response=config.mode=="response"
         waterfall=config.mode=="waterfall"
         dual=config.mode=="dual"
+        dates_on_axis=dual or config.id=="G15b"
         legend_labels = ["股价（%，左轴）","GDP贡献（pp，右轴）"] if dual else [c["label"] for c in series]
         def axis_label(label):
             if "Q" not in label:
@@ -325,7 +332,7 @@ def native_charts(book,pairs,columns,fmt,version):
         sparse=[float(label) for label in labels] if response else [
             axis_label(label) if i in spec["ticks"] else "" for i,label in enumerate(labels)
         ]
-        if dual:
+        if dates_on_axis:
             dates=[datetime(int(label[:4]),3*(int(label[-1])-1)+1,1) for label in labels]
             sparse=[(day-datetime(1899,12,30)).days for day in dates]
         if waterfall:
@@ -341,7 +348,7 @@ def native_charts(book,pairs,columns,fmt,version):
         ws.freeze_panes(1,1)
         ws.write_row(0,0,["时期",*legend_labels,"横轴刻度","状态"],fmt["head"])
         ws.write_column(1,0,labels,fmt["text"])
-        ws.write_column(1,count+1,sparse,book.add_format({"num_format":"yyyy-mm"}) if dual else fmt["text"])
+        ws.write_column(1,count+1,sparse,book.add_format({"num_format":"yyyy-mm"}) if dates_on_axis else fmt["text"])
         states={"actual":"实际","nowcast":"即时估计","forecast":"预测","conditional":"条件规格"}
         status_labels=[detail or ("历史AI估计" if ai and phase=="actual" else states[phase])
                        for ai,phase,detail in zip(spec["ai_estimates"],spec["states"],spec["status_notes"])]
@@ -438,6 +445,10 @@ def native_charts(book,pairs,columns,fmt,version):
                 if config.id in ("G13c","G13d"):
                     opt["name"] = f"{c['label']}（pp）"
                     opt["name_data"] = [opt["name"]]
+                if config.id=="G15a":
+                    opt["data_labels"]={"value":True,"position":"above","font":{**font,"color":c["color"]},
+                        "custom":[{"value":f"{v:.3f}%"} if float(label)==50 else {"delete":True}
+                                  for label,v in zip(labels,c["values"])]}
                 main_line.add_series({**opt,"line":{"color":c["color"],"width":1.55},
                     "marker":{"type":"circle","size":3,"fill":{"color":c["color"]},"border":{"none":True}}})
                 continue
@@ -541,8 +552,20 @@ def native_charts(book,pairs,columns,fmt,version):
         chart.show_na_as_empty_cell()
         chart.set_chartarea({"border":{"none":True},"fill":{"color":"white"}})
         chart.set_plotarea({"border":{"none":True},"fill":{"color":"white"},
-                           "layout":{"x":.18,"y":.40 if dual else .37 if count>=5 else .31,"width":.785,"height":.50 if dual else .53 if count>=5 else .59}})
-        titles={"G13c":"AI8股价冲击与全年GDP增速","G13d":"全市场（含海外）与GDP增速"}
+                           "layout":{"x":.18,"y":.41 if config.id in ("G15a","G15b") else .40 if dual else .37 if count>=5 else .31,
+                                     "width":.785,"height":.49 if config.id in ("G15a","G15b") else .50 if dual else .53 if count>=5 else .59}})
+        titles={"G15a":"2027年AI投资增速与全年GDP","G15b":"AI投资情景与GDP环比折年","G13c":"AI8股价冲击与全年GDP增速","G13d":"全市场（含海外）与GDP增速"}
+        if config.id=="G15a":
+            baseline_x=float(labels[-1])
+            base_x_col=auxiliary("基准X（%）",[baseline_x]*2)
+            base_y_col=auxiliary("基准Y（%）",[low,high])
+            chart.add_series({"name":f"基准{baseline_x:.1f}%",
+                              "categories":[spec["id"],1,base_x_col,2,base_x_col],
+                              "categories_data":[baseline_x]*2,
+                              "values":[spec["id"],1,base_y_col,2,base_y_col],
+                              "values_data":[low,high],
+                              "line":{"color":GRAY,"dash_type":"dash","width":1},
+                              "marker":{"type":"none"}})
         chart.set_title({"name":titles.get(config.id,spec["title"]),"name_font":{"name":FONT,"size":17,"color":BLUE,"bold":False}})
         chart.set_legend({"position":"top","font":font,"delete_series":legend_hidden})
         x_axis={
@@ -556,11 +579,11 @@ def native_charts(book,pairs,columns,fmt,version):
             x_axis.update({"min":xlo,"max":xhi,
                            "major_unit":xstep,"num_format":"0","num_format_linked":False,
                            "name":xname,"name_font":font})
-        if dual:
+        if dates_on_axis:
             x_axis.update({"date_axis":True,"text_axis":False,"num_format":"yyyy",
-                           "num_format_linked":False,"major_unit":2,"major_unit_type":"years",
+                           "num_format_linked":False,"major_unit":2 if dual else 1,"major_unit_type":"years",
                            "min":dates[0],"max":dates[-1],"num_font":{**font,"rotation":0,"size":14}})
-        if config.id in ("G13c","G13d"):
+        if config.id in ("G13c","G13d","G15a"):
             x_axis.pop("name",None)
             x_axis.update({"num_format":'0"%"'})
         chart.set_x_axis(x_axis)
@@ -568,7 +591,8 @@ def native_charts(book,pairs,columns,fmt,version):
             "crossing":0 if stack else "min","major_tick_mark":"outside",
             "major_gridlines":{"visible":False},"num_font":font,"line":axis,
             "min":low,"max":high,"major_unit":step,
-            "num_format":"0" + ("."+"0"*decimals if decimals else ""),
+            "num_format":"0" + ("."+"0"*decimals if decimals else "") +
+                         ('"%"' if config.id in ("G15a","G15b") else ""),
             "num_format_linked":False,
         })
         if dual:
@@ -755,6 +779,8 @@ def load_inputs(directory):
             tables[tab]=read_csv(directory/file)
 
     r2_inputs={
+        ANNUAL_CSV:"CAPEX年度六档",
+        QUARTER_CSV:"CAPEX季度四档",
         "q4_growth_bridge.csv":"Q4增长重估原表",
         "wealth_history_comparison.csv":"股票回报历史对照",
         "wealth_response_annual.csv":"股票涨跌全年响应",
@@ -855,6 +881,15 @@ def make_panels(tables, pressure_note):
             l("ai_investment_loss_saar_bn","少投",RED),l("ai_import_saving_saar_bn","进口减少",CYAN),
             l("ai_domestic_loss_saar_bn","国内净量减少",BLUE),
         ),"I情景相对B的当季实际金额，按季调折年列示。投资减少额减去相关进口减少额是国内净量减少额。"),
+        Panel("G15a","AI投资增速敏感性","AI投资增速对应的美国全年GDP增速","全年实际GDP增速（%）",
+              "CAPEX年度六档","ai_growth_2027_pct",(
+            l("gdp_2027","2027年",GDP_BLUE),l("gdp_2028","2028年",AI_WEALTH),
+        ),"六档2027年美国境内AI实际投资增速，对应2027和2028全年实际GDP增速。股价及财富输入保持基准。",mode="response"),
+        Panel("G15b","AI投资增速敏感性","不同AI投资增速下的美国季度GDP","实际GDP环比折年（%）",
+              "CAPEX季度四档","quarter",(
+            l("gdp_base","基准 87.3%",GDP_BLUE),l("gdp_50","50%",AI_CAPEX),
+            l("gdp_25","25%",AI_WEALTH),l("gdp_0","0%","#007D72"),
+        ),"图例为2027全年美国境内AI实际投资增速。2026Q4为共同起点，随后为条件预测。"),
         Panel("G13a","涨跌幅与财富效应","AI篮子季度涨跌和GDP贡献","股价变化（%）","ai_basket历史图","quarter",(
             l("price_return_pct","AI篮子价格涨跌 · 左轴",GDP_BLUE),
             c("gdp_contribution_pp","AI财富贡献 · 右轴",AI_WEALTH),
@@ -938,7 +973,7 @@ def make_panels(tables, pressure_note):
         ),"日历年使用四季平均。Q4/Q4只比较第四季度。历史从2010年开始。"),
     ]
     order=("G03","G02","G03b","G14","G07a","G07c","G07b","G09a","G09d",
-           "G13a","G13b","G13c","G09b","G09c","G10a","G10b",
+           "G15a","G15b","G13a","G13b","G13c","G09b","G09c","G10a","G10b",
            "G08b","G08e","G08d","G08f","G01","G04","G05a","G05b","G05c","G06a","G06b","G12a","G12b","G12c","G12d","G08a","G08c")
     panels.sort(key=lambda panel:order.index(panel.id))
     response=next(panel for panel in panels if panel.id=="G13c")
@@ -1246,14 +1281,49 @@ def key_outlook(tables):
     )
 
 
+def capex_section(tables, cards):
+    data={row["investment_case"]:row for row in tables["CAPEX年度六档"]}
+    base, lower, zero=(data[k] for k in ("base","minus10pp","0"))
+    options="".join(
+        f'<option value="{escape(row["ai_growth_2027_pct"])}"{" selected" if k=="50" else ""}>'
+        f'{float(row["ai_growth_2027_pct"]):.2f}%{"（基准）" if k=="base" else ""}</option>'
+        for k,row in data.items()
+    )
+    quarter={row["quarter"]:row for row in tables["CAPEX季度四档"]}
+    end,next_q=(quarter[q] for q in ("2027Q4","2028Q1"))
+    return (
+        f'<p class="analysis-block"><strong>基准附近：AI投资增速从{float(base["ai_growth_2027_pct"]):.1f}%降至'
+        f'{float(lower["ai_growth_2027_pct"]):.1f}%</strong>，2027年GDP增速少{abs(float(lower["diff_2027"])):.6f}个百分点，'
+        f'2028年少{abs(float(lower["diff_2028"])):.6f}个百分点。2027年实际GDP年均水平少'
+        f'{abs(float(lower["level_diff_bn_2027"])):.3f}十亿美元（2017年价）。</p>'
+        f'<div class="cards">{cards[0]}<div class="analysis-block">'
+        '<label for="capex-growth">2027年美国境内AI实际投资增速</label> '
+        f'<select id="capex-growth">{options}</select><div id="capex-readout" aria-live="polite"></div>'
+        f'<button data-capex-csv="{ANNUAL_CSV}">下载年度CSV</button></div>'
+        f'{cards[1]}<div class="analysis-block"><h3>季度增速交叉后，GDP水平仍低</h3>'
+        f'<p>零增长情景到2027Q4为{float(end["gdp_0"]):.3f}%，基准为{float(end["gdp_base"]):.3f}%。'
+        f'2028Q1零增长情景为{float(next_q["gdp_0"]):.3f}%，略高于基准的{float(next_q["gdp_base"]):.3f}%。'
+        f'本年全年增长仍只有{float(zero["gdp_2028"]):.3f}%，年均GDP水平比基准低'
+        f'{abs(float(zero["level_diff_2028"])):.3f}%。单季反弹从较低的GDP水平起算。</p>'
+        f'<button data-capex-csv="{QUARTER_CSV}">下载季度CSV</button></div></div>'
+        '<details><summary>AI投资（CAPEX）口径与路径假设</summary>'
+        '<p>美国境内设备、建筑及配套电力、资本化软件和研发的实际固定投资，按2017年价。投资额为含进口的毛投资。'
+        'GDP已扣相关进口，并保留收入、就业等内生反馈。外生股价及两类财富消费输入沿用基准。</p>'
+        '<p>2026Q4为共同起点。2027Q1至Q4按1/4、1/2、3/4、1逐步形成相对投资水平差，以达到各档全年目标。'
+        '2028年起保持2027Q4相对水平缺口，季度投资增速恢复基准，年度同比仍受结转影响。曲线连接已运行点。</p></details>'
+    )
+
+
 def write_gallery(pairs,quarterly,ai_downloads,target,version,links,tables,pressure_note):
     alternate=next(spec for panel,_,spec in pairs if panel.id=="G13d")
     pairs=[pair for pair in pairs if pair[0].id!="G13d"]
-    groups=("AI与GDP增长","投资降速与净拉动","投资如何影响GDP","涨跌幅与财富效应","居民财富回撤",
+    groups=("AI与GDP增长","投资降速与净拉动","投资如何影响GDP","AI投资增速敏感性","涨跌幅与财富效应","居民财富回撤",
             "压力测试与增长后果","增长与水平","预测与外部对照","补充情景")
-    nav="".join(f'<a href="#group-{i}">{group}</a>' for i,group in enumerate(groups))
+    section_ids=["capex-sensitivity" if group=="AI投资增速敏感性" else
+                 f"group-{i-(i>3)}" for i,group in enumerate(groups)]
+    nav="".join(f'<a href="#{section_id}">{group}</a>' for section_id,group in zip(section_ids,groups))
     sections=[]
-    for i,group in enumerate(groups):
+    for section_id,group in zip(section_ids,groups):
         group_cards=[]
         for p,src,spec in pairs:
             if p.group!=group:
@@ -1309,23 +1379,25 @@ def write_gallery(pairs,quarterly,ai_downloads,target,version,links,tables,press
                 '前期水平下降改变了后续增速的比较基数。</p></div>'
             )
         cards=f'<div class="cards">{"".join(group_cards)}</div>'
-        if group=="涨跌幅与财富效应":
+        if group=="AI投资增速敏感性":
+            sections.append(f'<section id="{section_id}"><h2>{group}</h2>{capex_section(tables,group_cards)}</section>')
+        elif group=="涨跌幅与财富效应":
             history_readout,response_readout=r4_wealth_controls(tables)
             history_cards=''.join(group_cards[:2])
             response_card=group_cards[2]
-            sections.append(f'<section id="group-{i}"><h2>{group}</h2><div class="cards">{history_cards}</div>'
+            sections.append(f'<section id="{section_id}"><h2>{group}</h2><div class="cards">{history_cards}</div>'
                             f'{history_readout}<div class="cards">{response_card}{response_readout}</div></section>')
         elif group=="补充情景":
-            sections.append(f'<section id="group-{i}"><details><summary>补充情景与财富分项</summary>{intro}{cards}</details></section>')
+            sections.append(f'<section id="{section_id}"><details><summary>补充情景与财富分项</summary>{intro}{cards}</details></section>')
         else:
-            sections.append(f'<section id="group-{i}"><h2>{group}</h2>{intro}{cards}{summary}</section>')
+            sections.append(f'<section id="{section_id}"><h2>{group}</h2>{intro}{cards}{summary}</section>')
     notes="".join(f'<li><a href="#{p.id}">{p.id}</a> {escape(p.note)}</li>' for p,_,_ in pairs)
     source_notes="".join(f'<li><a href="{escape(url,quote=True)}">{escape(source)} {escape(date)}</a></li>'
                         for source,date,url in links if url.startswith("https://"))
     payload=json.dumps({"figures":[spec for _,_,spec in pairs],"quarterly":quarterly,"ai_downloads":ai_downloads,
                         "stress_grid":tables["AI联合压力网格"],
                         "wealth_history":tables["股票回报历史对照"],"wealth_response":tables["股票涨跌全年响应"],
-                        "all_response_chart":alternate},
+                        "all_response_chart":alternate,"capex_annual":tables["CAPEX年度六档"]},
                        ensure_ascii=False,separators=(",",":"),allow_nan=False).replace("<","\\u003c")
     target.write_text(
         '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">'
@@ -1349,6 +1421,7 @@ def write_gallery(pairs,quarterly,ai_downloads,target,version,links,tables,press
 
 
 def main(directory,out):
+    prepare_capex_charts(directory)
     tables,links,_=load_inputs(directory)
     pressure_note=pressure_path_note(directory)
     panels=make_panels(tables,pressure_note)
@@ -1376,6 +1449,7 @@ def main(directory,out):
               "ai_investment_mechanism_annual.csv","ai_investment_shock_mechanism_quarterly.csv",
               "ai_wealth_mechanism_quarterly.csv","ai_wealth_mechanism_annual.csv","ai_wealth_basket_coverage.csv","ai_wealth_history_charts.csv",
               "ai_wealth_history_basket_weights.csv","q4_growth_bridge.csv","wealth_history_comparison.csv","wealth_response_annual.csv","wealth_response_quarterly.csv")
+    ai_files=(*ai_files, ANNUAL_CSV, QUARTER_CSV)
     ai_downloads={name:(directory/name).read_text(encoding="utf-8-sig") for name in ai_files}
     write_gallery(panels,csv_text,ai_downloads,out/f"{TITLE}_图集.html",version,links,tables,pressure_note)
 

@@ -8,6 +8,7 @@
 | 图及底稿 | [统一离线HTML](reports/美国季度实际GDP预测_图集.html) · [Excel底稿](reports/美国季度实际GDP预测_测算底稿.xlsx) · [高清PNG](reports/美国季度实际GDP预测_高清图.zip) |
 | 预测数据 | [季度](data/quarterly.csv) · [年度](data/annual.csv) · [支出明细](data/expenditure.csv) · [AI季度桥](data/quarterly_ai_bridge.csv) · [AI年度桥](data/annual_ai_bridge.csv) · [额外冲击](data/ai_shock_annual.csv) · [24组压力](data/ai_stress_annual.csv) · [规格敏感性](data/ai_gdp_sensitivity.csv) |
 | R4即时估计 | [四季度复审](R4_Q4_REASSESSMENT.md) · [高频数据与外部即时估计](reports/R4_HIGH_FREQUENCY_EVIDENCE.md) · [逐季和全年修订](data/r4_gdp_revision.csv) |
+| AI投资增速敏感性 | [口径和两份绘图数据](data/CAPEX_SENSITIVITY_CHARTS.md) · [R5验收](qa/r5/) |
 | 财富股价响应 | [历史双轴图数据](data/wealth_history_comparison.csv) · [年度响应](data/wealth_response_annual.csv) · [季度响应](data/wealth_response_quarterly.csv) · [口径和计算](data/AI_WEALTH_RESPONSE.md) |
 | 财富历史图 | [连续季度数据](data/ai_wealth_history_charts.csv) · [行情和传导口径](data/AI_WEALTH_HISTORY_CHARTS.md) |
 | 不确定性 | [年度历史误差幅度带](data/annual_intervals.csv) · [覆盖诊断](data/model_band_coverage.csv) · [支出模型回测](data/model_backtest_summary.csv) · [初发GDP与SPF回测](data/external/realtime_gdp_accuracy.csv) |

@@ -24,7 +24,7 @@ ROOT = Path(__file__).resolve().parents[1]
 ORIGINAL = {"G01","G02","G03","G04","G05a","G05b","G05c","G06a","G06b"}
 CHARTS = ORIGINAL | {"G03b","G07a","G07b","G07c","G08a","G08b","G08c","G08d","G08e","G08f",
                      "G09a","G09b","G09c","G09d","G10a","G10b","G12a","G12b","G12c","G12d",
-                     "G13a","G13b","G13c","G14"}
+                     "G13a","G13b","G13c","G14","G15a","G15b"}
 SEAMS = {"G01","G02","G03","G03b","G04","G05a","G06a","G06b","G07a","G07b","G07c"}
 
 
@@ -61,7 +61,7 @@ def inspect_workbook(file,gallery):
                 axis_formats=root.xpath('//*[local-name()="valAx"]/*[local-name()="numFmt"]')
                 assert len(axis_formats)==1 and axis_formats[0].get("sourceLinked")=="0",name
                 assert axis_formats[0].get("formatCode") in ("0","0.0"),name
-            if source in ("G10a","G10b","G13c","G13d"):
+            if source in ("G10a","G10b","G13c","G13d","G15a"):
                 assert types==["scatterChart"],types
             if source in ("G13a","G13b"):
                 assert types==["lineChart","barChart"],types
@@ -281,7 +281,7 @@ def browser_checks(file,data_file,zip_file,chromium):
             with page.expect_download() as ai_zip:
                 page.locator("#ai-csv").click()
             with ZipFile(ai_zip.value.path()) as ai_tables:
-                assert ai_tables.testzip() is None and len(ai_tables.namelist())==18
+                assert ai_tables.testzip() is None and len(ai_tables.namelist())==20
                 for raw_file in ai_tables.namelist():
                     assert ai_tables.read(raw_file).decode("utf-8-sig")==data_file.with_name(raw_file).read_text(encoding="utf-8-sig")
             with page.expect_download() as all_items:

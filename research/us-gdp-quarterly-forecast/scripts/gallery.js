@@ -15,7 +15,7 @@ function element(parent, tag, attrs, content) {
 
 function axisRange(spec) {
   const values = spec.series.flatMap(c=>c.values.filter(v=>v!==null));
-  if (spec.id!=='G10a') values.push(0);
+  if (!['G10a','G15a','G15b'].includes(spec.id)) values.push(0);
   if (spec.band) values.push(...spec.band.low.filter(x=>x!==null),...spec.band.high.filter(x=>x!==null));
   if (spec.mode==='waterfall') values.push(...spec.waterfall.flatMap(row=>[row.begin,row.end]));
   if (spec.mode==='stack') {
@@ -167,6 +167,16 @@ function makeSVG(base, compact=false, measure='both') {
       text(boundary+(phase==='forecast'?4:-4),top-9,tag,'boundary-label',phase==='forecast'?'start':'end');
     }
   });
+  if (spec.id==='G15a') {
+    const x=xAt(spec.labels.length-1);
+    line(x,top,x,bottom,'capex-baseline',{stroke:'#64788B','stroke-width':1.2,'stroke-dasharray':'4 4'});
+    text(x-5,top-8,`基准 ${pressure.at(-1).toFixed(1)}%`,'boundary-label','end');
+  }
+  if (spec.id==='G15b') {
+    const x=xAt(spec.labels.indexOf('2028Q1'));
+    line(x,top,x,bottom,'capex-handoff',{stroke:'#5B9BD5','stroke-width':1,'stroke-dasharray':'4 4'});
+    text(x+5,top-8,'2028起维持相对投资缺口','boundary-label');
+  }
   if (spec.id==='G10a' && scale.min < 2 && scale.max > 2) {
     line(left,yAt(2),right,yAt(2),'threshold',{stroke:'#9E0000','stroke-width':1,'stroke-dasharray':'3 4'});
   }
@@ -321,6 +331,19 @@ function makeSVG(base, compact=false, measure='both') {
              label,'point-label',preferLeft?'end':'start',series.color).dataset.responseLabel=series.label;
       });
     }
+  }
+  if (spec.id==='G15a') {
+    const selected=pressure.indexOf(Number(base.selectedCapex ?? 50));
+    const x=xAt(selected);
+    const toLeft=x>(left+right)/2;
+    line(x,top,x,bottom,'capex-selected',{stroke:'#9DB2C5','stroke-width':1,'stroke-dasharray':'2 4'});
+    spec.series.forEach(series=>{
+      const v=series.values[selected], y=yAt(v);
+      element(svg,'circle',{cx:x,cy:y,r:5.8,fill:'#fff',stroke:series.color,'stroke-width':2.5,
+          'data-capex-selected':pressure[selected]});
+      text(x+(toLeft?-9:9),Math.max(top+15,y-9),`${series.label} ${v.toFixed(3)}%`,
+           'point-label',toLeft?'end':'start',series.color).dataset.capexLabel=series.label;
+    });
   }
   for(let i=0;i<spec.labels.length;i++) {
     const column=element(svg,'rect',{x:Math.max(left,xAt(i)-gap/2),y:top,
@@ -670,3 +693,30 @@ for(const id of ['history-scope','history-period']) document.getElementById(id).
 for(const id of ['response-shock','response-scope']) document.getElementById(id).onchange=updateWealthResponse;
 updateHistoricalWealth();
 updateWealthResponse();
+
+function updateCapex() {
+  const value=document.getElementById('capex-growth').value;
+  const row=payload.capex_annual.find(r=>r.ai_growth_2027_pct===value);
+  const target=document.getElementById('capex-readout');
+  target.replaceChildren();
+  readoutCards(target,[
+    ['2027年AI实际投资增速',displayNumber(value)+'%'],
+    ['2027年AI实际投资额',displayNumber(row.ai_real_2027_bn)+' 十亿美元（2017年价）'],
+    ...['2027','2028'].map(year=>[
+      year+'年美国GDP增速 · 相对基准差值',
+      displayNumber(row['gdp_'+year],3)+'% · '+displayNumber(row['diff_'+year],6,true)+' pp',
+    ]),
+  ]);
+  const spec=payload.figures.find(figure=>figure.id==='G15a');
+  spec.selectedCapex=value;
+  makeSVG(spec);
+}
+
+document.getElementById('capex-growth').onchange=updateCapex;
+for (const button of document.querySelectorAll('[data-capex-csv]')) {
+  button.onclick=()=>{
+    const file=button.dataset.capexCsv;
+    save(new Blob(['\ufeff',payload.ai_downloads[file]],{type:'text/csv;charset=utf-8'}),file);
+  };
+}
+updateCapex();
