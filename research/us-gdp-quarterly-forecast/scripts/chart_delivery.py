@@ -317,6 +317,7 @@ def native_charts(book,pairs,columns,fmt,version):
         response=config.mode=="response"
         waterfall=config.mode=="waterfall"
         dual=config.mode=="dual"
+        legend_labels = ["股价（%，左轴）","GDP贡献（pp，右轴）"] if dual else [c["label"] for c in series]
         def axis_label(label):
             if "Q" not in label:
                 return label
@@ -338,7 +339,7 @@ def native_charts(book,pairs,columns,fmt,version):
         ws.set_column(1,count+1,14)
         ws.set_column(state_col,state_col,14)
         ws.freeze_panes(1,1)
-        ws.write_row(0,0,["时期",*[c["label"] for c in series],"横轴刻度","状态"],fmt["head"])
+        ws.write_row(0,0,["时期",*legend_labels,"横轴刻度","状态"],fmt["head"])
         ws.write_column(1,0,labels,fmt["text"])
         ws.write_column(1,count+1,sparse,book.add_format({"num_format":"yyyy-mm"}) if dual else fmt["text"])
         states={"actual":"实际","nowcast":"即时估计","forecast":"预测","conditional":"条件规格"}
@@ -432,7 +433,7 @@ def native_charts(book,pairs,columns,fmt,version):
         forecast_start=next((i for i,v in enumerate(spec["states"]) if v in ("nowcast","forecast")),None)
         for j,c in enumerate(series,1):
             opt=options(j,j,c["values"])
-            opt["name_data"]=[c["label"]]
+            opt["name_data"]=[legend_labels[j-1]]
             if response:
                 if config.id in ("G13c","G13d"):
                     opt["name"] = f"{c['label']}（pp）"
@@ -460,7 +461,7 @@ def native_charts(book,pairs,columns,fmt,version):
             if c["kind"]=="point":
                 render_col=auxiliary(f"{c['label']}绘图适用区",c["values"],j)
                 opt=options(j,render_col,c["values"])
-                opt["name_data"]=[c["label"]]
+                opt["name_data"]=[legend_labels[j-1]]
                 attributes={"line":{"none":True},
                     "marker":{"type":"diamond" if c["key"]=="NYNowcast" else "circle","size":4,
                               "fill":{"color":c["color"]},"border":{"none":True}}}
@@ -476,7 +477,7 @@ def native_charts(book,pairs,columns,fmt,version):
                 if any(v is None for v in c["values"]):
                     plot_col=auxiliary(f"{c['label']}绘图适用区",c["values"],j)
                     opt=options(j,plot_col,c["values"])
-                    opt["name_data"]=[c["label"]]
+                    opt["name_data"]=[legend_labels[j-1]]
                 main_line.add_series({**opt,"line":{"color":c["color"],"width":1.55,
                     "dash_type":"dash" if forecast_start==0 else "solid"},"marker":{"type":"none"}})
                 continue
@@ -486,7 +487,7 @@ def native_charts(book,pairs,columns,fmt,version):
                 values=[v if m else None for v,m in zip(c["values"],mask)]
                 col=auxiliary(f"{c['label']} {'已公布' if k==0 else '即时及预测'}",values,j,mask)
                 info=options(j,col,values)
-                info["name_data"]=[c["label"]]
+                info["name_data"]=[legend_labels[j-1]]
                 annotated={}
                 if config.id=="G03b" and k==1 and c["key"]=="gdp_calendar_pct":
                     annotated["data_labels"]={"value":True,"position":"above","font":font,
@@ -558,7 +559,7 @@ def native_charts(book,pairs,columns,fmt,version):
         if dual:
             x_axis.update({"date_axis":True,"text_axis":False,"num_format":"yyyy",
                            "num_format_linked":False,"major_unit":2,"major_unit_type":"years",
-                           "min":dates[0],"max":dates[-1],"num_font":{**font,"rotation":0,"size":8}})
+                           "min":dates[0],"max":dates[-1],"num_font":{**font,"rotation":0,"size":14}})
         if config.id in ("G13c","G13d"):
             x_axis.pop("name",None)
             x_axis.update({"num_format":'0"%"'})

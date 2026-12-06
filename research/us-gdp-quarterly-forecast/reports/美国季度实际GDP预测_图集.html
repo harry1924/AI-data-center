@@ -123,7 +123,7 @@ function makeSVG(base, compact=false, measure='both') {
   const svg=element(frame,'svg',{xmlns:namespace,viewBox:'0 0 600 400',role:'img',
     'aria-label':spec.title,'data-report-chart':''});
   const text=(x,y,content,role='label',anchor='start',color)=>
-    element(svg,'text',{x,y,'data-chart-role':role,'text-anchor':anchor,...(color?{style:'fill:'+color}:{})},content);
+    element(svg,'text',{x,y,'data-chart-role':role,'text-anchor':anchor,...(color?{style:`fill:${color};stroke:#fff;stroke-width:4px;stroke-linejoin:round;paint-order:stroke fill`}:{})},content);
   const line=(x1,y1,x2,y2,role,attrs={})=>
     element(svg,'line',{x1,y1,x2,y2,'data-chart-role':role,...attrs});
   element(svg,'rect',{width:600,height:400,fill:'#FFFFFF'});
