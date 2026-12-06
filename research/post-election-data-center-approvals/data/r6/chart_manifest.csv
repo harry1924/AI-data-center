@@ -1,0 +1,9 @@
+﻿图表ID,视图,CSV,Excel图表或说明
+annual,默认全年周度,weekly.csv,得州全年周度
+annual,全年月度,monthly.csv,得州全年月度
+annual,11月日度,daily.csv,得州日度许可
+duration,R5沿用,../r5/chart_duration.csv,得州许可历时
+clearance,R5沿用,../r5/chart_clearance.csv,得州候选结局
+projects,R5沿用,../r5/chart_projects.csv,得州历史区间
+capacity,R5沿用,../r5/chart_capacity.csv,得州许可容量
+energization,R5沿用,../r5/chart_energization.csv,ERCOT通电序列

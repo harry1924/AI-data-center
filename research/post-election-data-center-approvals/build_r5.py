@@ -603,18 +603,18 @@ th{background:#eaf0f8}
 '''
 
 
-def html_gallery(figs,events,water,states,pa):
+def html_gallery(figs,events,water,states,pa, *, version="R5", first_table=None, write_chart=write, evidence_title="逐日原件与全部11件对账", extra=""):
     template=(prior.BASE/'gallery_template.html').read_text()
     start=template.index('<style>')
     end=template.index('</style>',start)
     template=template[:start]+'<style>'+CSS+template[end:]
-    template=template.replace('美国数据中心选后审批变化图集','美国数据中心选后审批变化 R5')
+    template=template.replace('美国数据中心选后审批变化图集',f'美国数据中心选后审批变化 {version}')
     template=template.replace('2026-11-04至2026-12-06 · 北京时间',
         'TCEQ已恢复正常环境许可审查，11月16日起已有正式签发。资料截至2026-12-06。')
     cards=[]
     for f in figs:
-        rows=chart_table(f)
-        write(f'chart_{f.key}',rows)
+        rows=first_table if first_table is not None and f is figs[0] else chart_table(f)
+        write_chart(f'chart_{f.key}',rows)
         sources=' · '.join(f'<a href="{escape(url,quote=True)}">{escape(name)}</a>' for name,url in f.sources)
         panel=(f'<article class="card" data-chart-spacing="compact" id="{f.key}">{f.svg}'
                f'<div class="source-line">{sources} · 申万宏源研究</div>'
@@ -629,7 +629,7 @@ def html_gallery(figs,events,water,states,pa):
     for day in dict.fromkeys(r[0] for r in events[1:]):
         cases.append(f'<details class="case-day" id="permit-{day}"><summary>{day}</summary>'+
                      prior.html_table([events[0],*[r for r in events[1:] if r[0]==day]])+'</details>')
-    aux='<details class="aux" id="permit-evidence"><summary>逐日原件与全部11件对账</summary>'+''.join(cases)+'</details>'
+    aux=f'<details class="aux" id="permit-evidence"><summary>{escape(evidence_title)}</summary>'+''.join(cases)+'</details>'+extra
     for title,info,rows in [
         ('历史耗时与关联依据','实际收件、决定与距恢复通知日历天数分列。',table('duration')),
         ('21件固定候选档案','待核结局不能直接解释为在审存量。',table('cohort')),

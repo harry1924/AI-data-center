@@ -1,0 +1,11 @@
+入口,取数窗口,检索和分页,覆盖与限制,链接
+TCEQ历史状态目录,2026-01-01至2026-12-06,原站规范URL重试及官方索引,直连404；索引确认pending与completed入口但未取得全量结果页,https://www.tceq.texas.gov/permitting/air/air_status_permits.html
+TCEQ NSR IMS,2026-01-01至2026-12-06,拟以Complete及authorization/issuance date过滤所有许可类别；连接尝试16秒,本轮超时；未取得第一页或可用于证明零值的决定导出,https://www2.tceq.texas.gov/airperm/index.cfm
+TCEQ Central File Room与CID,2026-01-01至2026-12-06,许可号或RN与项目名逐案查询；逐页核原件日期与任一最终状态文件,直接案卷服务503；官方可检索PDF页用于确定决定，非全量索引,https://records.tceq.texas.gov/
+TCEQ待审迁移公告,2026-08-31至2026-12-06,新Portal的正反证只作线索；旧公告目录重试,规范URL404；待审列表不作为已签发分母,https://www.tceq.texas.gov/permitting/air/airpermit-applications-notices
+Texas Central Registry公开API,本轮查询2026-12-06；历史与当前状态均拉取,五个区域源分别用名称DATA CENTER/DATACENTER或NAICS 518210与AIR/NSR筛选；每页1000从offset0起,DFW 118；Central 127；North 62；West 24；East 43。合计374条客户资格行，192个RN/附加编号组合；无正式决定日期字段，独立候选用途,https://data.texas.gov/stories/s/Texas-Commission-on-Environmental-Quality-Central-/6cbq-tcyi/
+Texas Data Center Watch动力项目表,截至2026-12-06,读取单页95个项目及43个数据中心关联条目并逐项定位候选,项目名单有偏；须回到正式决定和关联证据才计数,https://txdatacenterwatch.com/power-plants/
+月份均衡公开索引检索,2026全年截至12-06,分1-3月/4-6月/7-9月/10-12月搜索相同关键词；叠加名称/RN/项目号查询,同一分类筛选；搜索排序不构成全量分页，未确认的正值留作候选,https://records.tceq.texas.gov/
+州长TCEQ暂停通知,2026-09-21,官方原始通知与机构回函,环境许可暂停；不是8月并网审查暂停,https://gov.texas.gov/news/post/governor-abbott-directs-tceq-to-halt-data-center-permits
+11月3日得州中选,2026-11-03,与研究沿用选举日一致,TCEQ发证的机制与因果不能用事件线推断,https://www.sos.state.tx.us/elections/voter/important-election-dates.shtml
+州长办公室恢复通知,2026-11-13,报道核对机构书面确认；文章发布11月17,通知日与实际发证日分开,https://www.texastribune.org/2026/11/17/tceq-environmental-data-center-permits-resume/
