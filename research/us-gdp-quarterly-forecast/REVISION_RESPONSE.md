@@ -48,3 +48,11 @@ R2保留R1的中心点预测。复算和实际图表验收见 [R2独立复核](q
 | R3-05 | G03、G02、G03b分别为首页第一、第二、第三张图。 |
 
 [复审任务](https://github.com/harry1924/AI-data-center/pull/9#issuecomment-7451953482) · [连续季度数据](data/ai_wealth_history_charts.csv) · [来源和计算](data/AI_WEALTH_HISTORY_CHARTS.md) · [R3核验](qa/r3/)
+
+## R3发布前标注收尾
+
+- R3-F01。G12a改为“股市与AI股票篮子的价格走势”，保留2022Q1=100的价格指数。
+- R3-F02。G12b改为“居民AI有效财富存量估计”，图例为“实际有效财富估计”。图外说明交代持续性和价格调整、2021Q4零初始状态及六季度消费传导。
+- R3-F03。G12c改为“AI财富支持的消费估计（季调折年）”，保留2017价单位和扣除进口前后两线。
+
+[复审要求](https://github.com/harry1924/AI-data-center/pull/9#issuecomment-7452450291) · [发布核验](qa/r3/final_labels.log)

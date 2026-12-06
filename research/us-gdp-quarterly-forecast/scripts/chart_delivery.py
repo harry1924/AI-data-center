@@ -687,13 +687,13 @@ def make_panels(tables, pressure_note):
             l("ai_investment_loss_saar_bn","少投",RED),l("ai_import_saving_saar_bn","进口减少",CYAN),
             l("ai_domestic_loss_saar_bn","国内净量减少",BLUE),
         ),"I情景相对B的当季实际金额，按季调折年列示。投资减少额减去相关进口减少额是国内净量减少额。"),
-        Panel("G12a","股市上涨及财富传导","股市与AI股票篮子的累计涨幅","2022Q1=100","股票财富连续传导","quarter",(
+        Panel("G12a","股市上涨及财富传导","股市与AI股票篮子的价格走势","2022Q1=100","股票财富连续传导","quarter",(
             l("sp500_price_index","标普500价格",GDP_BLUE),l("ai_basket_price_index","AI篮子价格估计",AI_WEALTH),
         ),"两条线以2022Q1为100。使用价格，不计分红。标普历史为实际行情；八家公司季初市值权重用于重建AI篮子。只有AI篮子延伸为现有预测假设。"),
-        Panel("G12b","股市上涨及财富传导","股价重估形成的居民AI财富","十亿美元（2017价）","股票财富连续传导","quarter",(
-            l("wealth_ai_effective_real_bn","实际AI财富增值",AI_WEALTH),
+        Panel("G12b","股市上涨及财富传导","居民AI有效财富存量估计","十亿美元（2017价）","股票财富连续传导","quarter",(
+            l("wealth_ai_effective_real_bn","实际有效财富估计",AI_WEALTH),
         ),"居民AI归因的股价重估经持久及暂时成分处理后折为2017年价，展示模型累计有效财富存量。持有市场值、净买入、股息及其他交易不进入该序列。"),
-        Panel("G12c","股市上涨及财富传导","股票财富支持的消费（季调折年）","十亿美元（2017价）","股票财富连续传导","quarter",(
+        Panel("G12c","股市上涨及财富传导","AI财富支持的消费估计（季调折年）","十亿美元（2017价）","股票财富连续传导","quarter",(
             l("wealth_ai_pce_real_saar_bn","扣除进口前",AI_WEALTH),
             l("wealth_ai_pce_domestic_saar_bn","扣除进口后",GDP_BLUE),
         ),"2017年价、季调折年。六季度传导与1.5%年度股票财富消费倾向沿用已审模型。扣除进口的消费是国内贡献部分，两线不相加。负值表示消费减少。"),
@@ -1016,6 +1016,10 @@ def write_gallery(pairs,quarterly,ai_downloads,target,version,links,tables,press
             )
             summary=summary_table("年度核算贡献及变化（百分点；2026含Q4即时估计）",columns,annual,
                                  tuple(k for _,k in columns if k.startswith("yoy_change_")))
+        intro=""
+        if group=="股市上涨及财富传导":
+            intro=('<p>模型对AI归因的股价重估收益作持续性调整，再按价格指数折为2017年价，得到用于测算后续消费的有效财富存量。'
+                   '2021Q4的AI增量财富初始状态设为零，消费支持分六个季度逐步传导。</p>')
         if group in ("投资如何影响GDP","居民财富回撤"):
             summary=amount_tables(tables,group)
         if group=="压力测试与增长后果":
@@ -1040,7 +1044,7 @@ def write_gallery(pairs,quarterly,ai_downloads,target,version,links,tables,press
         if group=="补充情景":
             sections.append(f'<section id="group-{i}"><details><summary>{group}的绝对增速</summary>{cards}</details></section>')
         else:
-            sections.append(f'<section id="group-{i}"><h2>{group}</h2>{cards}{summary}</section>')
+            sections.append(f'<section id="group-{i}"><h2>{group}</h2>{intro}{cards}{summary}</section>')
     notes="".join(f'<li><a href="#{p.id}">{p.id}</a> {escape(p.note)}</li>' for p,_,_ in pairs)
     source_notes="".join(f'<li><a href="{escape(url,quote=True)}">{escape(source)} {escape(date)}</a></li>'
                         for source,date,url in links if url.startswith("https://"))
