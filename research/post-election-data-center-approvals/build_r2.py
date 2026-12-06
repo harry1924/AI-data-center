@@ -247,14 +247,15 @@ def add_chart(book,spec):
     labels=[row[0] for row in spec['rows']]
     if spec['id'] in ('monthly','energization'):
         label_col=len(spec['headers'])+1
-        labels=axis_labels(spec)
+        labels=[f'{value[2:4]}/1' if value.endswith('-01') else str(int(value[5:]))
+                for value in labels]
         sheet.cell(1,label_col,'图轴标签')
         for i,label in enumerate(labels,2):
-            sheet.cell(i,label_col,label or '\u00a0')
+            sheet.cell(i,label_col,label)
     cats=Reference(sheet,min_col=label_col,min_row=2,max_row=len(spec['rows'])+1)
     for j,ser in enumerate(chart.series):
         r=spec['rows']
-        ser.cat=AxDataSource(strRef=StrRef(f=str(cats),strCache=StrData(ptCount=len(r),pt=[StrVal(idx=i,v=label or '\u00a0') for i,label in enumerate(labels)])))
+        ser.cat=AxDataSource(strRef=StrRef(f=str(cats),strCache=StrData(ptCount=len(r),pt=[StrVal(idx=i,v=label) for i,label in enumerate(labels)])))
         ser.val.numRef.numCache=NumData(formatCode='0.##',ptCount=len(r),pt=[NumVal(idx=i,v=row[j+1]) for i,row in enumerate(r) if row[j+1] is not None])
         if kind=='line':
             ser.graphicalProperties.line.solidFill=COLORS[j]
