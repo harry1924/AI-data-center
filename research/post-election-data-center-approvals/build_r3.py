@@ -7,8 +7,9 @@ from urllib.parse import urlsplit
 
 from openpyxl import Workbook
 from openpyxl.chart.label import DataLabel, DataLabelList
-from openpyxl.chart.data_source import AxDataSource, StrRef, StrData, StrVal
-from openpyxl.chart.legend import LegendEntry
+from openpyxl.chart.axis import DateAxis
+from openpyxl.chart.data_source import AxDataSource, NumData, NumRef, NumVal, StrRef, StrData, StrVal
+from openpyxl.chart.shapes import GraphicalProperties
 from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils import get_column_letter
 from openpyxl.utils.datetime import to_excel
@@ -24,6 +25,12 @@ PAUSE = date(2026,9,21)
 REOPEN = date(2026,11,13)
 START = date(2025,1,1)
 END = date(2026,12,6)
+VERSION = 'R3.1'
+OUTPUT_XLSX = OUT / f'{STEM}_{VERSION}.xlsx'
+INTERVAL_NOTE = '分组中位数仅描述样本；阴影为政策节点区间，未逐案确认全程停办。'
+PA_NOTE = '保留官方原始记录，空ID待提交事项存在相同字段行；记录数不等于独立许可证数，不据此计算审批完成率。'
+VALUE_ONLY = dict(showCatName=False, showSerName=False, showLegendKey=False, showPercent=False,
+                  showBubbleSize=False, showLeaderLines=False)
 WATER = '11月2日快照仍为暂停的15项施工雨水和2项废水授权，截至11月13日均恢复有效。'
 
 def read(name, parent=DATA):
@@ -52,7 +59,7 @@ def project_rows():
     return rows
 
 def interval_svg(projects):
-    left,right,top,bottom=124,547,133,357
+    left,right,top,bottom=124,547,133,346
     def x(d):
         return left+(d-START).days/(END-START).days*(right-left)
     items=[_text(300,23,'得州发电空气许可收件至决定｜已核样本','title'),
@@ -77,8 +84,9 @@ def interval_svg(projects):
         items.append(_text(r+5,y+4.5,p['days'],anchor='start'))
     for d in (START,date(2025,4,1),date(2025,7,1),date(2025,10,1),date(2026,1,1),date(2026,4,1),date(2026,7,1),END):
         a=x(d)
-        items.extend([_line(a,bottom,a,bottom+5),_text(a,380,d.strftime('%y-%m'))])
+        items.extend([_line(a,bottom,a,bottom+5),_text(a,368,d.strftime('%y-%m'))])
     items.append(_text(184,72,'恢复后5项标准许可于通知后3-7天作出决定',anchor='start'))
+    items.append(_text(300,392,INTERVAL_NOTE))
     return wrap_svg('得州发电空气许可收件至决定｜已核样本',items)
 
 def wrap_svg(title,items):
@@ -128,16 +136,30 @@ def attach_chart(book,s):
     label_col=len(s['headers'])+1 if s['id']=='energization' else 1
     labels=[(row[0][2:] if s['id']=='energization' else row[0]) for row in s['rows']]
     if s['id']=='energization':
-        for i,label in enumerate(labels,2):
-            sheet.cell(i,label_col,label)
-        chart.x_axis.tickLblSkip=3
+        dates=[date.fromisoformat(row[0]+'-01') for row in s['rows']]
+        sheet.cell(1,label_col,'图轴月份（日期）')
+        for i,month in enumerate(dates,2):
+            sheet.cell(i,label_col,month).number_format='yy-mm'
+        previous=chart.x_axis
+        chart.x_axis=DateAxis(axId=previous.axId,crossAx=previous.crossAx,axPos='b',
+                              scaling=previous.scaling,spPr=previous.spPr,txPr=previous.txPr,
+                              majorTickMark='out',minorTickMark='none',numFmt='yy-mm',
+                              baseTimeUnit='months',majorTimeUnit='months',majorUnit=3)
+        chart.x_axis.scaling.min=to_excel(dates[0])
+        chart.x_axis.scaling.max=to_excel(dates[-1])
     last=len(labels)+1
     label_letter=get_column_letter(label_col)
     prefix=f"'{sheet.title}'!"
     for j,ser in enumerate(chart.series):
         letter=get_column_letter(j+2)
-        ser.cat=AxDataSource(strRef=StrRef(f=f'{prefix}${label_letter}$2:${label_letter}${last}',strCache=StrData(
-            ptCount=len(labels),pt=[StrVal(idx=i,v=label) for i,label in enumerate(labels)])))
+        category_ref=f'{prefix}${label_letter}$2:${label_letter}${last}'
+        if s['id']=='energization':
+            ser.cat=AxDataSource(numRef=NumRef(f=category_ref,numCache=NumData(
+                formatCode='yy-mm',ptCount=len(dates),
+                pt=[NumVal(idx=i,v=to_excel(month)) for i,month in enumerate(dates)])))
+        else:
+            ser.cat=AxDataSource(strRef=StrRef(f=category_ref,strCache=StrData(
+                ptCount=len(labels),pt=[StrVal(idx=i,v=label) for i,label in enumerate(labels)])))
         ser.val.numRef.f=f'{prefix}${letter}$2:${letter}${last}'
         ser.tx.strRef.f=f'{prefix}${letter}$1'
         ser.tx.strRef.strCache=StrData(ptCount=1,pt=[StrVal(idx=0,v=s['headers'][j+1])])
@@ -149,9 +171,11 @@ def attach_chart(book,s):
         chart.y_axis.scaling.min=to_excel(START)
         chart.y_axis.numFmt='yy-mm'
         chart.y_axis.dispUnits=None
-        chart.legend.legendEntry=[LegendEntry(idx=0,delete=True)]
+        # Renderers disagree about deleted native legend entries for stacked bars.
+        # Four adjacent sheet cells supply the legend without a spacer entry.
+        chart.legend=None
         first=chart.series[0]
-        first.graphicalProperties.noFill=True
+        first.graphicalProperties=GraphicalProperties(noFill=True)
         first.graphicalProperties.line.noFill=True
         for j,ser in enumerate(chart.series[1:]):
             ser.graphicalProperties.solidFill=COLORS[j]
@@ -167,20 +191,21 @@ def attach_chart(book,s):
         for i,row in enumerate(s['rows'],2):
             if row[3] is not None:
                 sheet.cell(i,4,f'=B{i}-C{i}')
-        chart.dataLabels=DataLabelList(showVal=True,dLblPos='outEnd',numFmt='General')
+        chart.dataLabels=DataLabelList(showVal=True,dLblPos='outEnd',numFmt='General',**VALUE_ONLY)
     if s['id']=='energization':
         for ser in chart.series:
-            ser.dLbls=DataLabelList(showVal=False,dLbl=[DataLabel(idx=last-2,showVal=True,dLblPos='t',numFmt='0')])
+            ser.dLbls=DataLabelList(showVal=False,**VALUE_ONLY,
+                                    dLbl=[DataLabel(idx=last-2,showVal=True,dLblPos='t',numFmt='0',**VALUE_ONLY)])
     format_tab(sheet)
-    chart_y=5
+    chart_y=6 if s['id']=='projects' else 5
     chart_x=len(s['headers'])+3
     col=get_column_letter(chart_x)
-    note_right=get_column_letter(chart_x+6)
+    note_right=get_column_letter(chart_x+7)
     chart.anchor=f'{col}{chart_y}'
     notes={
         'projects':['9月21日暂停指令 · 11月13日恢复通知（2026年）',
                     '历时中位数：恢复前原件20.5天，辅助3.5天，恢复后标准85天',
-                    '恢复后标准：收件至决定63-106天；通知至决定3-7天'],
+                    '恢复后标准：收件至决定63-106天；通知至决定3-7天','分组中位数仅描述样本；HTML阴影对应两项政策节点，未逐案确认全程停办。'],
         'capacity':['单位兆瓦 · 主值定义与阶段见同表明细','ABI-1：2582 − 709 = 1873；Evolve：1605 − 0 = 1605',
                     'Atlas净外送386；AUS02工况最大350'],
         'energization':['单位兆瓦 · 报告于11月17日发布；最新观测为2026年10月',
@@ -195,6 +220,12 @@ def attach_chart(book,s):
         cell.alignment=Alignment(vertical='center',wrap_text=True)
         cell.fill=PatternFill('solid',fgColor='EEF4FA')
         sheet.row_dimensions[i].height=23
+    if s['id']=='projects':
+        for j,name in enumerate(s['headers'][2:6]):
+            start=chart_x+j*2
+            sheet.merge_cells(start_row=5,start_column=start,end_row=5,end_column=start+1)
+            cell=sheet.cell(5,start,f'■ {name}')
+            cell.font=Font(name='微软雅黑',size=10,bold=True,color=COLORS[j])
     # Keep printed chart and its annotations together at readable scale.
     sheet.print_area=f'{col}1:{note_right}20'
     return sheet
@@ -206,7 +237,7 @@ def supporting():
         kind='混凝土生产相关一般许可（废水）' if r['授权号'].startswith('TXG') else '施工雨水'
         wet.append([r['授权号'],kind,r['原覆盖始日'],r['授权地点名'],r['RN'],r['去重键'],r['暂停快照'],'SUSPENDED',r['有效快照'],'ACTIVE',None,
                     r['暂停快照页'],r['有效快照页'],'R3-01 R3-02 R3-03'])
-    water_table=[['授权号','类别','原覆盖始日','场址','RN','去重键','暂停快照日','状态','已有效快照日','状态','精确恢复日','暂停快照页','已有效快照页','来源ID'],*wet]
+    water_table=[['授权号','类别','原覆盖始日','场址','RN','去重键','暂停快照日','暂停快照状态','已有效快照日','已有效快照状态','精确恢复日','暂停快照页','已有效快照页','来源ID'],*wet]
     air_rows=[]
     for r in read('air'):
         if r['决定日'] and '2026-11-04'<=r['决定日']<='2026-12-06' and r['动作']!='加密电源许可':
@@ -232,14 +263,21 @@ def build_workbook(items,water,air,others,pa):
         info.append([s['title'],s['finding']+s['note']])
         attach_chart(book,s)
     info.append(['水务快照',WATER+'两项废水属于混凝土生产一般许可。精确恢复日留缺。'])
+    info.append(['宾州GRID快照',PA_NOTE])
     format_tab(info)
     info.column_dimensions['B'].width=86
-    for i in range(2,6):
+    for i in range(2,7):
         info.row_dimensions[i].height=56
     book_tab(book,'水务快照R3',water)
     book_tab(book,'空气决定R3',air)
     book_tab(book,'其他州复核R3',others)
-    book_tab(book,'宾州GRID快照',pa)
+    pa_sheet=book_tab(book,'宾州GRID快照',pa)
+    note_row=len(pa)+2
+    pa_sheet.merge_cells(start_row=note_row,start_column=1,end_row=note_row,end_column=len(pa[0]))
+    pa_cell=pa_sheet.cell(note_row,1,PA_NOTE)
+    pa_cell.font=Font(name='微软雅黑',size=10,color='003296')
+    pa_cell.alignment=Alignment(wrap_text=True,vertical='center')
+    pa_sheet.row_dimensions[note_row].height=28
     padata=read('pa_tracker_permits')
     book_tab(book,'宾州跟踪器事项', [list(padata[0]),*[list(r.values()) for r in padata]])
     combined=[['来源ID','机构','文件','URL','定位']]
@@ -256,7 +294,7 @@ def build_workbook(items,water,air,others,pa):
         s=worksheet(book,name)
         s.sheet_view.zoomScale=100
         s.sheet_view.showGridLines=False
-    book.save(OUT/f'{STEM}_R3.xlsx')
+    book.save(OUTPUT_XLSX)
 
 def html_table(rows):
     def cell(value):
@@ -275,7 +313,7 @@ def html_table(rows):
 
 def make_html(items,water,air,others,pa):
     template=(BASE/'gallery_template.html').read_text()
-    template=template.replace('美国数据中心选后审批变化图集','美国数据中心选后审批变化 R3')
+    template=template.replace('美国数据中心选后审批变化图集',f'美国数据中心选后审批变化 {VERSION}')
     template=template.replace('2026-11-04至2026-12-06 · 北京时间','得州优先 · 2026-11-04至2026-12-06（北京时间截点）')
     template=template.replace('</style>','.scroll{overflow:auto} table{border-collapse:collapse;width:100%;background:white} th,td{padding:6px 9px;text-align:left;border-bottom:1px solid #dce6ef} th{background:#e9f0fb;color:#003296} .aux{margin:18px 0} .card:first-child{grid-column:1/-1; max-width:1060px; width:calc(100% - 14px); justify-self:center} </style>')
     cards=[]
@@ -296,7 +334,7 @@ def make_html(items,water,air,others,pa):
         ('水务授权的两次快照',WATER+' 10月19日或21日为有关暂停函日期；确切恢复日待核。两项废水均为混凝土生产相关一般许可。',water,('暂停函','11月2日快照','11月13日快照')),
         ('得州空气许可逐日决定','仅列有明确日期的空气决定。PBR登记确认与标准许可、个案替换扩建分列。',air,()),
         ('其他州复核','宾州12月4日首批4项有约束力GRID协议落地。既有地方批准与有条件进入滚动审查分别记载。州外进展不能换算成同口径审批提速。',others,()),
-        ('宾州四个签约场址的既有审查阶段','DEP 12月3日跟踪器的六个项目或分期合计75条事项记录，包括40条Issued、12条Pending、22条Not Yet Submitted与1条On Hold。这些是签约前的状态。重复许可号可能对应不同申请动作，实际决定日和签约后的变化未覆盖。',pa,()),
+        ('宾州四个签约场址的既有审查阶段','DEP 12月3日跟踪器的六个项目或分期合计75条事项记录，包括40条Issued、12条Pending、22条Not Yet Submitted与1条On Hold。这些是签约前的状态。重复许可号可能对应不同申请动作，实际决定日和签约后的变化未覆盖。'+PA_NOTE,pa,()),
     ]
     technical=read('technical_sources')
     blocks=[]
