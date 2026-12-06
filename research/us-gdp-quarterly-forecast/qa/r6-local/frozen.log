@@ -1,0 +1,12 @@
+141 calculation CSV blobs unchanged against 8de305e9fe87eae20f4ed5655565f0047b92f517
+All HTML payload except G13e presentation frozen. G13e exact X and Y, color and series keys frozen.
+PNG files: only G13e changed, rest byte identical.
+xl/charts/chart1.xml AI与非AI的季度增长贡献
+xl/charts/chart3.xml AI与非AI的年度增长贡献
+xl/charts/chart12.xml 美股财富与消费
+Changed XLSX XML: ['xl/worksheets/sheet63.xml', 'xl/worksheets/sheet64.xml', 'xl/worksheets/sheet65.xml', 'xl/worksheets/sheet66.xml', 'xl/worksheets/sheet67.xml', 'xl/worksheets/sheet68.xml', 'xl/worksheets/sheet69.xml', 'xl/worksheets/sheet70.xml', 'xl/worksheets/sheet71.xml', 'xl/worksheets/sheet72.xml', 'xl/worksheets/sheet73.xml', 'xl/worksheets/sheet74.xml', 'xl/worksheets/sheet75.xml', 'xl/worksheets/sheet76.xml', 'xl/worksheets/sheet77.xml', 'xl/worksheets/sheet78.xml', 'xl/worksheets/sheet79.xml', 'xl/worksheets/sheet80.xml', 'xl/worksheets/sheet81.xml', 'xl/worksheets/sheet82.xml', 'xl/worksheets/sheet83.xml', 'xl/worksheets/sheet84.xml', 'xl/worksheets/sheet85.xml', 'xl/worksheets/sheet86.xml', 'xl/worksheets/sheet87.xml', 'xl/worksheets/sheet88.xml', 'xl/worksheets/sheet89.xml', 'xl/worksheets/sheet90.xml', 'xl/worksheets/sheet91.xml', 'xl/worksheets/sheet92.xml', 'xl/worksheets/sheet93.xml', 'xl/worksheets/sheet94.xml', 'xl/worksheets/sheet95.xml', 'xl/worksheets/sheet96.xml', 'xl/charts/chart1.xml', 'xl/charts/chart3.xml', 'xl/charts/chart12.xml', 'xl/sharedStrings.xml']
+All other native chart source worksheet cells remain equal after shared-string index changes.
+Style manifest original 6 columns unchanged. Native label metadata limited to three affected charts.
+4cc4359b03ca70306562f8a24b60bd8bf26b69a6052ddd17a55a3e4f5ce9c0f1 reports/美国季度实际GDP预测_图集.html
+767798d92a26af4c743abc74a894e42048be955557476bbca85b267e58768754 reports/美国季度实际GDP预测_测算底稿.xlsx
+d5a1c0dffc0796498d3f4b3a89b9d240076b12cc285b8c43f30b67276f97b341 reports/美国季度实际GDP预测_高清图.zip

@@ -327,14 +327,14 @@ def native_charts(book,pairs,columns,fmt,version):
         dual=config.mode=="dual"
         dates_on_axis=config.period in ("quarter","year") and config.mode!="stack"
         native_quarter_labels=config.id in {"G03","G02","G07c","G09a"}
-        legend_labels = (["名义财富差（万亿美元）","2027消费增量","2028消费增量（十亿美元）"] if dual_response else
+        legend_labels = (["名义财富差","2027消费增量","2028消费增量"] if dual_response else
                          ["股价（%，左轴）","GDP贡献（pp，右轴）"] if dual else [c["label"] for c in series])
         unit=spec["unit"]
         tick_suffix="%" if "%" in unit else "pp" if unit==UA else ""
         if unit=="百分点/%":
             legend_labels[-1]="GDP增速（%）"
             if config.id in ("G03","G03b"):
-                legend_labels[:3]=["AI投资净额","AI财富","非AI"]
+                legend_labels[:3]=["AI投资净额估计","AI财富估计","非AI"]
             tick_suffix="pp"
         amount_legends={
             "G07a":["实际投资（十亿美元，2017价）","名义投资"],
@@ -588,12 +588,12 @@ def native_charts(book,pairs,columns,fmt,version):
         chart.set_chartarea({"border":{"none":True},"fill":{"color":"white"}})
         top=.49 if config.id=="G15b" else .41 if dual_response else .42 if count>=3 else .39
         top={"G02":.62,"G03":.48,"G03b":.48,"G04":.48,"G05a":.52,"G07a":.48,
-             "G09c":.56,"G13e":.55}.get(config.id,top)
-        bottom=.71 if dual_response else .78 if config.id in ("G15b","G10a","G10b") else .84 if native_quarter_labels else .90
+             "G09c":.56,"G13e":.445}.get(config.id,top)
+        bottom=.78 if dual_response else .78 if config.id in ("G15b","G10a","G10b") else .84 if native_quarter_labels else .90
         chart.set_plotarea({"border":{"none":True},"fill":{"color":"white"},
                            "layout":{"x":.14 if dual_response else .18,"y":top,
                                      "width":.67 if dual_response else .785,"height":bottom-top}})
-        titles={"G13e":"美股财富与消费（模型条件估计）\n右轴为全年实际总消费变化（2017价）",
+        titles={"G13e":"美股财富与消费（模型条件估计）\n财富万亿美元｜消费十亿美元（2017价）",
                 "G15a":"2027年AI投资增速与全年GDP","G15b":"季度GDP环比折年：条件预测\n图例为2027全年AI实际投资增速",
                 "G13c":"AI8股价冲击与全年GDP增速","G13d":"全市场（含海外）与GDP增速",
                 "G12c":"AI财富消费支持（季调折年）"}
@@ -618,8 +618,8 @@ def native_charts(book,pairs,columns,fmt,version):
         chart.set_title({"name":titles.get(config.id,spec["title"]),"name_font":{"name":FONT,"size":17,"color":BLUE,"bold":False}})
         legend={"position":"top","font":font,"delete_series":legend_hidden}
         if config.id in {"G03","G02","G03b","G04","G05a","G07a","G09c","G13e"}:
-            legend_y=.25 if dual_response else .15
-            legend_height={"G02":.40,"G09c":.36,"G13e":.28}.get(config.id,.24)
+            legend_y=.252 if dual_response else .15
+            legend_height={"G02":.40,"G09c":.36,"G13e":.22}.get(config.id,.24)
             legend["layout"]={"x":.025,"y":legend_y,"width":.95,"height":legend_height}
         chart.set_legend(legend)
         x_axis={
@@ -645,7 +645,7 @@ def native_charts(book,pairs,columns,fmt,version):
             x_axis.pop("name",None)
             x_axis.update({"num_format":'0"%"'})
         if dual_response:
-            x_axis["name"]="2027Q1额外变化（%）\n相对同季基准季末价"
+            x_axis.update({"name":"2027Q1较同季基准季末价的额外变动","num_format":'0"%"'})
         if config.id=="G15b":
             x_axis.update({"name":"2026Q4为共同即时估计起点","name_font":font})
         if native_quarter_labels:
@@ -934,12 +934,12 @@ def make_panels(tables, pressure_note):
             c("gdp_contribution_pp","AI财富贡献 · 右轴",AI_WEALTH),
         ),"AI篮子为居民持有的八家AI公司。GDP贡献包含先前季度价格的滞后效应。同季度涨跌幅与GDP贡献作并列对照。",
         mode="dual",secondary_unit="GDP贡献（百分点）"),
-        Panel("G13e","涨跌幅与财富效应","美股财富与消费变化（模型条件估计）","名义财富存量差（万亿美元）",
+        Panel("G13e","涨跌幅与财富效应","美股财富与消费变化（模型条件估计）","名义财富差（万亿美元）",
               "美股财富与消费金额","price_shock_pct",(
             l("wealth_trillion","名义财富差（左）",CYAN),l("pce_2027","2027消费增量（右）",BLUE),
             l("pce_2028","2028消费增量（右）",RED),
         ),"2027Q1同时冲击AI8与其他美国上市股票，海外沿基准。财富为相对基准的名义存量差。消费为各年实际PCE变化，含进口。",
-        mode="dual_response",secondary_unit="全年实际总消费变化（十亿美元，2017价）"),
+        mode="dual_response",secondary_unit="全年实际消费变化（十亿美元，2017价）"),
         Panel("G13b","涨跌幅与财富效应","居民上市股票（含海外）与GDP","股价变化（%）","all_listed历史图","quarter",(
             l("price_return_pct","居民上市股票涨跌 · 左轴",GDP_BLUE),
             c("gdp_contribution_pp","居民上市股票财富贡献 · 右轴",AI_WEALTH),
@@ -1482,7 +1482,7 @@ def write_gallery(pairs,quarterly,ai_downloads,target,version,links,tables,press
 def write_series_styles(panels,target):
     with target.open("w",encoding="utf-8",newline="") as stream:
         writer=csv.writer(stream,lineterminator="\n")
-        writer.writerow(["chart_id","variant","series_key","series_label","hex","line_style"])
+        writer.writerow(["chart_id","variant","series_key","series_label","hex","line_style","native_label_if_abbreviated"])
         for panel,_,spec in panels:
             variant="含海外" if panel.id=="G13d" else "AI8" if panel.id=="G13c" else "默认"
             id_html="G13c" if panel.id=="G13d" else panel.id
@@ -1502,11 +1502,17 @@ def write_series_styles(panels,target):
                         style="HTML实线，Excel预测虚线（首季共用即时估计）"
                 else:
                     style="实线"
-                writer.writerow([id_html,variant,curve["key"],curve["label"],curve["color"],style])
+                native_labels={
+                    "G03":("AI投资净额估计","AI财富估计","非AI","GDP增速（%）"),
+                    "G03b":("AI投资净额估计","AI财富估计","非AI","GDP增速（%）"),
+                    "G13e":("名义财富差","2027消费增量","2028消费增量"),
+                }
+                native_label=native_labels[panel.id][i] if panel.id in native_labels else ""
+                writer.writerow([id_html,variant,curve["key"],curve["label"],curve["color"],style,native_label])
             if spec["band"]:
-                writer.writerow([id_html,variant,"interval",spec["band"]["label"],spec["band"]["color"],"阴影"])
+                writer.writerow([id_html,variant,"interval",spec["band"]["label"],spec["band"]["color"],"阴影",""])
             if panel.id=="G15a":
-                writer.writerow([id_html,variant,"benchmark","基准AI投资增速",GRAY,"参考虚线"])
+                writer.writerow([id_html,variant,"benchmark","基准AI投资增速",GRAY,"参考虚线",""])
 
 
 def main(directory,out):
