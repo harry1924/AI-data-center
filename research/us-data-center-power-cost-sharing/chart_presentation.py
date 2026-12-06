@@ -31,7 +31,7 @@ STYLES = {
             ["原经营", "新经营", None, "原扣设备回收准备", "新扣设备回收准备"]),
     "P08": ("较基准的累计投资差额", "百万美元", None, None),
     "P09": ("园区累计经营现金", "百万美元", None, None),
-    "P10": ("俄亥俄旧费率与月峰值", "百万美元/年", [BLUE, RED], ["含需量保底", "仅按月峰值反事实"]),
+    "P10": ("俄亥俄旧费率与月峰值", "百万美元/年", [BLUE, RED], ["含需量保底（125MW合同）", "仅按月峰值反事实"]),
 }
 
 MODEL_CASES = {"P03", "P04", "P06", "P07", "P08", "P09"}
@@ -91,6 +91,12 @@ def styled_charts(model):
         if key == "P02":
             chart["tick_labels"] = chart["labels"].copy()
             chart["tick_labels"][1] = "2021缺样本"
+        if key in {"P04", "P06", "P07", "P10"}:
+            suffix = "MW" if key == "P10" else "%"
+            chart["tick_suffix"] = suffix
+            chart["tick_labels"] = [f"{label}{suffix}" for label in chart["labels"]]
+            if key == "P10":
+                chart["tick_step"] = 2
         if key in {"P05", "P08", "P09"}:
             chart["tick_step"] = 2 if key == "P05" else 3
         for idx, series in enumerate(chart["series"]):

@@ -56,7 +56,8 @@ def check(directory, model_file):
                 if x_column != "A":
                     x_label = cached[chart_id][f"{x_column}{index + 2}"].value
                     if index % step == 0 or index == last_row-2:
-                        assert x_label in (label, spec["labels"][index]), (chart_id, index, x_label)
+                        allowed = (label,) if spec.get("tick_suffix") else (label, spec["labels"][index])
+                        assert x_label in allowed, (chart_id, index, x_label)
                     else:
                         assert x_label in (None, ""), (chart_id, index, x_label)
                 cell = cached[chart_id].cell(index + 2, col)

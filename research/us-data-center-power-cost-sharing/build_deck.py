@@ -140,7 +140,7 @@ def chart_text(slide, name, center, y, width, text, size, bold=False):
 
 def native_chart(slide, spec, compact, right=False):
     data = CategoryChartData()
-    data.categories = spec["labels"]
+    data.categories = spec["tick_labels"] if spec.get("tick_suffix") else spec["labels"]
     for series in spec["series"]:
         data.add_series(series["name"], series["values"])
     chart_type = spec.get("type")
@@ -198,7 +198,7 @@ def native_chart(slide, spec, compact, right=False):
     unit_center = x + width * plot_left - (.25 if compact else .22)
     chart_text(slide, f"{spec['id']} 单位", unit_center,
                2.78 + 4.18 * plot_top - .29, 1.1, unit, 11 if compact else 13)
-    if tick_interval > 1 or spec.get("tick_labels"):
+    if tick_interval > 1 or (spec.get("tick_labels") and not spec.get("tick_suffix")):
         chart.category_axis.tick_label_position = XL_TICK_LABEL_POSITION.NONE
         last = len(spec["labels"]) - 1
         ticks = sorted(set(range(0, last + 1, tick_interval)) | {last})

@@ -13,6 +13,8 @@ from xml.etree import ElementTree as ET
 import openpyxl
 from pptx import Presentation
 
+from chart_presentation import styled_charts
+
 
 def assert_close(expected, value):
     assert isinstance(value, (float, int)) and math.isclose(expected, value, abs_tol=1e-8), (expected, value)
@@ -111,11 +113,13 @@ def audit(root, directory, variant):
     deck = Presentation(directory / "presentation.pptx")
     charts = {shape.name: shape.chart for slide in deck.slides for shape in slide.shapes if shape.has_chart}
     assert {"P03", "P06", "P07", "P08", "P09"} <= charts.keys()
-    for spec in model["charts"]:
+    for spec in styled_charts(model):
         if spec["id"] not in charts:
             continue
         native = charts[spec["id"]]
         assert len(native.series) == len(spec["series"])
+        if spec.get("tick_suffix"):
+            assert [category.label for category in native.plots[0].categories] == spec["tick_labels"]
         for series, shared in zip(native.series, spec["series"]):
             for native_value, expected in zip(series.values, shared["values"], strict=True):
                 if expected is None:

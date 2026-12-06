@@ -96,7 +96,8 @@ def workbook():
             ws.set_column("B:L", 17)
             ws.set_row(0, 32)
             ws.write_row(0, 0, ["情景或年度"] + [s["name"] for s in spec["series"]], header)
-            for row, label in enumerate(spec.get("tick_labels", spec["labels"]), 1):
+            stored_labels = spec["labels"] if spec.get("tick_suffix") else spec.get("tick_labels", spec["labels"])
+            for row, label in enumerate(stored_labels, 1):
                 ws.write(row, 0, label, body)
                 for col, series in enumerate(spec["series"], 1):
                     value = series["values"][row - 1]
@@ -106,12 +107,14 @@ def workbook():
             last = len(spec["labels"])
             category_col = 0
             interval = spec.get("tick_step", 1)
-            if interval > 1:
+            suffix = spec.get("tick_suffix", "")
+            if interval > 1 or suffix:
                 category_col = len(spec["series"]) + 1
                 ws.write(0, category_col, "图轴显示标签", header)
                 for index, text in enumerate(spec["labels"]):
                     if index % interval == 0 or index == last - 1:
-                        ws.write_formula(index + 1, category_col, f"=A{index + 2}", body, text)
+                        formula = f'=A{index + 2}&"{suffix}"' if suffix else f"=A{index + 2}"
+                        ws.write_formula(index + 1, category_col, formula, body, text + suffix)
                     else:
                         ws.write_formula(index + 1, category_col, '=""', body, "")
             chart_type = "line" if spec.get("type", "line") == "line" else "column"
