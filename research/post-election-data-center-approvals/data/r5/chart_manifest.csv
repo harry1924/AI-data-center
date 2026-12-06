@@ -1,0 +1,7 @@
+﻿ID,Excel工作表,题名,单位,系列,色值,数据CSV,图型
+daily,得州日度许可,得州11月恢复数据中心相关许可发放,件,已核供电空气许可 / 园区设备PBR登记 / 施工配套PBR登记,003296 / E65F5F / 64D7FF,chart_daily.csv,日度堆积柱
+duration,得州许可历时,得州许可收件至决定历时,日,选前样本 / 恢复后已核关联 / 恢复后补充,B8BEC6 / 003296 / E65F5F,chart_duration.csv,散点
+clearance,得州候选结局,得州21件候选许可档案结局,件,签发或登记 / 撤回或作废 / 结局待核,003296 / E65F5F / B8BEC6,chart_clearance.csv,阶梯
+projects,得州历史区间,得州空气许可历史子集的申请区间,日期,恢复前作出决定 / 恢复后作出决定,B8BEC6 / 003296,chart_projects.csv,项目区间
+capacity,得州许可容量,得州配套发电许可容量,兆瓦,案卷主值 / 既有授权 / 核实净增 / 工况或净送上限,003296 / E65F5F / 64D7FF / 00AAEB,chart_capacity.csv,横条
+energization,ERCOT通电序列,ERCOT大负荷通电与用电截至2026年10月,兆瓦,已获准通电 / 个体非同时峰值合计,003296 / E65F5F,chart_energization.csv,月度折线
