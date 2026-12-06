@@ -1027,8 +1027,8 @@ def make_panels(tables, pressure_note):
             l("gdp_calendar_pct","日历年",BLUE),l("gdp_q4q4_pct","Q4/Q4",RED),
         ),"日历年使用四季平均。Q4/Q4只比较第四季度。历史从2010年开始。"),
     ]
-    order=("G03","G02","G09a","G07c","G13a","G13e","G13b","G13c",
-           "G03b","G07a","G07b","G09d","G15a","G15b","G09b","G09c","G10a","G10b",
+    order=("G03","G02","G03b","G09a","G07c","G13a","G13e","G13b","G13c",
+           "G07a","G07b","G09d","G15a","G15b","G09b","G09c","G10a","G10b",
            "G08b","G08e","G08d","G08f","G01","G04","G05a","G05b","G05c","G06a","G06b","G12a","G12b","G12c","G12d","G08a","G08c")
     panels.sort(key=lambda panel:order.index(panel.id))
     response=next(panel for panel in panels if panel.id=="G13c")

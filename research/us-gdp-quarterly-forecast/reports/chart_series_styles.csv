@@ -10,6 +10,10 @@ G02,默认,government_pp,政府,#9E0000,柱,
 G02,默认,net_exports_pp,净出口,#64D7FF,柱,
 G02,默认,chain_residual_pp,链式余差,#B8BEC6,柱,
 G02,默认,gdp_qoq_saar_pct,GDP增速,#003296,历史实线，预测虚线,
+G03b,默认,ai_direct_pp,AI投资净额估计,#00AAEB,柱,AI投资净额估计
+G03b,默认,ai_wealth_pp,AI财富估计,#E65F5F,柱,AI财富估计
+G03b,默认,non_ai_pp,非AI余项,#C9F0FF,柱,非AI
+G03b,默认,gdp_calendar_pct,GDP增速,#003296,历史实线，预测虚线,GDP增速（%）
 G09a,默认,ai_investment_gross_pp,投资毛贡献,#003296,柱,
 G09a,默认,ai_import_pp,进口抵消,#E65F5F,柱,
 G09a,默认,ai_direct_pp,AI投资净额估计,#00AAEB,历史实线，预测虚线,
@@ -27,10 +31,6 @@ G13c,AI8,diff_2027,2027年,#003296,实线带点,
 G13c,AI8,diff_2028,2028年,#E65F5F,实线带点,
 G13c,含海外,diff_2027,2027年,#003296,实线带点,
 G13c,含海外,diff_2028,2028年,#E65F5F,实线带点,
-G03b,默认,ai_direct_pp,AI投资净额估计,#00AAEB,柱,AI投资净额估计
-G03b,默认,ai_wealth_pp,AI财富估计,#E65F5F,柱,AI财富估计
-G03b,默认,non_ai_pp,非AI余项,#C9F0FF,柱,非AI
-G03b,默认,gdp_calendar_pct,GDP增速,#003296,历史实线，预测虚线,GDP增速（%）
 G07a,默认,ai_real_bn,实际投资（2017价）,#003296,历史实线，预测虚线,
 G07a,默认,ai_nominal_bn,名义投资,#E65F5F,历史实线，预测虚线,
 G07b,默认,ai_real_yoy_pct,实际投资,#003296,历史实线，预测虚线,

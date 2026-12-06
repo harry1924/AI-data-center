@@ -121,3 +121,9 @@ G13e缩短两侧单位文字以留出明确间距。原生图使用紧凑图例�
 按 [PR #9 排序清单](https://github.com/harry1924/AI-data-center/pull/9#issuecomment-7455721537)，G09a、G07c、G13a、G13b 分别移至第 3、4、5、7 位。G13a、G13e、G13b、G13c 连续呈现，年度图 G03b 接在第 9 位。其余图保持原相对顺序。
 
 HTML 导航、全部 PNG 下载、静态 ZIP 与原生 Excel 图页同步。G13c 的两个范围在下载包和工作簿中相邻。单图 PNG 沿用 R7 原始字节。141 份计算 CSV、模型、图表数据和底稿公式沿用复审基线。[排序核验](qa/r8/order.log)
+
+## R9 年度 AI 与非 AI 贡献图前移
+
+按 [PR #9 排序要求](https://github.com/harry1924/AI-data-center/pull/9#issuecomment-7455989378)，G03b 从第 9 位移到第 3 位，接在季度总览和支出法两图之后。年度贡献表随原分组前移，其余图保持相对顺序。
+
+HTML 图卡与导航、全部 PNG 下载、正式 PNG ZIP 和 Excel 原生图页同步调整。G13c 两个范围相邻，36 张单图字节与 R8 一致。模型、141 份计算 CSV、底稿数值与公式沿用复审基线。[排序及完整性核验](qa/r9/order.log)
