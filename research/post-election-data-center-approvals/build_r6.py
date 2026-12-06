@@ -113,8 +113,13 @@ def year_svg(title, rows, mode, grade, upper):
                                  (ELECTION,'11-03 中选',14,-4,'end'),
                                  (RESTORE,'11-13 通知',37,-4,'end')]:
         xx=x(d)
+        label_x=xx+dx
+        if mode=='monthly' and d==RESTORE:
+            # The line stays on the actual notification day. Keep its caption
+            # to the left of the whole November bar, independent of the filter.
+            label_x=x(date(2026,11,1))-3
         body.extend([r5.line(xx,t,xx,b,r5.GRAY,1.32,'event','stroke-dasharray="4 4"'),
-                     r5.text(xx+dx,t+dy,label,align)])
+                     r5.text(label_x,t+dy,label,align)])
     for a,z,*vals in rows:
         lo,hi=map(date.fromisoformat,(a,z))
         left,right=x(lo),x(hi+timedelta(days=1))

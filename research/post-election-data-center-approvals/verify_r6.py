@@ -17,14 +17,15 @@ def verify():
     assert len(records)==19 and sum(r6.selected(r,'all') for r in records)==17
     base=[r for r in records if r['来源批次']=='R5原11件']
     assert len(base)==11 and sum(r6.selected(r,'all') for r in base)==9
-    assert sum(r['档案号'].startswith('181009 /') for r in records)==2
+    fermi=[r for r in records if r['档案号'].startswith('181009 /')]
+    assert [(r['项目号'],r['关联等级']) for r in fermi]==[('396274','案卷直证'),('405710 / 410402','案卷直证')]
     assert len({r['去重键'] for r in records})==len(records)
     for m in ('weekly','monthly','daily'):
         for g,s in [('all',''),('案卷直证','_direct'),('外部交叉','_cross')]:
             rows=r6.summarize(records,m,g)
             totals={('weekly','all'):17,('monthly','all'):17,('daily','all'):11,
-                    ('weekly','案卷直证'):10,('monthly','案卷直证'):10,('daily','案卷直证'):8,
-                    ('weekly','外部交叉'):7,('monthly','外部交叉'):7,('daily','外部交叉'):3}
+                    ('weekly','案卷直证'):12,('monthly','案卷直证'):12,('daily','案卷直证'):8,
+                    ('weekly','外部交叉'):5,('monthly','外部交叉'):5,('daily','外部交叉'):3}
             assert sum(r[5] or 0 for r in rows[1:])==totals[m,g]
             assert (r6.DATA/f'{m}{s}.csv').read_text(encoding='utf-8-sig').splitlines()==r6.p.csv_text(rows).splitlines()
             assert all(row[5]!=0 for row in rows[1:])
