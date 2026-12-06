@@ -104,7 +104,7 @@ def point(x,y,c,tip,open_=False):
 
 def svg(title,body):
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" data-report-chart="" '
-            f'aria-label="{escape(title,quote=True)}">'+text(300,20,title,role='title')+''.join(body)+'</svg>')
+            f'aria-label="{escape(title,quote=True)}">'+text(300,18,title,role='title')+''.join(body)+'</svg>')
 
 
 def legend(names,palette,kind='bar'):
@@ -134,7 +134,7 @@ def axes(l,r,t,b,ticks,upper,unit):
 
 
 def daily_svg(title,rows):
-    l,r,t,b=42,596,85,373
+    l,r,t,b=23,596,85,373
     step=(r-l)/len(rows)
     cx=lambda i:l+(i+.5)*step
     body=legend(('已核供电空气许可','园区设备PBR登记','施工配套PBR登记'),COLORS)
@@ -144,7 +144,7 @@ def daily_svg(title,rows):
                  text(px+7,t+17,'恢复通知','start')])
     for i,(stamp,*row) in enumerate(rows):
         x=cx(i)
-        body.extend([line(x,b,x,b+5,role='tick'),text(x,394,stamp[5:])])
+        body.extend([line(x,b,x,b+5,role='tick'),text(x,396,stamp[5:])])
         if row[3] is None:
             body.append(text(x,b-8,'×'))
             continue
@@ -163,7 +163,7 @@ def daily_svg(title,rows):
 def time_axis(body,ticks,x,b):
     for d,label in ticks:
         px=x(d)
-        body += [line(px,b,px,b+5,role='tick'),text(px,394,label)]
+        body += [line(px,b,px,b+5,role='tick'),text(px,396,label)]
 
 
 def trace(points,c):
@@ -176,13 +176,13 @@ def datetime_scale(start,end,left,right):
 
 
 def duration_svg(title,rows,series,palette):
-    l,r,t,b=45,566,86,373
+    l,r,t,b=35,580,86,373
     start=date(2025,3,1); end=date(2026,12,6)
     x=datetime_scale(start,end,l,r)
     y=lambda v:b-v*(b-t)/360
     body=legend(series,palette,'point')+axes(l,r,t,b,range(0,361,90),360,'日')
     for d,name,v,j in rows:
-        body.append(point(x(d),y(v),palette[j],f'{name} {d} {v}日',j==2))
+        body.append(point(x(d),y(v),palette[j],f'{name} {d} {v}日'))
     body.append(text(x(date(2026,11,19))-9,y(342)+4,342,'end'))
     time_axis(body,[(date(2025,3,1),'25-03'),(date(2025,7,1),'25-07'),(date(2025,11,1),'25-11'),
                     (date(2026,3,1),'26-03'),(date(2026,7,1),'26-07'),(end,'26-12')],x,b)
@@ -190,7 +190,7 @@ def duration_svg(title,rows,series,palette):
 
 
 def clearance_svg(title,rows,series,palette):
-    l,r,t,b=36,568,87,373
+    l,r,t,b=28,573,87,373
     x=datetime_scale(rows[0][0],rows[-1][0],l,r)
     y=lambda v:b-v*(b-t)/21
     body=legend(series,palette,'line')+axes(l,r,t,b,range(0,22,3),21,'件')
@@ -207,7 +207,7 @@ def clearance_svg(title,rows,series,palette):
 
 
 def power_svg(title,rows,series,palette):
-    l,r,t,b=62,556,87,373
+    l,r,t,b=50,560,87,373
     x=lambda i:l+(r-l)*i/(len(rows)-1)
     y=lambda v:b-v*(b-t)/10000
     body=legend(series,palette,'line')+axes(l,r,t,b,range(0,10001,2000),10000,'兆瓦')
@@ -219,11 +219,11 @@ def power_svg(title,rows,series,palette):
 
 
 def capacity_svg(title,rows,series,palette):
-    l,r,t,b=76,578,80,373
+    l,r,t,b=55,581,80,373
     x=lambda v:l+v*(r-l)/3000
     h=(b-t)/len(rows)
     body=legend(series,palette)
-    body.extend([line(l,t,l,b),line(l,b,r,b),text(l-30,t-9,'兆瓦')])
+    body.extend([line(l,t,l,b),line(l,b,r,b),text(l-27,t-9,'兆瓦')])
     for i,row in enumerate(rows):
         yy=t+(i+.5)*h
         body.append(text(l-7,yy+5,row[0],'end'))
@@ -236,20 +236,21 @@ def capacity_svg(title,rows,series,palette):
                 body.append(text(x(v)+6,cy+4,f'{v:g}','start'))
     for v in range(0,3001,600):
         px=x(v)
-        body.extend([line(px,b,px,b+5,role='tick'),text(px,394,v)])
+        body.extend([line(px,b,px,b+5,role='tick'),text(px,396,v)])
     return svg(title,body)
 
 
 def projects_svg(title,rows,series,palette):
-    l,r,t,b=109,595,82,373
+    l,r,t,b=77,595,82,373
     start=date(2025,2,1); end=date(2026,12,6)
     x=datetime_scale(start,end,l,r)
-    body=legend(series,palette,'line')+[line(l,t,l,b),line(l,b,r,b)]
+    body=legend(series,palette)+[line(l,t,l,b),line(l,b,r,b)]
     for i,(name,a,z,j) in enumerate(rows):
         y=t+(i+.5)*(b-t)/len(rows)
         c=palette[j]
-        body.extend([text(l-7,y+4,name,'end'),line(x(a),y,x(z),y,c,2.65,'series'),
-                     point(x(a),y,c,f'{name} 收件 {a}',True),point(x(z),y,c,f'{name} 决定 {z}')])
+        body.extend([text(l-7,y+4,name,'end'),
+                     f'<g><title>{escape(f"{name} 收件 {a}，决定 {z}")}</title>'
+                     +rect(x(a),y-5,max(x(z)-x(a),1),10,c)+'</g>'])
     time_axis(body,[(start,'25-02'),(date(2025,5,1),'25-05'),(date(2025,8,1),'25-08'),(date(2025,11,1),'25-11'),
                     (date(2026,2,1),'26-02'),(date(2026,5,1),'26-05'),(date(2026,8,1),'26-08'),(date(2026,11,1),'26-11')],x,b)
     return svg(title,body)
@@ -417,7 +418,7 @@ def scatter(sh,rows,columns,palette,markers):
             s.graphicalProperties.line.noFill=True
             s.marker.symbol='circle'
             s.marker.size=4
-            s.marker.graphicalProperties=GraphicalProperties(solidFill='FFFFFF' if j==4 else c)
+            s.marker.graphicalProperties=GraphicalProperties(solidFill=c)
             s.marker.graphicalProperties.line.solidFill=c
         chart.append(s)
     return chart
@@ -451,6 +452,8 @@ def add_native(book,f):
     else:
         headers=chart_table(f)[0]
         rows=f.data
+    if f.key in ('projects','capacity'):
+        rows=list(reversed(rows))
     sh=prior.book_tab(book,f.sheet,[headers,*rows])
     for i,row in enumerate(rows,2):
         if isinstance(row[0],date):
@@ -498,6 +501,10 @@ def add_native(book,f):
             start,end=date(2025,3,1),date(2026,12,6)
             chart.x_axis.numFmt='yy-mm'; chart.x_axis.majorUnit=122
             set_range(chart,360,90)
+            abi=next(i for i,row in enumerate(rows) if row[-2]=='ABI-1 EGU')
+            chart.series[1].dLbls=endpoint(abi)
+            chart.series[1].dLbls.showVal=False
+            chart.series[1].dLbls.dLbl[0].dLblPos='l'
         else:
             start,end=rows[0][0],rows[-1][0]
             chart.x_axis.numFmt='mm-dd'; chart.x_axis.majorUnit=7
@@ -523,8 +530,9 @@ def add_native(book,f):
         chart.gapWidth=65
         chart.overlap=100 if f.key=='projects' else 0
         native_category(chart,sh,rows,3 if f.key=='projects' else 4)
-        chart.x_axis.scaling.orientation='maxMin'
+        chart.x_axis.scaling.orientation='minMax'
         chart.y_axis.crosses='min'
+        chart.y_axis.axPos='b'
         if f.key=='projects':
             base=GraphicalProperties(noFill=True)
             base.line.noFill=True
