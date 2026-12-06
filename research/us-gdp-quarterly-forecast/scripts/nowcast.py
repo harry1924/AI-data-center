@@ -9,6 +9,7 @@ from openpyxl import load_workbook
 
 ROOT = Path(__file__).resolve().parents[1]
 RAW = ROOT / "data" / "nowcast_raw"
+PRODUCTION_HANDOFF = json.loads((ROOT / "data" / "parameters.json").read_text())["q1_overlap_weights"]
 TARGET = pd.Period("2026Q4")
 NOV = pd.Period("2026-11", "M")
 OCT = NOV - 1
@@ -377,61 +378,8 @@ def historical_trade_replay(qdata):
                                     projected_q1_saar_pct=modeled_q1, actual_q1_saar_pct=actual_q1,
                                     q4_error_pp=modeled_q4-actual_q4, q1_error_pp=modeled_q1-actual_q1,
                                     six_month_rmse_log_pct=100*np.sqrt(np.mean(np.log(paths/measured)**2))))
-            if y < 2011:
-                continue
-            anchor = pd.Period(f"{y}Q3")
-            target = anchor+2
-            past = qdata.loc[:anchor]
-            latest = past[name].iloc[-1]
-            prior = growth(past[name], past[name].shift()).tail(8).median()
-            _, modeled = historical_goods_continuation(series, date, series_persistence(name, TRADE_REVERSION))
-            if name == "equipment":
-                q4_base = latest * (1+prior/100)**.25
-                q1_base = q4_base * (1+prior/100)**.25
-                projected, normal, _ = capital_excursion(series, date, series.loc[date],
-                                                          series_persistence(name, TRADE_REVERSION))
-                q4 = q4_base + CAPITAL_DELIVERY_SHARE*12*(projected.iloc[:3]-normal.iloc[:3]).mean()
-                q1 = q1_base + CAPITAL_DELIVERY_SHARE*12*(projected.iloc[3:]-normal.iloc[3:]).mean()
-                bridge = growth(q1,q4)
-            else:
-                short = "x" if name == "exports" else "m"
-                svc = past[f"{short}_services"]
-                trend = growth(svc,svc.shift()).tail(8).median()
-                svc_q = (1+trend/100)**.25
-                frac = nominal.loc[anchor,f"{short}_goods"]/nominal.loc[anchor,name]
-                q4 = frac * modeled[:3].mean()/ref + (1-frac)*svc_q
-                q1 = frac * modeled[3:].mean()/ref + (1-frac)*svc_q**2
-                bridge = growth(q1,q4)
-            actual = growth(qdata.loc[target,name], qdata.loc[target-1,name])
-            q1_macro.append(dict(component=name, origin_october=str(date), q1_forecast=str(target),
-                                 trend_saar_pct=prior, continuation_saar_pct=bridge, actual_saar_pct=actual))
     records = pd.DataFrame(details)
-    summary = []
-    for period_set, sample in (("1996-2025", records), ("2010-2025", records[records.october.ge("2010-10")])):
-        for (name, rho), group in sample.groupby(["component","persistence"]):
-            summary.append(dict(period_set=period_set, component=name, persistence=rho, n=len(group),
-                                q4_rmse_pp=np.sqrt(group.q4_error_pp.pow(2).mean()),
-                                q1_rmse_pp=np.sqrt(group.q1_error_pp.pow(2).mean()),
-                                six_month_rmse_log_pct=np.sqrt(group.six_month_rmse_log_pct.pow(2).mean())))
-    macros = pd.DataFrame(q1_macro)
-    weights = {}
-    handoff_eval=[]
-    for name, group in macros.groupby("component"):
-        trial = group[group.origin_october.lt("2019-10")]
-        held = group[group.origin_october.ge("2019-10")]
-        def error(part, weight):
-            return part.trend_saar_pct*(1-weight) + part.continuation_saar_pct*weight - part.actual_saar_pct
-        # Compare endpoints and a candidate grid, but restrict operational weight to at most .5
-        # because current October quantities are advance proxies rather than exact vintage levels.
-        candidates = (0., .25, .50, .75, 1.0)
-        winner=min(candidates[:3], key=lambda w: error(trial,w).abs().mean())
-        weights[name]=winner
-        for w in candidates:
-            for split, segment in (("training_2011_2018",trial),("held_out_2019_2025",held)):
-                err=error(segment,w)
-                handoff_eval.append(dict(component=name,split=split,handoff_weight=w,
-                                         selected=w==winner,n=len(err),
-                                         mae_pp=err.abs().mean(),rmse_pp=np.sqrt(err.pow(2).mean())))
+    training = records[records.october.between("2010-10", "2018-10")]
     capital_rank = []
     capital = raw["equipment"]
     for y in range(1996, 2026):
@@ -446,6 +394,82 @@ def historical_trade_replay(qdata):
                                      expected_without_october_monthly_mil=path.mean(),
                                      realized_q4_monthly_mil=actual,
                                      error_log_pct=100*np.log(path.mean()/actual)))
+    normal_training = pd.DataFrame(capital_rank).query("'2010-10' <= october <= '2018-10'")
+    training_normal = normal_training.groupby("normal_method").error_log_pct.agg(
+        lambda errors: errors.pow(2).mean()).idxmin()
+    training_loss = training.groupby(["component", "persistence"]).q4_error_pp.agg(
+        lambda errors: errors.pow(2).mean())
+    training_rho = {component: training_loss.loc[component].idxmin() for component in raw}
+    for name, series in raw.items():
+        for y in range(2010, 2026):
+            date = pd.Period(f"{y}-10", "M")
+            sample = series.reindex(pd.period_range(date-3, periods=9, freq="M"))
+            if sample.isna().any():
+                continue
+            ref = sample.iloc[:3].mean()
+            rho = training_rho[name]
+            anchor = pd.Period(f"{y}Q3")
+            target = anchor+2
+            past = qdata.loc[:anchor]
+            latest = past[name].iloc[-1]
+            prior = growth(past[name], past[name].shift()).tail(8).median()
+            _, modeled = historical_goods_continuation(series, date, rho)
+            if name == "equipment":
+                q4_base = latest * (1+prior/100)**.25
+                q1_base = q4_base * (1+prior/100)**.25
+                projected, normal, _ = capital_excursion(series, date, series.loc[date],
+                                                          rho, method=training_normal)
+                q4 = q4_base + CAPITAL_DELIVERY_SHARE*12*(projected.iloc[:3]-normal.iloc[:3]).mean()
+                q1 = q1_base + CAPITAL_DELIVERY_SHARE*12*(projected.iloc[3:]-normal.iloc[3:]).mean()
+                bridge = growth(q1,q4)
+            else:
+                short = "x" if name == "exports" else "m"
+                svc = past[f"{short}_services"]
+                trend = growth(svc,svc.shift()).tail(8).median()
+                svc_q = (1+trend/100)**.25
+                frac = nominal.loc[anchor,f"{short}_goods"]/nominal.loc[anchor,name]
+                q4 = frac * modeled[:3].mean()/ref + (1-frac)*svc_q
+                q1 = frac * modeled[3:].mean()/ref + (1-frac)*svc_q**2
+                bridge = growth(q1,q4)
+            actual = growth(qdata.loc[target,name], qdata.loc[target-1,name])
+            q1_macro.append(dict(component=name, origin_october=str(date), q1_forecast=str(target),
+                                 trend_saar_pct=prior, continuation_saar_pct=bridge, actual_saar_pct=actual, training_persistence=rho,
+                                 training_normal_method=training_normal if name == "equipment" else None,
+                                 evaluation_split=("training_2010_2018" if target.year<=2018 else
+                                     "embargo" if y==2018 else "held_out_2019_2025")))
+    summary = []
+    for period_set, sample in (("1996-2025", records), ("2010-2025", records[records.october.ge("2010-10")]),
+                               ("training_2010_2018", training),
+                               ("held_out_2019_2025", records[records.october.ge("2019-10")])):
+        for (name, rho), group in sample.groupby(["component","persistence"]):
+            summary.append(dict(period_set=period_set, component=name, persistence=rho, n=len(group),
+                                training_selected=rho == training_rho[name],
+                                production_persistence=series_persistence(name, TRADE_REVERSION),
+                                q4_rmse_pp=np.sqrt(group.q4_error_pp.pow(2).mean()),
+                                q1_rmse_pp=np.sqrt(group.q1_error_pp.pow(2).mean()),
+                                six_month_rmse_log_pct=np.sqrt(group.six_month_rmse_log_pct.pow(2).mean())))
+    macros = pd.DataFrame(q1_macro)
+    weights = {}
+    handoff_eval=[]
+    for name, group in macros.groupby("component"):
+        # October 2018 has a Q1 2019 target, so it is an embargoed bridge
+        # for weight fitting and for the evaluated October 2019+ holdout.
+        trial = group[group.q1_forecast.le("2018Q4")]
+        held = group[group.origin_october.ge("2019-10")]
+        def error(part, weight):
+            return part.trend_saar_pct*(1-weight) + part.continuation_saar_pct*weight - part.actual_saar_pct
+        # Compare endpoints and a candidate grid, but restrict operational weight to at most .5
+        # because current October quantities are advance proxies rather than exact vintage levels.
+        candidates = (0., .25, .50, .75, 1.0)
+        winner=min(candidates[:3], key=lambda w: error(trial,w).abs().mean())
+        weights[name]=winner
+        for w in candidates:
+            for split, segment in (("training_2010_2018",trial),("held_out_2019_2025",held)):
+                err=error(segment,w)
+                handoff_eval.append(dict(component=name,split=split,handoff_weight=w,
+                                         selected=w==winner,training_persistence=training_rho[name],
+                                         production_weight=PRODUCTION_HANDOFF[name],n=len(err),
+                                         mae_pp=err.abs().mean(),rmse_pp=np.sqrt(err.pow(2).mean())))
     return details, summary, q1_macro, handoff_eval, weights, capital_rank
 
 
@@ -750,7 +774,8 @@ def main():
     overlap, overlap_monthly = q1_overlap(month, qdata, advance, delivery[0]["equipment_proxy_pre_delivery_saar_pct"])
     trade_errors, trade_scores, q1_overlap_history, handoff_scores, weights, normal_replay = historical_trade_replay(qdata)
     for row in overlap:
-        row["handoff_weight"] = weights[row["component"]]
+        row["handoff_weight"] = PRODUCTION_HANDOFF[row["component"]]
+        row["validation_weight"] = weights[row["component"]]
     dest = ROOT / "data"
     for fname, table in {
         "nowcast.csv": out, "nowcast_coefficients.csv": details, "nowcast_monthly_path.csv": months,

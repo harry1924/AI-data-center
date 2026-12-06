@@ -13,4 +13,5 @@
 | AI条件情景和住房财富 | [四组对照](data/ai_shock_annual.csv) · [Shapley](data/ai_shapley_annual.csv) · [住房敏感性](data/housing_sensitivity_annual.csv) |
 | 投资者版R2 | [金额传导](data/AI_TRANSMISSION_AMOUNTS.md) · [24组压力](data/ai_stress_annual.csv) · [完整GDP敏感性](data/ai_gdp_sensitivity.csv) · [独立核验](qa/r2/) |
 | R4跨季与财富 | [旧版与新版](data/r4_gdp_revision.csv) · [Q4到Q1跨季](data/q4_q1_handoff_comparison.csv) · [正负财富响应](data/wealth_response_annual.csv) · [独立核验](qa/r4/) |
+| R4最终收尾 | [训练与留出切分](R4_Q4_REASSESSMENT.md) · [两范围财富实跑和Calc验收](qa/r4-final/QA.md) |
 | 复现与校验 | [重跑](rebuild.py) · [实际日志](qa/) · [SHA256](SHA256SUMS.txt) |

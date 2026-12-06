@@ -4,7 +4,8 @@ from __future__ import annotations
 
 import argparse
 import csv
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
+from datetime import datetime
 from hashlib import sha256
 from html import escape
 import json
@@ -148,7 +149,7 @@ def build_panel(panel, source):
         "id":panel.id,"group":panel.group,"title":panel.title,"unit":panel.unit,
         "labels":labels,"states":states,"series":series,"band":band,"mode":panel.mode,"zoom":panel.zoom,"measures":panel.measures,
         "secondary_unit":panel.secondary_unit,
-        "numeric_domain":([-30,30,10,"AI股票额外涨跌幅（%）"] if panel.id=="G13c" else None),
+        "numeric_domain":([-30,30,10,"股价额外涨跌幅（%）"] if panel.id in ("G13c","G13d") else None),
         "waterfall":([{"begin":float(row["bridge_begin"]),"end":float(row["bridge_end"]),
                        "annotation":row["bridge_label"],"category":row["bridge_category"]}
                       for row in source] if panel.mode=="waterfall" else []),
@@ -323,6 +324,11 @@ def native_charts(book,pairs,columns,fmt,version):
         sparse=[float(label) for label in labels] if response else [
             axis_label(label) if i in spec["ticks"] else "" for i,label in enumerate(labels)
         ]
+        if dual:
+            dates=[datetime(int(label[:4]),3*(int(label[-1])-1)+1,1) for label in labels]
+            sparse=[(day-datetime(1899,12,30)).days for day in dates]
+        if waterfall:
+            sparse=["Q3","消费","固投","库存","政府","贸易","舍入","Q4"]
         chart_col=count+4
         aux_start=chart_col+9
         state_col=count+2
@@ -334,7 +340,7 @@ def native_charts(book,pairs,columns,fmt,version):
         ws.freeze_panes(1,1)
         ws.write_row(0,0,["时期",*[c["label"] for c in series],"横轴刻度","状态"],fmt["head"])
         ws.write_column(1,0,labels,fmt["text"])
-        ws.write_column(1,count+1,sparse,fmt["text"])
+        ws.write_column(1,count+1,sparse,book.add_format({"num_format":"yyyy-mm"}) if dual else fmt["text"])
         states={"actual":"实际","nowcast":"即时估计","forecast":"预测","conditional":"条件规格"}
         status_labels=[detail or ("历史AI估计" if ai and phase=="actual" else states[phase])
                        for ai,phase,detail in zip(spec["ai_estimates"],spec["states"],spec["status_notes"])]
@@ -345,6 +351,8 @@ def native_charts(book,pairs,columns,fmt,version):
                 for tag,phase in (("即时估计","nowcast"),("预测","forecast"))]
         separator="".join(f" · {date} {tag}" for tag,date in phases if date)
         units=f"纵轴 {spec['unit']} · 横轴 {spec['numeric_domain'][3] if spec['numeric_domain'] else 'AI实际投资增速（%）'}" if response else f"纵轴单位 {spec['unit']}"
+        if waterfall:
+            units="起止 GDP（%） · 浮动柱（百分点）"
         if dual:
             units+=f" · 右轴 {spec['secondary_unit']}"
         ws.merge_range(1,chart_col,1,chart_col+7,units+separator,fmt["notice"])
@@ -426,6 +434,9 @@ def native_charts(book,pairs,columns,fmt,version):
             opt=options(j,j,c["values"])
             opt["name_data"]=[c["label"]]
             if response:
+                if config.id in ("G13c","G13d"):
+                    opt["name"] = f"{c['label']}（pp）"
+                    opt["name_data"] = [opt["name"]]
                 main_line.add_series({**opt,"line":{"color":c["color"],"width":1.55},
                     "marker":{"type":"circle","size":3,"fill":{"color":c["color"]},"border":{"none":True}}})
                 continue
@@ -435,13 +446,13 @@ def native_charts(book,pairs,columns,fmt,version):
                         {"fill":{"color":c["color"],"transparency":38},"border":{"none":True}}
                         for state in spec["states"]]
                 bar_fill={"none":True} if c["kind"]=="hidden" else {"color":c["color"]}
-                attrs={"fill":bar_fill,"border":{"none":True},"points":points,"gap":45,"overlap":100}
+                attrs={"fill":bar_fill,"border":{"none":True},"points":points,"gap":10 if dual else 45,"overlap":100}
                 if c["kind"] in ("mirror","hidden"):
                     legend_hidden.append(len(placement.series))
                 if waterfall and c["kind"]!="hidden":
-                    attrs["data_labels"]={"value":True,"position":"inside_end","font":font,
-                        "custom":[{"value":term["annotation"]} if abs(v)>1e-9 else {"delete":True}
-                                  for term,v in zip(spec["waterfall"],c["values"])]}
+                    label={"GDP端点":"端点（%）","推动项":"推动（pp）","拖累项":"拖累（pp）"}
+                    opt["name"]=label.get(c["label"],c["label"])
+                    opt["name_data"]=[opt["name"]]
                 if dual:
                     attrs["y2_axis"]=True
                 placement.add_series({**opt,**attrs})
@@ -529,8 +540,9 @@ def native_charts(book,pairs,columns,fmt,version):
         chart.show_na_as_empty_cell()
         chart.set_chartarea({"border":{"none":True},"fill":{"color":"white"}})
         chart.set_plotarea({"border":{"none":True},"fill":{"color":"white"},
-                           "layout":{"x":.18,"y":.37 if count>=5 else .31,"width":.785,"height":.53 if count>=5 else .59}})
-        chart.set_title({"name":spec["title"],"name_font":{"name":FONT,"size":17,"color":BLUE,"bold":False}})
+                           "layout":{"x":.18,"y":.40 if dual else .37 if count>=5 else .31,"width":.785,"height":.50 if dual else .53 if count>=5 else .59}})
+        titles={"G13c":"AI8股价冲击与全年GDP增速","G13d":"全市场（含海外）与GDP增速"}
+        chart.set_title({"name":titles.get(config.id,spec["title"]),"name_font":{"name":FONT,"size":17,"color":BLUE,"bold":False}})
         chart.set_legend({"position":"top","font":font,"delete_series":legend_hidden})
         x_axis={
             "text_axis":not response,"position_axis":"between" if stack or dual else "on_tick","label_position":"low",
@@ -543,6 +555,13 @@ def native_charts(book,pairs,columns,fmt,version):
             x_axis.update({"min":xlo,"max":xhi,
                            "major_unit":xstep,"num_format":"0","num_format_linked":False,
                            "name":xname,"name_font":font})
+        if dual:
+            x_axis.update({"date_axis":True,"text_axis":False,"num_format":"yyyy",
+                           "num_format_linked":False,"major_unit":2,"major_unit_type":"years",
+                           "min":dates[0],"max":dates[-1],"num_font":{**font,"rotation":0,"size":8}})
+        if config.id in ("G13c","G13d"):
+            x_axis.pop("name",None)
+            x_axis.update({"num_format":'0"%"'})
         chart.set_x_axis(x_axis)
         chart.set_y_axis({
             "crossing":0 if stack else "min","major_tick_mark":"outside",
@@ -559,6 +578,11 @@ def native_charts(book,pairs,columns,fmt,version):
                                "num_format":"0"+("."+"0"*digits2 if digits2 else ""),
                                "num_format_linked":False})
             native_units(secondary_bar,spec["secondary_unit"],right=True)
+        if waterfall:
+            for i, term in enumerate(spec["waterfall"],1):
+                ws.write_string(i,state_col+1,term["annotation"],fmt["text"])
+            ws.write_string(0,state_col+1,"变动值及单位",fmt["head"])
+            ws.set_column(state_col+1,state_col+1,15)
         chart.set_size({"width":width,"height":height})
         position=ws._position_object_emus
         def exact_position(self,col,row,x,y,_w,_h,anchor,saved=position):
@@ -718,7 +742,7 @@ def load_inputs(directory):
         "r4_external_nowcast_bridge.csv":"外部即时估计分项",
         "r4_gdp_revision.csv":"R4预测修订对照",
         "q4_ai_attribution_change.csv":"当前季AI贡献变化",
-        "q4_q1_handoff_comparison.csv":"当前季跨年交接",
+        "q4_q1_handoff_comparison.csv":"跨季联接对照",
         "nowcast_capital_delivery.csv":"当前季资本品交付",
         "nowcast_capital_delivery_sensitivity.csv":"资本品交付敏感性",
         "nowcast_capital_absorption.csv":"资本品互斥归宿",
@@ -756,14 +780,15 @@ def load_inputs(directory):
     for scope in AI_HISTORY_LABELS:
         rows=[row for row in tables["股票回报历史对照"] if row["scope"]==scope]
         tables[f"{scope}历史图"]=sorted(rows,key=lambda row:row["quarter"])
-    response={}
-    for row in tables["股票涨跌全年响应"]:
-        if row["scope"]!="ai_basket":
-            continue
-        shock=float(row["price_shock_pct"])
-        subgroup=response.setdefault(shock,{"price_shock_pct":f"{shock:g}","status":"conditional"})
-        subgroup[f"diff_{row['year']}"]=row["gdp_growth_change_pp"]
-    tables["股价幅度响应图"]=sorted(response.values(),key=lambda row:float(row["price_shock_pct"]))
+    for scope in AI_HISTORY_LABELS:
+        response={}
+        for row in tables["股票涨跌全年响应"]:
+            if row["scope"]!=scope:
+                continue
+            shock=float(row["price_shock_pct"])
+            subgroup=response.setdefault(shock,{"price_shock_pct":f"{shock:g}","status":"conditional"})
+            subgroup[f"diff_{row['year']}"]=row["gdp_growth_change_pp"]
+        tables[f"{scope}股价幅度响应"]=sorted(response.values(),key=lambda row:float(row["price_shock_pct"]))
     pressure={}
     for row in tables["AI联合压力网格"]:
         if row["year"] not in ("2028","2029"):
@@ -839,7 +864,7 @@ def make_panels(tables, pressure_note):
             c("gdp_contribution_pp","居民上市股票财富贡献 · 右轴",AI_WEALTH),
         ),"价格折线为美国居民持有的全部上市股票（含海外）的VTI和ACWX代理。GDP柱为同范围的模型财富贡献。两条轴的单位不同。",
         mode="dual",secondary_unit="GDP贡献（百分点）"),
-        Panel("G13c","涨跌幅与财富效应","AI股票额外涨跌对GDP的影响",UA,"股价幅度响应图","price_shock_pct",(
+        Panel("G13c","涨跌幅与财富效应","股价额外涨跌对全年GDP增速的影响",UA,"ai_basket股价幅度响应","price_shock_pct",(
             l("diff_2027","2027年",GDP_BLUE),l("diff_2028","2028年",AI_WEALTH),
         ),"模型在同一2027Q1施加居民AI篮子额外价格水平差。横轴涨跌相对B，随后的价格增长沿B。纵轴为全年实际GDP增速差。",mode="response"),
         Panel("G12a","补充情景","股市与AI股票篮子的价格走势","2022Q1=100","股票财富连续传导","quarter",(
@@ -915,6 +940,9 @@ def make_panels(tables, pressure_note):
            "G13a","G13b","G13c","G09b","G09c","G10a","G10b",
            "G08b","G08e","G08d","G08f","G01","G04","G05a","G05b","G05c","G06a","G06b","G12a","G12b","G12c","G12d","G08a","G08c")
     panels.sort(key=lambda panel:order.index(panel.id))
+    response=next(panel for panel in panels if panel.id=="G13c")
+    panels.insert(order.index("G13c")+1,replace(response,id="G13d",table="all_listed股价幅度响应",
+                  note="美国居民所持全部上市股票（含海外），同一时点对三组权益施加股价变化。"))
     pairs=[]
     for panel in panels:
         rows=list(enumerate(tables[panel.table],2))
@@ -992,7 +1020,7 @@ details summary{padding:5px 0 11px;cursor:pointer}
 .summary td[data-under]{background:#fae3e3;color:#822222}
 .summary{margin:14px 0 4px;overflow:auto;background:#fff;border:1px solid #dbe3ed;border-radius:5px}
 .summary table{width:100%;min-width:620px;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
-.summary caption{padding:10px 12px;font-weight:600;text-align:left;color:#003296}
+.readout-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));gap:8px;margin:12px 0}.readout-cards div{padding:10px;border:1px solid #dbe3ed;border-radius:5px}.readout-cards dt{font-size:13px;color:#3e536a}.readout-cards dd{margin:3px 0 0;font-weight:650;font-variant-numeric:tabular-nums}.summary caption{padding:10px 12px;font-weight:600;text-align:left;color:#003296}
 .summary td,.summary th{padding:8px 10px;border-top:1px solid #dbe3ed;text-align:right;white-space:nowrap}
 .summary tbody th,.summary thead th:first-child{text-align:left}
 .summary thead th{color:#003296;background:#f5f8fc}
@@ -1183,9 +1211,11 @@ def r4_wealth_controls(tables):
         '<div id="history-readout" aria-live="polite"></div></div>'
     )
     response=(
-        '<div class="analysis-block"><h3>2027Q1 AI篮子涨跌的条件结果</h3>'
+        '<div class="analysis-block"><h3>2027Q1 股价冲击的条件结果</h3>'
+        '<label for="response-scope">股票范围</label> <select id="response-scope">'
+        '<option value="ai_basket">AI8篮子</option><option value="all_listed">美国居民持有的全部上市股票（含海外）</option></select> '
         f'<label for="response-shock">额外涨跌幅</label> <select id="response-shock">{options}</select>'
-        '<p>持仓和重估属于期初或冲击时点存量。消费为对应年份的全年实际流量，2017年价。</p>'
+        '<p>两种股票范围为替代情景。全市场包含AI8。消费为全年实际流量，2017年价。</p>'
         '<div id="response-readout" aria-live="polite"></div></div>'
     )
     return readout,response
@@ -1216,6 +1246,8 @@ def key_outlook(tables):
 
 
 def write_gallery(pairs,quarterly,ai_downloads,target,version,links,tables,pressure_note):
+    alternate=next(spec for panel,_,spec in pairs if panel.id=="G13d")
+    pairs=[pair for pair in pairs if pair[0].id!="G13d"]
     groups=("AI与GDP增长","投资降速与净拉动","投资如何影响GDP","涨跌幅与财富效应","居民财富回撤",
             "压力测试与增长后果","增长与水平","预测与外部对照","补充情景")
     nav="".join(f'<a href="#group-{i}">{group}</a>' for i,group in enumerate(groups))
@@ -1243,6 +1275,14 @@ def write_gallery(pairs,quarterly,ai_downloads,target,version,links,tables,press
             summary=summary_table("年度核算贡献及变化（百分点；2026含Q4即时估计）",columns,annual,
                                  tuple(k for _,k in columns if k.startswith("yoy_change_")))
             summary=q4_summary(tables,table=True)+summary
+            h={(row["case"],row["quarter"],row["component"]):row for row in tables["跨季联接对照"]}
+            def metric(case,quarter,item,key):
+                return float(h[case,quarter,item][key])
+            q1=metric("revised_R4","2027Q1","GDP","growth_saar_pct")
+            q4=metric("revised_R4","2026Q4","GDP","growth_saar_pct")
+            closed=metric("new_anchor_old_handoff","2027Q1","GDP","growth_saar_pct")
+            trade=metric("revised_R4","2027Q1","net_exports","contribution_pp")-metric("revised_R4","2026Q4","net_exports","contribution_pp")
+            summary=(f'<p class="analysis-block"><strong>2027Q1跨季联接</strong> 同一Q4起点，关闭联接为{closed:.3f}%，当前贸易50%联接为{q1:.3f}%。净出口解释了Q4至Q1反弹的{trade/(q1-q4):.1%}。</p>'+summary)
         intro=""
         if group=="补充情景":
             intro=('<p>模型对AI归因的股价重估收益作持续性调整，再按价格指数折为2017年价，得到用于测算后续消费的有效财富存量。'
@@ -1283,7 +1323,8 @@ def write_gallery(pairs,quarterly,ai_downloads,target,version,links,tables,press
                         for source,date,url in links if url.startswith("https://"))
     payload=json.dumps({"figures":[spec for _,_,spec in pairs],"quarterly":quarterly,"ai_downloads":ai_downloads,
                         "stress_grid":tables["AI联合压力网格"],
-                        "wealth_history":tables["股票回报历史对照"],"wealth_response":tables["股票涨跌全年响应"]},
+                        "wealth_history":tables["股票回报历史对照"],"wealth_response":tables["股票涨跌全年响应"],
+                        "all_response_chart":alternate},
                        ensure_ascii=False,separators=(",",":"),allow_nan=False).replace("<","\\u003c")
     target.write_text(
         '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">'
@@ -1322,7 +1363,6 @@ def main(directory,out):
     version=digest.hexdigest()[:14]
     out.mkdir(parents=True,exist_ok=True)
     with xlsxwriter.Workbook(out/f"{TITLE}_测算底稿.xlsx",{"strings_to_urls":False,"strings_to_formulas":False}) as book:
-        from datetime import datetime
         book.set_properties({"created": datetime(2026, 12, 5, 11, 57, 59)})
         fmt=styles(book)
         columns=data_sheets(book,tables,fmt,version)

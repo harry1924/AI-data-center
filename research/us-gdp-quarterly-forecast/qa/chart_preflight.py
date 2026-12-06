@@ -31,21 +31,21 @@ SEAMS = {"G01","G02","G03","G03b","G04","G05a","G06a","G06b","G07a","G07b","G07c
 def inspect_workbook(file,gallery):
     parsed=load_workbook(file)
     chart_sheets={ws.title for ws in parsed if ws._charts}
-    assert chart_sheets==CHARTS, chart_sheets
+    assert chart_sheets==CHARTS|{"G13d"}, chart_sheets
     assert [ws.title for ws in parsed if ws._charts][:3]==["G03","G02","G03b"]
     for ws in parsed:
         assert ws.sheet_view.zoomScale==100 and ws.sheet_view.showGridLines is False, ws.title
     with ZipFile(file) as package:
         assert package.testzip() is None
         charts=[name for name in package.namelist() if name.startswith("xl/charts/chart") and name.endswith(".xml")]
-        assert len(charts)==len(CHARTS)
+        assert len(charts)==len(CHARTS)+1
         for name in charts:
             root=etree.fromstring(package.read(name))
             ticks=root.xpath('//*[local-name()="majorTickMark"]/@val')
             units=root.xpath('//*[local-name()="custUnit"]/@val')
             refs=root.xpath('//*[local-name()="ser"]//*[local-name()="f"]/text()')
             sources={ref.split("!",1)[0].strip("'") for ref in refs}
-            assert len(sources)==1 and next(iter(sources)) in CHARTS,(name,sources)
+            assert len(sources)==1 and next(iter(sources)) in CHARTS|{"G13d"},(name,sources)
             source=next(iter(sources))
             if source in ("G13a","G13b"):
                 assert ticks.count("out")>=3 and units==["1","1"],(name,ticks,units)
@@ -61,7 +61,7 @@ def inspect_workbook(file,gallery):
                 axis_formats=root.xpath('//*[local-name()="valAx"]/*[local-name()="numFmt"]')
                 assert len(axis_formats)==1 and axis_formats[0].get("sourceLinked")=="0",name
                 assert axis_formats[0].get("formatCode") in ("0","0.0"),name
-            if source in ("G10a","G10b","G13c"):
+            if source in ("G10a","G10b","G13c","G13d"):
                 assert types==["scatterChart"],types
             if source in ("G13a","G13b"):
                 assert types==["lineChart","barChart"],types
@@ -101,7 +101,7 @@ def inspect_workbook(file,gallery):
     assert series("G12a","sp500_price_index")[20:]==[None]*12
     assert set(history["G12a"]["labels"])==set(history["G12d"]["labels"]) and len(history["G12a"]["labels"])==32
     checked=0
-    for plot in payload["figures"]:
+    for plot in payload["figures"]+[payload["all_response_chart"]]:
         ws=cached[plot["id"]]
         for column,series in enumerate(plot["series"],2):
             for row,point in enumerate(series["values"],2):
@@ -228,6 +228,16 @@ def browser_checks(file,data_file,zip_file,chromium):
             page.locator("#response-shock").select_option("20")
             assert '2027' in page.locator("#response-readout").inner_text()
             assert page.locator('#G13c [data-selected-shock="20"]').count()==2
+            assert "+0.0266 pp" in page.locator("#G13c [data-response-label]").all_text_contents()[0]
+            assert any("股价" in item for item in page.locator("#G13a [data-chart-role=point-label]").all_text_contents())
+            page.locator("#response-scope").select_option("all_listed")
+            assert "+0.1366 pp" in page.locator("#G13c [data-response-label]").all_text_contents()[0]
+            assert "+0.2061 pp" in page.locator("#G13c [data-response-label]").all_text_contents()[1]
+            assert "11.179" in page.locator("#response-readout").inner_text()
+            page.locator("#response-shock").select_option("10")
+            assert "+0.0683 pp" in page.locator("#G13c [data-response-label]").all_text_contents()[0]
+            assert "5.589" in page.locator("#response-readout").inner_text()
+            page.locator("#response-scope").select_option("ai_basket")
             page.locator("#response-shock").select_option("30")
             with page.expect_download() as positive_extreme:
                 page.locator("#G13c [data-download]").click()
@@ -279,7 +289,8 @@ def browser_checks(file,data_file,zip_file,chromium):
             package=Path(all_items.value.path()).read_bytes()
             margins={}
             with ZipFile(BytesIO(package)) as z:
-                assert z.testzip() is None and len(z.namelist())==len(CHARTS)
+                assert z.testzip() is None and len(z.namelist())==len(CHARTS)+1
+                assert any("全部上市股票" in name for name in z.namelist())
                 assert all('/' not in n and '\\' not in n for n in z.namelist())
                 assert z.read(next(name for name in z.namelist() if name.startswith("G01 ")))==single
                 for name in z.namelist():

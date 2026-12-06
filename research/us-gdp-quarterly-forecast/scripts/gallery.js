@@ -73,14 +73,15 @@ function makeSVG(base, compact=false, measure='both') {
   frame.replaceChildren();
   const svg=element(frame,'svg',{xmlns:namespace,viewBox:'0 0 600 400',role:'img',
     'aria-label':spec.title,'data-report-chart':''});
-  const text=(x,y,content,role='label',anchor='start')=>
-    element(svg,'text',{x,y,'data-chart-role':role,'text-anchor':anchor},content);
+  const text=(x,y,content,role='label',anchor='start',color)=>
+    element(svg,'text',{x,y,'data-chart-role':role,'text-anchor':anchor,...(color?{style:'fill:'+color}:{})},content);
   const line=(x1,y1,x2,y2,role,attrs={})=>
     element(svg,'line',{x1,y1,x2,y2,'data-chart-role':role,...attrs});
   element(svg,'rect',{width:600,height:400,fill:'#FFFFFF'});
   text(300,23,spec.title,'title','middle');
 
   const legend=[
+    ...(spec.scopeCaption?[{label:spec.scopeCaption,kind:'scope',color:'#64788B'}]:[]),
     ...spec.series.filter(series=>!['hidden','mirror'].includes(series.kind)),
     ...(spec.band?[{...spec.band,kind:'band'}]:[]),
     ...(spec.id==='G01'?[{label:'即时估计及预测',kind:'dash',color:'#003296'}]:[]),
@@ -294,12 +295,12 @@ function makeSVG(base, compact=false, measure='both') {
       if(impact!==null) element(svg,'circle',{cx:xp,cy:yAtRight(impact),r:4,
         fill:'#7B2CBF',stroke:'#FFFFFF','stroke-width':1.1,'data-selected-period':spec.labels[selected]});
       if(returning!==null) {
-        const label=`${sign(returning,1)}%`,w=ctxMeasure.measureText(label).width;
-        text(Math.max(4,Math.min(595-w,xp+6)),Math.max(top+15,yAt(returning)-8),label,'point-label');
+        const label=`股价 ${sign(returning,1)}%`,w=ctxMeasure.measureText(label).width;
+        text(Math.max(4,Math.min(595-w,xp+6)),Math.max(top+15,yAt(returning)-8),label,'point-label','start','#123B6D');
       }
       if(impact!==null) {
-        const label=sign(impact,3),w=ctxMeasure.measureText(label).width;
-        text(Math.min(595,Math.max(w+4,xp-7)),Math.min(bottom-6,yAtRight(impact)+17),label,'point-label','end');
+        const label=`GDP贡献 ${sign(impact,3)} pp`,w=ctxMeasure.measureText(label).width;
+        text(Math.min(595,Math.max(w+4,xp-7)),Math.min(bottom-6,yAtRight(impact)+17),label,'point-label','end','#7B2CBF');
       }
     }
   }
@@ -308,11 +309,17 @@ function makeSVG(base, compact=false, measure='both') {
     if(selected>=0) {
       const xp=xAt(selected);
       line(xp,top,xp,bottom,'selected-shock',{stroke:'#7187A0','stroke-width':1,'stroke-dasharray':'2 4'});
-      for(const s of spec.series) {
-        const v=s.values[selected];
-        if(v!==null) element(svg,'circle',{cx:xp,cy:yAt(v),r:6,fill:'#fff',stroke:s.color,
-          'stroke-width':2.7,'data-selected-shock':spec.labels[selected]});
-      }
+      spec.series.forEach((series,i)=>{
+        const v=series.values[selected];
+        if(v===null) return;
+        const yp=yAt(v);
+        element(svg,'circle',{cx:xp,cy:yp,r:6,fill:'#fff',stroke:series.color,
+            'stroke-width':2.7,'data-selected-shock':spec.labels[selected]});
+        const preferLeft=xp>(left+right)/2;
+        const label=`${series.label} ${displayNumber(v,4,true)} pp`;
+        text(xp+(preferLeft?-10:10),Math.min(bottom-5,Math.max(top+11,yp+(i===0?14:-11))),
+             label,'point-label',preferLeft?'end':'start',series.color).dataset.responseLabel=series.label;
+      });
     }
   }
   for(let i=0;i<spec.labels.length;i++) {
@@ -447,6 +454,18 @@ document.querySelector('#all').onclick=async e=>{
   try{
     const files=[];
     for(const card of charts) files.push({name:nameFor(card),data:new Uint8Array(await (await render(card)).arrayBuffer())});
+    const scope=document.getElementById('response-scope');
+    const previous=scope.value;
+    const responseCard=document.getElementById('G13c');
+    try {
+      scope.value=previous==='ai_basket'?'all_listed':'ai_basket';
+      updateWealthResponse();
+      files.push({name:`G13c ${scopeNames[scope.value]} · 股价响应.png`,
+        data:new Uint8Array(await (await render(responseCard)).arrayBuffer())});
+    } finally {
+      scope.value=previous;
+      updateWealthResponse();
+    }
     save(storedZip(files),'美国GDP预测图集.zip');
     status.textContent='批量下载已生成';
   }catch(error){status.textContent='批量下载失败。'+error.message;}
@@ -553,6 +572,21 @@ function readoutTable(container, title, columns, rows) {
   container.append(wrap);
 }
 
+function readoutCards(container, items) {
+  const cards=document.createElement('dl');
+  cards.className='readout-cards';
+  for(const [label,value] of items) {
+    const group=document.createElement('div');
+    group.append(document.createElement('dt'),document.createElement('dd'));
+    group.firstChild.textContent=label;
+    group.lastChild.textContent=value;
+    cards.append(group);
+  }
+  container.append(cards);
+}
+const responseAI=payload.figures.find(figure=>figure.id==='G13c').series;
+const scopeNames={ai_basket:'AI8篮子',all_listed:'美国居民全部上市股票（含海外）'};
+
 function updateHistoricalWealth() {
   const scope=document.getElementById('history-scope').value;
   const quarter=document.getElementById('history-period').value;
@@ -561,7 +595,18 @@ function updateHistoricalWealth() {
   target.replaceChildren();
   if (!row) { target.textContent='缺测'; return; }
   const phase={actual:'历史行情与研究估计',nowcast:'即时估计',forecast:'预测'}[row.status]||row.status;
-  readoutTable(target,`${quarter} · ${phase}`,[
+  readoutCards(target,[
+    [scopeNames[scope]+' · '+phase, quarter],
+    ['股价涨幅', displayNumber(row.price_return_pct,2,true)+'%'],
+    ['居民持仓价格重估', displayNumber(row.price_mark_nominal_bn,2,true)+' 名义十亿美元'],
+    ['消费支持 · 扣进口前 / 后', [row.pce_gross_real_saar_bn,row.pce_domestic_real_saar_bn].map(value=>displayNumber(value)).join(' / ')+' 实际十亿美元·折年'],
+    ['GDP贡献 · 含前期传导', displayNumber(row.gdp_contribution_pp,3,true)+' pp'],
+  ]);
+  const details=document.createElement('details');
+  details.append(document.createElement('summary'));
+  details.firstChild.textContent='完整历史核算表';
+  target.append(details);
+  readoutTable(details,`${quarter} · ${phase}`,[
     '范围','本季价格变动（%）','期初持仓（名义十亿美元）','价格重估（名义十亿美元）',
     '模型重估输入（名义十亿美元）','消费毛支持（实际十亿美元·折年）',
     '扣进口后（实际十亿美元·折年）','GDP贡献（百分点·环比折年）',
@@ -582,28 +627,46 @@ function updateHistoricalWealth() {
 function updateWealthResponse() {
   const choice=document.getElementById('response-shock').value;
   const target=document.getElementById('response-readout');
-  const rows=payload.wealth_response.filter(row=>row.scope==='ai_basket'&&Number(row.price_shock_pct)===Number(choice));
+  const scope=document.getElementById('response-scope').value;
+  const rows=payload.wealth_response.filter(row=>row.scope===scope&&Number(row.price_shock_pct)===Number(choice));
   target.replaceChildren();
   if (!rows.length) { target.textContent='缺测'; return; }
   const example=rows[0];
+  readoutCards(target,[
+    [scopeNames[scope]+' · '+displayNumber(choice,0,true)+'%',
+      displayNumber(example.shock_wealth_change_nominal_bn/1000,3,true)+' 万亿美元名义财富'],
+    ...rows.map(row=>[
+      row.year+' 兑现 · 消费扣进口前 / 后',
+      displayNumber(row.wealth_pce_gross_change_bn,2,true)+' / '+displayNumber(row.wealth_pce_domestic_change_bn,2,true)+' 实际十亿美元',
+    ]),
+    ...rows.map(row=>[
+      row.year+' GDP增速变化',
+      displayNumber(row.gdp_growth_change_pp,4,true)+' pp',
+    ]),
+  ]);
+  const details=document.createElement('details');
+  details.append(document.createElement('summary'));
+  details.firstChild.textContent='持仓和全年核算明细';
+  target.append(details);
   const context=document.createElement('p');
-  context.textContent=`2027Q1居民期初持仓为${displayNumber(example.opening_resident_holdings_nominal_bn)}十亿美元，`+
-    `冲击前基准季末持仓为${displayNumber(example.base_shock_quarter_end_holdings_nominal_bn)}十亿美元（均为名义）。`+
-    `股价重估为${displayNumber(example.shock_wealth_change_nominal_bn,2,true)}十亿美元（名义），`+
-    `折实际为${displayNumber(example.shock_wealth_change_real_bn,2,true)}十亿美元（2017年价）。`;
-  target.append(context);
-  readoutTable(target,'相对B的全年实际变化',[
+  context.textContent=`冲击前基准季末居民持仓 ${displayNumber(example.base_shock_quarter_end_holdings_nominal_bn)} 名义十亿美元。重估折实际为 ${displayNumber(example.shock_wealth_change_real_bn,2,true)} 十亿美元（2017年价）。`;
+  details.append(context);
+  readoutTable(details,'相对B的全年实际变化',[
     '兑现年度','消费毛额（十亿美元）','扣进口后（十亿美元）','GDP水平差（十亿美元）','GDP增速差（百分点）',
   ],rows.map(row=>[
     row.year,displayNumber(row.wealth_pce_gross_change_bn,2,true),displayNumber(row.wealth_pce_domestic_change_bn,2,true),
-    displayNumber(row.gdp_level_change_bn,2,true),displayNumber(row.gdp_growth_change_pp,3,true),
+    displayNumber(row.gdp_level_change_bn,2,true),displayNumber(row.gdp_growth_change_pp,4,true),
   ]));
   const spec=payload.figures.find(figure=>figure.id==='G13c');
+  spec.title='股价额外涨跌对全年GDP增速的影响';
+  spec.series=(scope==='ai_basket'?responseAI:payload.all_response_chart.series).map(series=>({
+    ...series,label:series.label}));
+  spec.scopeCaption=scopeNames[scope];
   spec.selectedShock=choice;
   makeSVG(spec);
 }
 
 for(const id of ['history-scope','history-period']) document.getElementById(id).onchange=updateHistoricalWealth;
-document.getElementById('response-shock').onchange=updateWealthResponse;
+for(const id of ['response-shock','response-scope']) document.getElementById(id).onchange=updateWealthResponse;
 updateHistoricalWealth();
 updateWealthResponse();

@@ -12,7 +12,7 @@
 | 财富历史图 | [连续季度数据](data/ai_wealth_history_charts.csv) · [行情和传导口径](data/AI_WEALTH_HISTORY_CHARTS.md) |
 | 不确定性 | [年度历史误差幅度带](data/annual_intervals.csv) · [覆盖诊断](data/model_band_coverage.csv) · [支出模型回测](data/model_backtest_summary.csv) · [初发GDP与SPF回测](data/external/realtime_gdp_accuracy.csv) |
 | 输入与核算 | [政策和经济条件](data/assumptions.csv) · [模型参数](data/parameters.json) · [外部预测](data/external.csv) · [模型说明](MODEL.md) |
-| 验收 | [修订回应](REVISION_RESPONSE.md) · [审阅索引](ACCEPTANCE.md) · [R4核验](qa/r4/) · [R3图集核验](qa/r3/) · [R2独立复核](qa/r2/INDEPENDENT_REVIEW.md) · [融合版复核](qa/revision/INDEPENDENT_REVIEW.md) · [SHA256](SHA256SUMS.txt) |
+| 验收 | [修订回应](REVISION_RESPONSE.md) · [审阅索引](ACCEPTANCE.md) · [本次R4收尾验收](qa/r4-final/QA.md) · [R4原核验](qa/r4/) · [R3图集核验](qa/r3/) · [R2独立复核](qa/r2/INDEPENDENT_REVIEW.md) · [融合版复核](qa/revision/INDEPENDENT_REVIEW.md) · [SHA256](SHA256SUMS.txt) |
 
 从本目录执行。相邻已提交的财富专题及CAPEX目录须保留，脚本复用其中的冻结输入和口径。
 

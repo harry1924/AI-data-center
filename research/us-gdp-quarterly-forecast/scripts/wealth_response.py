@@ -94,23 +94,33 @@ def equity_inputs(wealth):
     return assumptions
 
 
-def signed_response(market, frozen_wealth):
+def signed_response(market, frozen_wealth, scope="ai_basket"):
     histories = equity_inputs(frozen_wealth)
     paths = aipaths()
     policies_base = [row for row in policies() if row["scenario"] == "base"]
     rows, policy_paths, names = [], [], []
-    opening = market.at[FIRST, "open_ai_basket_bn"]
+    is_ai = scope == "ai_basket"
+    ai_end = market["end_ai_basket_bn"]
+    other_end = sum(market[f"open_{k}_bn"] * (1 + market[f"price_{k}_return"])
+                    for k in ("other_us", "foreign"))
+    exposure = ai_end if is_ai else ai_end + other_end
+    opening = sum(market.at[FIRST, f"open_{k}_bn"]
+                  for k in (("ai_basket",) if is_ai else ("ai_basket","other_us","foreign")))
+    prefix = "AI_stock" if is_ai else "all_listed_stock"
     anchor_deflator = histories.at[pd.Period(FIRST), "pce_price"]
 
     for shock in GRID:
-        name = f"AI_stock_{shock:+d}pct"
+        name = f"{prefix}_{shock:+d}pct"
         names.append(name)
         scenario = histories.copy()
-        marks = market["end_ai_basket_bn"] * shock / 100
-        new_value = marks.diff()
-        new_value.iloc[0] = marks.iloc[0]
-        for field in ("gain_ai_bn", "gain_ai_bottom_bn", "gain_ai_top_bn", "gain_resident_listed_bn"):
-            scenario.loc[FIRST:, field] += new_value.to_numpy()
+        marks = exposure * shock / 100
+        ai_marks = ai_end * shock / 100
+        for values, fields in ((ai_marks, ("gain_ai_bn", "gain_ai_bottom_bn", "gain_ai_top_bn")),
+                               (marks, ("gain_resident_listed_bn",))):
+            new_value = values.diff()
+            new_value.iloc[0] = values.iloc[0]
+            for field in fields:
+                scenario.loc[FIRST:, field] += new_value.to_numpy()
         flows = spending(scenario, "center", "explicit")
         policy_paths.extend(dict(row, scenario=name) for row in policies_base)
         for q in pd.period_range(NOW, LAST, freq="Q"):
@@ -123,22 +133,23 @@ def signed_response(market, frozen_wealth):
             paths[(label, name)] = modeled
             nominal_gap = 0. if label == NOW else marks.at[label]
             real_gap = nominal_gap / scenario.at[q, "pce_price"]
-            np.testing.assert_allclose(state["wealth_ai_stock_real_bn"] - before["wealth_ai_stock_real_bn"], real_gap, atol=1e-8)
+            np.testing.assert_allclose(state["wealth_ai_stock_real_bn"] - before["wealth_ai_stock_real_bn"], (0. if label == NOW else ai_marks.at[label]) / scenario.at[q, "pce_price"], atol=1e-8)
             np.testing.assert_allclose(state["wealth_all_stock_real_bn"] - before["wealth_all_stock_real_bn"], real_gap, atol=1e-8)
             gross = state["wealth_all_saar_bn"] - before["wealth_all_saar_bn"]
             domestic = gross - (state["wealth_all_import_saar_bn"] - before["wealth_all_import_saar_bn"])
-            np.testing.assert_allclose(gross, state["wealth_ai_saar_bn"] - before["wealth_ai_saar_bn"], atol=1e-9)
+            if is_ai:
+                np.testing.assert_allclose(gross, state["wealth_ai_saar_bn"] - before["wealth_ai_saar_bn"], atol=1e-9)
             np.testing.assert_allclose(domestic, gross * WCAL["center"]["domestic"], atol=1e-9)
-            rows.append(dict(quarter=label, scenario=name, scope="ai_basket", price_shock_pct=shock,
+            rows.append(dict(quarter=label, scenario=name, scope=scope, price_shock_pct=shock,
                              opening_resident_holdings_nominal_bn=opening,
-                             base_shock_quarter_end_holdings_nominal_bn=market.at[FIRST, "end_ai_basket_bn"],
+                             base_shock_quarter_end_holdings_nominal_bn=exposure.at[FIRST],
                              shock_wealth_change_nominal_bn=marks.at[FIRST],
                              shock_wealth_change_real_bn=marks.at[FIRST] / anchor_deflator,
                              current_wealth_change_nominal_bn=nominal_gap, current_wealth_change_real_bn=real_gap,
                              wealth_pce_gross_change_saar_bn=gross, wealth_pce_domestic_change_saar_bn=domestic,
                              wealth_pce_gross_change_this_quarter_bn=gross/4.,
                              wealth_pce_domestic_change_this_quarter_bn=domestic/4.))
-        if shock == -20:
+        if is_ai and shock == -20:
             for label in pd.period_range(NOW, LAST, freq="Q").astype(str):
                 for field in ("wealth_ai_saar_bn", "wealth_all_saar_bn"):
                     np.testing.assert_allclose(paths[(label,name)][field], paths[(label,"W")][field], atol=1e-8)
@@ -156,7 +167,7 @@ def signed_response(market, frozen_wealth):
         output[diff] = output[field] - output["quarter"].map(q0[field])
 
     annual = pd.DataFrame(annualize(levels)).query("year >= 2027")
-    counterpart = annual.loc[annual["scenario"].eq("AI_stock_+0pct")].set_index("year")
+    counterpart = annual.loc[annual["scenario"].eq(f"{prefix}_+0pct")].set_index("year")
     annual["gdp_growth_change_pp"] = annual["gdp_calendar_pct"] - annual["year"].map(counterpart["gdp_calendar_pct"])
     annual["gdp_level_change_bn"] = annual["gdp_level_bn"] - annual["year"].map(counterpart["gdp_level_bn"])
     flows = output.loc[output["quarter"].ge(FIRST)].copy()
@@ -172,7 +183,7 @@ def signed_response(market, frozen_wealth):
     result = result.sort_values(["year","price_shock_pct"])
 
     reference = read(DATA / "ai_shock_annual.csv")
-    for shock, label in [(0,"B"),(-20,"W")]:
+    for shock, label in ([(0,"B"),(-20,"W")] if is_ai else [(0,"B")]):
         check = result.query("price_shock_pct == @shock")
         expected = reference.query("scenario == @label and year >= 2027")
         for k in ("gdp_calendar_pct","gdp_level_bn"):
@@ -191,12 +202,19 @@ def signed_response(market, frozen_wealth):
 if __name__ == "__main__":
     base_market = base(DATA / "ai_wealth_market_scenarios.csv")
     comparisons = history_comparison(base_market)
-    response, quarter_response = signed_response(base_market,base(DATA / "ai_wealth_paths.csv"))
+    frozen = base(DATA / "ai_wealth_paths.csv")
+    runs = [signed_response(base_market, frozen, scope) for scope in ("ai_basket", "all_listed")]
+    response = pd.concat([run[0] for run in runs], ignore_index=True)
+    quarter_response = pd.concat([run[1] for run in runs], ignore_index=True)
+    published = response.query("scope == 'all_listed' and year in [2027, 2028] and price_shock_pct in [10, 20]")
+    np.testing.assert_allclose(published.gdp_growth_change_pp,
+                               [.068285,.136570,.103146,.206146], atol=5e-7, rtol=0)
+
     comparisons.to_csv(DATA / "wealth_history_comparison.csv")
     response.to_csv(DATA / "wealth_response_annual.csv",index=False)
     quarter_response.to_csv(DATA / "wealth_response_quarterly.csv",index=False)
-    print("Two comparable 32-quarter history scopes and 13 separately re-run signed shock paths.")
+    print("Two comparable 32-quarter history scopes and 26 separately re-run signed shock paths.")
     print("Zero shock and -20% shock reproduce existing B/W full model levels and growth.")
     print(response.query("price_shock_pct in [-30,10,20,30]")[
-        ["year","price_shock_pct","shock_wealth_change_nominal_bn","wealth_pce_gross_change_bn",
+        ["scope","year","price_shock_pct","shock_wealth_change_nominal_bn","wealth_pce_gross_change_bn",
          "wealth_pce_domestic_change_bn","gdp_growth_change_pp","gdp_level_change_bn"]].round(8).to_string(index=False))
