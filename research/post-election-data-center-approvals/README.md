@@ -1,16 +1,19 @@
 # 美国数据中心选后审批变化
 
-当前审阅版为R6。得州首图覆盖2026年1月1日至12月6日。原选后研究窗口仍为11月4日至12月6日，事件使用发布机关当地日期。
+当前审阅版为R7。得州首图覆盖2026年1月1日至12月6日。原选后研究窗口仍为11月4日至12月6日，事件采用发布机关当地日期。
 
-## R6 当前交付
+## R7 当前交付
 
-- [HTML图集](成品/选后审批变化_20261206.html) · [得州全年周度首图PNG](成品/得州全年周度许可_R6.png) · [原生Excel](成品/选后审批变化_20261206_R6.xlsx)
-- [年度扩样与逐图验收](选后审批变化_20261206_R6研究与验收.md) · [R6逐案与周月CSV](data/r6/) · [全年逐日340行](data/r6/annual_daily.csv) · [11月13-23日局部日度](data/r6/daily.csv) · [年度检索日志](data/r6/search_log.csv) · [已核来源索引](data/r6/source_index.csv)
+- [HTML图集](成品/选后审批变化_20261206.html) · [得州案例分布PNG](成品/得州许可案例_R7.png) · [原生Excel](成品/选后审批变化_20261206_R7.xlsx)
+- [覆盖研究与验收](R7覆盖研究与验收.md) · [逐案及聚合CSV](data/r7/) · [全年逐日340行](data/r7/annual_daily.csv) · [11月13日至23日局部日度](data/r7/daily.csv)
+- [各月覆盖](data/r7/monthly_coverage.csv) · [许可×月份矩阵](data/r7/coverage_matrix.csv) · [官方来源索引](data/r7/source_index.csv) · [独立Title V签署表](data/r7/titlev_signed.csv)
 - [50州底表](data/50州.csv) · [选后事件](data/事件.csv) · [州外对照](data/r41/state_comparison.csv)
 
-运行 `python build_r6.py` 重建HTML、CSV与Excel；`--html-only` 仅更新网页和底稿。运行 `python verify_r6.py` 复算年度范围及原九件，并检查最终工作簿原生图的实际尺寸、缩放、刻度和同表引用。
+截至12月6日核实18项。得州全年审批总量及选前后速度差异仍无法估计。运行 `python build_r7.py` 从入库证据与覆盖底稿重建图集及工作簿，运行 `python verify_r7.py` 核对口径与原生图结构。
 
 ## 历史交付
+
+- [R6审核基准](https://github.com/harry1924/AI-data-center/tree/0279d403c6d34aa41c2ddaf3003b0780511d3036/research/post-election-data-center-approvals) · [R6原生Excel](成品/选后审批变化_20261206_R6.xlsx)
 
 - [R5收尾基准](https://github.com/harry1924/AI-data-center/tree/4245eeab45010b2624f57c5dced3e42d865c56f0/research/post-election-data-center-approvals) · [R5下载原生Excel](成品/选后审批变化_20261206_R5.xlsx)
 

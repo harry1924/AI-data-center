@@ -292,7 +292,7 @@ def add_year(book, table_, mode, title):
     return sh
 
 
-def sheets(records, charts, figs, water, states, pa):
+def sheets(records, charts, figs, water, states, pa, *, version="R6", supplements=(), summary=""):
     raw=[FIELDS,*[[r.get(k,'') for k in FIELDS] for r in records]]
     annual_days=summarize(records,'annual_daily','all')
     daily=figs[0]
@@ -301,7 +301,7 @@ def sheets(records, charts, figs, water, states, pa):
     daily.title='得州11月恢复后已核许可及登记'
     def extend(book):
         info=book.active
-        info.title='R6说明'
+        info.title=f'{version}说明'
         ordered=[add_year(book,charts[m,'all'][1],m,charts[m,'all'][0]) for m in ('weekly','monthly')]
         ordered.extend(r5.add_native(book,f) for f in figs)
         for i,sh in enumerate(ordered,1):
@@ -319,6 +319,11 @@ def sheets(records, charts, figs, water, states, pa):
         info.append(['全年周度／月度','日期为当地正式决定日。周一为周起，首尾按研究起点与截点截断。Excel事件就近置于所在周期，HTML以事件实际日定位。'])
         info.append(['主表口径','本轮采用所有已核关联；案卷直证与外部交叉可在事实底表筛选，HTML图例上方可直接切换。没有完备全量决定清单；空期真实值待核。'])
         info.append(['R5原始十一件','R5原9件保留于全年及11月日度主统计。Midas、SMS在逐案对账仍保留；本轮另增核实冬季案卷。'])
+        for title,data in supplements:
+            sh=p.book_tab(book,title,data)
+            sh.auto_filter.ref=sh.dimensions
+        if summary:
+            info.append(['覆盖验收',summary])
         for f in figs[1:]:
             info.append([f.title,f.finding+' '+f.note])
         p.format_tab(info)
@@ -327,7 +332,7 @@ def sheets(records, charts, figs, water, states, pa):
             info.row_dimensions[i].height=58
         book['空气决定R3'].title='2026决定及原11件对账'
         book['2026决定及原11件对账'].auto_filter.ref=book['2026决定及原11件对账'].dimensions
-    p.build_workbook([],water,raw,states,pa,output=p.OUT/f'{p.STEM}_R6.xlsx',extend=extend)
+    p.build_workbook([],water,raw,states,pa,output=p.OUT/f'{p.STEM}_{version}.xlsx',extend=extend)
 
 
 def main():
