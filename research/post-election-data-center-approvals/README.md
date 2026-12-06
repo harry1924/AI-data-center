@@ -1,16 +1,18 @@
 # 美国数据中心选后审批变化
 
-当前审阅版为R3.1。研究窗口为2026年11月4日至12月6日，按发布机关当地事件日记录，检索截至北京时间12月6日。
+当前审阅版为R4。研究窗口为2026年11月4日至12月6日，按发布机关当地事件日记录，检索截至北京时间12月6日。
 
-## R3.1 当前交付
+## R4 当前交付
 
-- [HTML图集](成品/选后审批变化_20261206.html) · [原生Excel](成品/选后审批变化_20261206_R3.1.xlsx)
-- [研究结论、R3及R3.1逐项回应与验收](选后审批变化_20261206_R3研究与回应.md)
-- [R3绘图和复核CSV](data/r3/) · [R3合并来源索引](data/r3/source_index.csv) · [50州](data/50州.csv) · [事件表](data/事件.csv)
+- [HTML图集](成品/选后审批变化_20261206.html) · [原生Excel](成品/选后审批变化_20261206_R4.xlsx)
+- [本轮发现、数据覆盖与验收](选后审批变化_20261206_R4研究与验收.md) · [R4数据](data/r4/) · [R4检索覆盖](data/r4/coverage.csv)
+- [既有50州底表](data/50州.csv) · [既有事件表](data/事件.csv) · [R4州外增量对照](data/r4/state_comparison.csv) · [继承来源索引](data/r3/source_index.csv)
 
-在本目录运行 `python build_r3.py` 生成HTML、Excel和绘图CSV。需要Python 3、`python-pptx` 和 `openpyxl`。运行 `python verify_r3.py` 检查数值、原生图表结构与引用。HTML可离线使用。
+运行 `python build_r4.py` 可重建HTML、Excel与CSV。需要Python 3、`openpyxl` 和 `python-pptx`。运行 `python verify_r4.py` 可复核数字、同表原生图表引用及版式结构。HTML可离线打开。
 
 ## 历史交付
+
+- [R3.1提交](https://github.com/harry1924/AI-data-center/tree/81f5538dc53f1bc1a25d936da738e42b786257a0/research/post-election-data-center-approvals) · [R3.1原生Excel](成品/选后审批变化_20261206_R3.1.xlsx) · [R3及R3.1逐项回应](选后审批变化_20261206_R3研究与回应.md)
 
 - [R1基准提交](https://github.com/harry1924/AI-data-center/tree/8de2461e5b37f621e42c9e0a10ad3467a3a90aa3/research/post-election-data-center-approvals) · [R1可编辑PPT](成品/选后审批变化_20261206.pptx)
 - [R2图表审核基准](https://github.com/harry1924/AI-data-center/tree/a5742511453f5aafab84e66fa9593141cfad052a/research/post-election-data-center-approvals)。R2结果按基准提交追溯，其快照日图示以R3修订为准。

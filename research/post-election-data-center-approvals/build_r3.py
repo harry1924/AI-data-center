@@ -254,7 +254,7 @@ def book_tab(book,title,rows):
     format_tab(s)
     return s
 
-def build_workbook(items,water,air,others,pa):
+def build_workbook(items,water,air,others,pa, output=None, extend=None):
     book=Workbook()
     info=book.active
     info.title='R3说明'
@@ -294,7 +294,8 @@ def build_workbook(items,water,air,others,pa):
         s=worksheet(book,name)
         s.sheet_view.zoomScale=100
         s.sheet_view.showGridLines=False
-    book.save(OUTPUT_XLSX)
+    if extend: extend(book)
+    book.save(output or OUTPUT_XLSX)
 
 def html_table(rows):
     def cell(value):
@@ -311,15 +312,15 @@ def html_table(rows):
     body=''.join('<tr>'+''.join(f'<td>{cell(c)}</td>' for c in row)+'</tr>' for row in rows[1:])
     return f'<div class="scroll"><table><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table></div>'
 
-def make_html(items,water,air,others,pa):
+def make_html(items,water,air,others,pa, version=VERSION, tables=None, aux_extra=(), main_count=None):
     template=(BASE/'gallery_template.html').read_text()
-    template=template.replace('美国数据中心选后审批变化图集',f'美国数据中心选后审批变化 {VERSION}')
+    template=template.replace('美国数据中心选后审批变化图集',f'美国数据中心选后审批变化 {version}')
     template=template.replace('2026-11-04至2026-12-06 · 北京时间','得州优先 · 2026-11-04至2026-12-06（北京时间截点）')
     template=template.replace('</style>','.scroll{overflow:auto} table{border-collapse:collapse;width:100%;background:white} th,td{padding:6px 9px;text-align:left;border-bottom:1px solid #dce6ef} th{background:#e9f0fb;color:#003296} .aux{margin:18px 0} .card:first-child{grid-column:1/-1; max-width:1060px; width:calc(100% - 14px); justify-self:center} </style>')
     cards=[]
     for s in items:
         table=s.get('html_table',[s['headers'],*s['rows']])
-        write(f'chart_{s["id"]}',table)
+        (tables or write)(f'chart_{s["id"]}',table)
         csv_data=csv_text(table)
         graphic=s.get('custom_svg') or r2_svg(s)
         if s['id']=='energization':
@@ -336,6 +337,7 @@ def make_html(items,water,air,others,pa):
         ('其他州复核','宾州12月4日首批4项有约束力GRID协议落地。既有地方批准与有条件进入滚动审查分别记载。州外进展不能换算成同口径审批提速。',others,()),
         ('宾州四个签约场址的既有审查阶段','DEP 12月3日跟踪器的六个项目或分期合计75条事项记录，包括40条Issued、12条Pending、22条Not Yet Submitted与1条On Hold。这些是签约前的状态。重复许可号可能对应不同申请动作，实际决定日和签约后的变化未覆盖。'+PA_NOTE,pa,()),
     ]
+    aux.extend(aux_extra)
     technical=read('technical_sources')
     blocks=[]
     for title,detail,table,labels in aux:
@@ -346,6 +348,12 @@ def make_html(items,water,air,others,pa):
         if title.startswith('宾州'):
             cites='<a href="https://gis.dep.pa.gov/DataCenterPermitTracker/">PA DEP跟踪器</a>'
         blocks.append(f'<details class="aux"><summary>{title}</summary><p>{detail} {cites}</p>{html_table(table)}</details>')
+    if main_count is not None:
+        extra_cards = '<details open class="aux"><summary>辅助图｜项目区间、发电容量与选前通电背景</summary><section class="secondary">' + ''.join(cards[main_count:]) + '</section></details>'
+        template=template.replace('</main>', '</main>'+extra_cards)
+        template=template.replace('</style>', '.secondary{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(390px,100%),1fr))}</style>')
+        template=template.replace('cards = [...main.querySelectorAll(".card")]', 'cards = [...document.querySelectorAll(".card")]')
+        cards=cards[:main_count]
     template=template.replace('</main>','</main>'+''.join(blocks)).replace('%%CARDS%%','\n'.join(cards))
     template=template.replace("  card.querySelector('[data-action=download]').onclick",'''  card.querySelector('[data-action=data]').onclick = () => {
     const value = document.createElement("textarea");
