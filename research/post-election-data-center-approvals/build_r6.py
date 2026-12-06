@@ -10,6 +10,7 @@ import json
 from openpyxl.chart import BarChart, LineChart, Reference
 from openpyxl.chart.label import DataLabel
 from openpyxl.chart.legend import LegendEntry
+from openpyxl.utils.datetime import to_excel
 
 import build_r5 as r5
 
@@ -97,7 +98,7 @@ def summarize(records,mode,grade):
 def year_svg(title, rows, mode, grade, upper):
     if mode=='daily':
         return r5.daily_svg(title,[[a,*d[:3],d[3],d[4]] for a,_,*d in rows])
-    l,r,t,b=27,596,86,373
+    l,r,t,b=27,594,86,373
     span=(END-START).days+1
     def x(d):
         return l+(r-l)*(d-START).days/span
@@ -196,6 +197,9 @@ function refreshAnnual(){
   const view=annualViews[frequency.value+':'+grade.value];
   annual.querySelector('svg').outerHTML=view.svg;
   annual.querySelector('details .scroll').outerHTML=view.table;
+  document.querySelectorAll('#annual-evidence tbody tr, #permit-evidence tbody tr').forEach(row=>{
+    row.hidden=grade.value!=='all' && row.cells[5].textContent!==grade.value;
+  });
   annual.querySelector('.csv').textContent=view.csv.replaceAll('&','&amp;').replaceAll('<','&lt;');
 }
 frequency.addEventListener('change',refreshAnnual); grade.addEventListener('change',refreshAnnual);
@@ -217,27 +221,28 @@ def add_year(book, table_, mode, title):
     from openpyxl.chart.shapes import GraphicalProperties
     name='得州全年周度' if mode=='weekly' else '得州全年月度'
     data=table_[1:]
-    events=((PAUSE,'9-21暂停'),(ELECTION,'11-03中选'),(RESTORE,'11-13通知'))
+    events=((PAUSE,'9-21暂停'),(ELECTION,'11-03中选'),(RESTORE,'11-13通知')) if mode=='weekly' else (
+        (PAUSE,'9-21暂停'),(None,'11-03中选'),(RESTORE,'11-03中选、11-13通知'))
     maximum=max(row[5] or 0 for row in data)
     upper=max(2,maximum)+0.9
     headers=['横轴标签',*SERIES,'已核合计','覆盖待核',*[label for _,label in events],'期初','期末','覆盖','逐案去重键']
     rows=[]
-    previous=0
     for start,end,*vals in data:
         a,b=map(date.fromisoformat,(start,end))
-        central=a+(b-a)//2
-        label=f'{central.month:02d}' if central.month!=previous else ''
-        previous=central.month
-        heights=[(upper*.96 if i!=2 else upper*.84) if a<=d<=b else None for i,(d,_) in enumerate(events)]
+        label=a if mode=='weekly' else a.strftime('%m')
+        heights=[upper*factor if d is not None and a<=d<=b else None for factor,(d,_) in zip((.91,.99,.73),events)]
         rows.append([label,*vals[:4],.06 if vals[3] is None else None,*heights,a,b,*vals[4:]])
     sh=p.book_tab(book,name,[headers,*rows])
     for i,row in enumerate(rows,2):
-        sh.cell(i,1,row[0]).number_format='@'
+        sh.cell(i,1).number_format='yyyy-mm-dd' if mode=='weekly' else '@'
         for j in (10,11):
             sh.cell(i,j).number_format='yyyy-mm-dd'
     chart=BarChart()
     chart.grouping='stacked';chart.overlap=100;chart.gapWidth=45
-    r5.native_category(chart,sh,rows,3)
+    r5.native_category(chart,sh,rows,3,('mm','days',1) if mode=='weekly' else None)
+    if mode=='weekly':
+        chart.x_axis.majorTimeUnit='months'
+        chart.x_axis.scaling.max=to_excel(END)
     for ser,color in zip(chart.series,r5.COLORS):
         r5.colored_bar(ser,color)
     overlay=LineChart()
@@ -260,9 +265,9 @@ def add_year(book, table_, mode, title):
         ep=GraphicalProperties()
         ep.line.solidFill=r5.GRAY
         ep.line.prstDash='dash'
-        height=upper*(.84 if i==2 else .96)
+        height=upper*(.91,.99,.73)[i]
         series.errBars=ErrorBars(errDir='y',errBarType='minus',errValType='fixedVal',noEndCap=True,val=height,spPr=ep)
-        series.dLbls=r5.labels(dLblPos='l' if i!=2 else 'r')
+        series.dLbls=r5.labels(dLblPos='l')
         series.dLbls.showVal=False
         series.dLbls.showSerName=True
     chart+=overlay
