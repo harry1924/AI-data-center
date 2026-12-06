@@ -30,4 +30,4 @@ Excel绘图保留原生可编辑数据。无观测格保留真实#N/A，兼容�
 
 [R7 图表配色表](reports/PALETTE_R7.md) · [R7 渲染与冻结验证](qa/r7/)
 
-[PPT-R2 路演交付](ppt/README.md)提供 13 页原生 PPTX、配图截图且文字可编辑的 PPTX、直接导出 PDF、24 图 Excel 底稿及复核记录。
+[PPT-R2 路演交付](ppt/README.md)提供 13 页原生 PPTX、[网页截图、文字可编辑的 PPTX](ppt/AI投资与美国GDP_研究路演_截图版.pptx) 及[同版 PDF](ppt/AI投资与美国GDP_研究路演_截图版.pdf)、直接导出 PDF、24 图 Excel 底稿及复核记录。

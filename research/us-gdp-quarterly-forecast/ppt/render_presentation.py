@@ -19,12 +19,8 @@ FONT_CONFIG = """<?xml version="1.0"?>
 </fontconfig>"""
 
 
-def render():
+def export_pdf(pptx):
     import os
-    qa = HERE/"qa"
-    output = qa/"slides"
-    output.mkdir(exist_ok=True)
-    pptx = HERE/f"{STEM}.pptx"
     with TemporaryDirectory(prefix="ppt-r1-") as temp:
         work = Path(temp)
         config = work/"fonts.conf"
@@ -36,9 +32,17 @@ def render():
         result = subprocess.run([*base,"--convert-to","pdf:impress_pdf_Export","--outdir",temp,str(pptx)],
                                 check=True,capture_output=True,text=True,env=env)
         print(result.stdout.strip())
-        exported = (work/f"{STEM}.pdf").read_bytes()
-    (HERE/f"{STEM}.pdf").write_bytes(exported)
-    final = fitz.open(stream=exported,filetype="pdf")
+        exported = (work / pptx.with_suffix(".pdf").name).read_bytes()
+    target = pptx.with_suffix(".pdf")
+    target.write_bytes(exported)
+    return target
+
+
+def render():
+    qa = HERE/"qa"
+    output = qa/"slides"
+    output.mkdir(exist_ok=True)
+    final = fitz.open(export_pdf(HERE/f"{STEM}.pptx"))
     assert len(final)==13
     montage = Image.new("RGB",(1200,788),"white")
     caption = ImageDraw.Draw(montage)
@@ -51,9 +55,15 @@ def render():
         montage.paste(thumb,(x,y+20))
         caption.text((x+6,y+4),str(index),fill="#003296")
     montage.save(qa/"slide-overview.png")
-    build_chart_screenshot_deck()
+    export_pdf(build_chart_screenshot_deck())
     print("13 directly exported PDF pages and 13 PNGs. PowerPoint desktop not tested.")
 
 
 if __name__=="__main__":
-    render()
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--screenshot-pdf-only", action="store_true")
+    if parser.parse_args().screenshot_pdf_only:
+        export_pdf(HERE/f"{STEM}_截图版.pptx")
+    else:
+        render()

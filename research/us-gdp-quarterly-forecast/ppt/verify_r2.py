@@ -1,5 +1,6 @@
 """Check repaired geometry and compatibility output independently of the renderer."""
-from io import BytesIO
+import csv
+from hashlib import sha256
 from math import isclose
 from pathlib import Path
 import re
@@ -89,6 +90,10 @@ pdf = fitz.open(HERE/f"{STEM}.pdf")
 snapshots = Presentation(HERE/f"{STEM}_截图版.pptx")
 assert len(pdf)==len(snapshots.slides)==13
 native = Presentation(HERE/f"{STEM}.pptx")
+with (HERE/"qa"/"html-chart-screenshots.csv").open(encoding="utf-8-sig") as source_file:
+    rows = list(csv.DictReader(source_file))
+assert [row["chart_id"] for row in rows] == charts
+manifest = {row["chart_id"]: row for row in rows}
 for i,(page,slide) in enumerate(zip(pdf,snapshots.slides),1):
     source = native.slides[i-1]
     original_charts = [shape for shape in source.shapes if shape.has_chart]
@@ -105,16 +110,17 @@ for i,(page,slide) in enumerate(zip(pdf,snapshots.slides),1):
     for frame, image in zip(original_charts, images):
         assert image.name == frame.name + " 配图截图"
         title = "\n".join(shape.text for shape in slide.shapes if shape.name == frame.name + " 图题")
-        assert title == frame.chart.chart_title.text_frame.text
-        bounds = fitz.Rect(image.left.pt,image.top.pt,image.left.pt+image.width.pt,image.top.pt+image.height.pt)
-        crop = page.get_pixmap(matrix=fitz.Matrix(4,4), clip=bounds, alpha=False)
-        embedded = Image.open(BytesIO(image.image.blob))
-        assert embedded.size == (crop.width,crop.height)
-        assert embedded.convert("RGB").tobytes() == crop.samples
+        record = manifest[frame.name]
+        assert title == record["title"] and record["slide"] == str(i)
+        assert image.image.size == (1800,1200)
+        assert image.crop_left == image.crop_right == image.crop_bottom == 0
+        assert isclose(image.crop_top, 28.5 / 400, abs_tol=1e-5)
+        assert isclose(image.width / image.height, 1.5 / (1 - image.crop_top), rel_tol=1e-5)
+        assert sha256(image.image.blob).hexdigest() == record["png_sha256"]
 # Use a fresh rendering context for the original 108 dpi proof pages.
 with fitz.open(HERE/f"{STEM}.pdf") as proof:
     for i, page in enumerate(proof, 1):
         pixels = page.get_pixmap(matrix=fitz.Matrix(1.5,1.5),alpha=False)
         assert pixels.samples==Image.open(HERE/"qa/slides"/f"{i:02d}.png").convert("RGB").tobytes()
 print(f"{signed_counts} signed column intervals; {coordinate_counts} native XY and error-bound cache points verified.")
-print("No literal address error bars. 13 native PDF pages match their PNGs. All 24 chart images match their PDF crops; slide copy and chart titles are editable.")
+print("No literal address error bars. 13 native PDF pages match their PNGs. All 24 embedded images match the Chromium HTML screenshots; slide copy and chart titles are editable.")

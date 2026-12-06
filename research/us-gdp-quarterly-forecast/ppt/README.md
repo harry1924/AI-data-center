@@ -1,18 +1,19 @@
 # PPT-R2 路演交付
 
-沿用审核通过的 R9 研究结果。主件为 13 页 PowerPoint，包含封面及 12 页正文。24 个原生图表各自嵌入可编辑数据工作簿。
+本次演示使用网页配图版。共 13 页，正文每页两幅浏览器截图，文字和图题可编辑。原生图表版另附，包含 24 份可编辑图表数据。
 
 | 文件 | 用途 |
 |---|---|
-| [PowerPoint](AI投资与美国GDP_研究路演.pptx) · [阅读 PDF](AI投资与美国GDP_研究路演.pdf) | 路演稿与同一原生 PPTX 的直接导出 |
-| [配图截图、文字可编辑的 PowerPoint](AI投资与美国GDP_研究路演_截图版.pptx) | 12 页正文每页两张独立高清配图；封面文字、页标题、正文、图题、预测口径、来源及页码可编辑 |
-| [逐页渲染](qa/slides/) · [总预览](qa/slide-overview.png) | 13 页实际成页 |
+| [网页配图 PPT](AI投资与美国GDP_研究路演_截图版.pptx) · [同版 PDF 预览](AI投资与美国GDP_研究路演_截图版.pdf) | 24 幅独立网页截图。封面、页标题、正文、图题、预测口径、来源及页码可编辑 |
+| [截图清单](qa/html-chart-screenshots.csv) · [配图版复核](qa/chart-screenshot-review.md) | 图位、网页显示状态、标题、像素数和每张原图的 SHA-256 |
+| [原生图表 PPT](AI投资与美国GDP_研究路演.pptx) · [原生图表 PDF](AI投资与美国GDP_研究路演.pdf) | 在 PowerPoint 中编辑图表系列和数据 |
+| [原生图表版逐页渲染](qa/slides/) · [原生版总预览](qa/slide-overview.png) | 原生图表版 13 页实际成页 |
 | [完整执行指令](PPT_EXECUTION_BRIEF.md) · [文字与配图稿](AI投资与美国GDP_PPT文字与配图.md) | 封面、12 页正文、24 个图位和方法说明 |
 | [原生图表底稿](AI投资与美国GDP_PPT图表底稿.xlsx) | 24 张图和同页可见数据，包含三幅新派生图 |
 | [逐图映射](slide_chart_map.csv) · [来源](sources.md) | 页号、位置、字段、单位、范围、嵌入关系和公开来源 |
 | [结构与缓存](qa/presentation-native.log) · [渲染记录](qa/presentation-render.log) · [独立数据复核](qa/INDEPENDENT_DATA_REVIEW.md) · [独立成页复核](qa/INDEPENDENT_PPT_R2_REVIEW.md) | 分别记录成品结构、渲染与独立验收 |
 
-在项目根目录运行，参数为用户提供的原模板。依赖 Python 3、python-pptx、XlsxWriter、openpyxl、lxml、PyMuPDF、Pillow 和 LibreOffice。模板源文件需要单独保存。制作脚本核对模板 SHA-256。
+在项目根目录运行，参数为用户提供的原模板。依赖 Python 3、python-pptx、XlsxWriter、openpyxl、lxml、PyMuPDF、Pillow、Playwright、Chromium 和 LibreOffice。模板源文件需要单独保存。制作脚本核对模板 SHA-256。
 
 ```sh
 python ppt/build_chart_workbook.py
@@ -24,7 +25,17 @@ python ppt/compare_r2_render.py
 python ppt/verify_presentation.py /path/to/sw-ppt-template-v2-footer-source.pptx
 ```
 
-直接渲染采用 LibreOfficeDev 26.8.0.0.alpha0（构建号见日志）。PDF 从最终可编辑 PPTX 直接导出，PNG 由 PDF 渲染。配图版从同一 PDF 以 288 dpi 截取图例和绘图区，图题保留为 PowerPoint 文字。只制作配图版时，可在项目根目录运行 `python ppt/build_chart_screenshot_deck.py`。[配图版复核](qa/chart-screenshot-review.md)PPTX 声明微软雅黑，本地渲染环境以 Noto Sans CJK SC 替代。Microsoft PowerPoint 桌面版未实测。
+网页配图取自[正式离线 HTML 图集](../reports/美国季度实际GDP预测_图集.html)。Chromium 实际渲染 21 个复用图位。3 个路演专用图位将已核验的数据传入同页的 SVG 绘图函数。每张网页图独立截图为 1800 × 1200 像素。PPT 等比显示，图题使用同名原生文字框。预览 PDF 从这份 PPT 直接导出。Microsoft PowerPoint 桌面版未实测。
+
+只更新网页版配图及对应 PDF 时，在研究目录运行以下命令。省略 `--captures` 参数可跳过单独保存 PNG。
+
+```sh
+python ppt/build_chart_screenshot_deck.py --captures /tmp/gdp-roadshow-html
+python ppt/render_presentation.py --screenshot-pdf-only
+python ppt/verify_r2.py
+```
+
+原生图表版的直接导出使用 LibreOfficeDev 26.8.0.0.alpha0。PPTX 声明微软雅黑，当前环境使用 Noto Sans CJK SC 替代。
 
 贡献柱采用原生 XY 中点及对称半长构建，按正负分别堆叠。嵌入表保留原始贡献、计算公式和可编辑绘图坐标。年度重点值、G01 季度分界和轴标及股票历史图右轴刻度使用原生幻灯片对象。修改原始数据后，如需同步重新计算关键数字或更改轴范围，使用上述脚本重建。
 
