@@ -1,0 +1,76 @@
+﻿ProjectID,AuthorizationCategory,AuthorizationType,ApplicationType,eFactsAuthID,PermitNumber,Submitted,Status
+10000002,Safe Drinking Water,Noncommunity Water System Operations Approval,Transfer,1492258,2401123,6/11/24,Issued
+10000002,Safe Drinking Water,Noncommunity Water System Operations Approval,Modification,1500188,2401123,9/19/24,Issued
+10000002,Safe Drinking Water,Noncommunity Water System Operations Approval,Modification,1512204,2401123,9/5/24,Issued
+10000002,Storage Tanks,Storage Tank Registration/Permitting,New,1527333,40-98591,4/30/25,Issued
+10000002,Storage Tanks,Site Specific Installation Permit,New,1536651,25003,7/30/25,Issued
+10000002,Air Quality,Minor Facility Plan Approval New Source Performance Std,New,1522103,40-00158B,4/1/25,Issued
+10000002,Air Quality,AQ GP 11 - Nonroad Engines,New,1503057,GP11-40-034,10/10/24,Issued
+10000002,Air Quality,Minor Facility Plan Approval New Source Performance Std,New,1492919,40-00158A,7/11/24,Issued
+10000002,WRM Water Obstructions & Encroachments,Water Obstruction & Encroachment Pmt,New,1514079,E4002225-007,1/29/25,Issued
+10000002,WRM Water Obstructions & Encroachments,Water Obstruction & Encroachment Pmt,Major Amendment,1573216,E4002225-007A,6/12/26,Pending
+10000002,WRM Water Obstructions & Encroachments,GP-05 Utility Line Stream Crossings,New,1514005,GP054002225-001,1/28/25,Issued
+10000002,WRM Water Obstructions & Encroachments,GP-05 Utility Line Stream Crossings,New,1549022,GP054002225-011,11/12/25,Issued
+10000002,WPC State Water Pollution Control,WQM Pump Stations,New,1580154,4026407,8/12/26,Pending
+10000002,WPC State Water Pollution Control,WQM Sewer Extensions,New,1537796,1925401,8/18/25,Issued
+10000002,WPC NPDES,Minor IW Facility without ELG,New,1558529,PA0277118,2/4/26,Pending
+10000002,WPC Act 537 Municipal Sewage Planning,New Land Development Plan App Component 3-Commercial,New,1510614,2-40964137-3,12/19/24,Issued
+10000002,WPC Erosion & Sediment Control,Chapter 102 Individual NPDES Permit,New,1498616,PAD400049,8/23/24,Issued
+10000002,WPC Erosion & Sediment Control,Chapter 102 General NPDES Permit (PAG-02),Transfer,,PAC400193,9/24/24,Issued
+10000002,WPC Erosion & Sediment Control,Chapter 102 General NPDES Permit (PAG-02),Transfer,,PAC400193 A-3,9/24/24,Issued
+10000002,WPC Erosion & Sediment Control,Chapter 102 Individual NPDES Permit,Transfer,,PAD400049 A-1,9/24/24,Issued
+10000002,WPC Erosion & Sediment Control,Chapter 102 Individual NPDES Permit,Transfer,,PAC400198 A-1,9/24/24,Issued
+10000002,WPC Erosion & Sediment Control,Chapter 102 General NPDES Permit (PAG-02),Minor Amendment,,PAC400193 A-5,10/2/25,Issued
+10000002,WPC Erosion & Sediment Control,Chapter 102 Individual NPDES Permit,Minor Amendment,,PAD400049 A-2,9/23/25,Issued
+10000002,WPC Erosion & Sediment Control,Chapter 102 General NPDES Permit (PAG-02),,,PAC400333,,Issued
+10000002,WPC Erosion & Sediment Control,Chapter 102 General NPDES Permit (PAG-02),,,PAC400336 ,,Issued
+10000002,WPC Erosion & Sediment Control,Chapter 102 General NPDES Permit (PAG-02),Minor Amendment,,PAC400336 ,10/17/25,Issued
+10000002,WPC Erosion & Sediment Control,Chapter 102 General NPDES Permit (PAG-02),,,PAC400193 A-4,,Issued
+10000002,WPC Erosion & Sediment Control,Chapter 102 General NPDES Permit (PAG-02),,,PAC400333 A-1,2/18/25,Issued
+10000002,WPC Erosion & Sediment Control,Chapter 102 General NPDES Permit (PAG-02),Major Amendment,,PAC400333 A-2,3/31/26,Issued
+10000002,WPC Erosion & Sediment Control,Chapter 102 General NPDES Permit (PAG-02),,,,,Not Yet Submitted
+10000002,Air Quality,Minor Facility Plan Approval New Source Performance Std,New,1556707,40-00158C,1/22/26,Pending
+10000002,WPC State Water Pollution Control,WQM Minor and Non-NPDES Industrial Waste Treatment Plants,New,1590215,4026408,10/19/26,Pending
+10000002,WPC Erosion & Sediment Control,Chapter 102 General NPDES Permit (PAG-02),Major Amendment,,PAC400333 A-3,11/4/26,On Hold
+10000004,WPC Erosion & Sediment Control,Chapter 102 Individual NPDES Permit ,Transfer,1555830,PAD540025,1/20/26,Issued
+10000004,WPC Erosion & Sediment Control,Chapter 102 Individual NPDES Permit,Minor Amendment,,PAD540025 A-1,3/19/26,Pending
+10000004,WPC Erosion & Sediment Control,Chapter 102 Individual NPDES Permit,Major Amendment,,PAD540025 A-2,5/5/26,Pending
+10000004,WPC Erosion & Sediment Control,Chapter 102 Individual NPDES Permit,Renewal,1586913,PAD540025,10/8/26,Pending
+10000004,WRM Water Obstructions & Encroachments,Water Obstruction & Encroachment Pmt,Transfer,1550954,E5402222-001,11/26/25,Issued
+10000004,WRM Water Obstructions & Encroachments,GP-05 Utility Line Stream Crossings,Transfer,,GP05540221-006,11/26/25,Issued
+10000004,WRM Water Obstructions & Encroachments,BWM-GP-11 Maintenance /Testing / Repair / Rehabilitation / Replacement General Pmt,Transfer,1550957,GP115402221-011,11/26/25,Issued
+10000004,WPC State Water Pollution Control,WQM Sewer Extensions,,,,,Not Yet Submitted
+10000004,WPC Act 537 Municipal Sewage Planning,New Land Development Plan App Component 3-Commercial,,,,,Not Yet Submitted
+10000004,Air Quality,Air Quality Permitting,,,,,Not Yet Submitted
+10000004,Storage Tanks,Site Specific Installation Permit,New,,,,Not Yet Submitted
+10000004,Storage Tanks,Storage Tank Registration/Permitting,,,,,Not Yet Submitted
+10000008,Air Quality,Minor Facility Plan Approval New Source Performance Std,New,1578397,40-00162A,7/29/26,Pending
+10000008,WPC Erosion & Sediment Control,Chapter 102 Individual NPDES Permit,New,1560309,PAD400116,2/17/26,Issued
+10000008,WPC Erosion & Sediment Control,Chapter 102 Individual NPDES Permit,New,1560602,PAD400114,12/8/25,Issued
+10000008,WRM Water Obstructions & Encroachments,Water Obstruction & Encroachment Pmt,New,1570648,E4002226-011,5/22/26,Pending
+10000008,WPC Erosion & Sediment Control,Chapter 102 Individual NPDES Permit,Major Amendment,,,,Not Yet Submitted
+10000008,WPC Erosion & Sediment Control,Chapter 102 Individual NPDES Permit,Major Amendment,,,,Not Yet Submitted
+10000008,Storage Tanks,Site Specific Installation Permit,,,,,Not Yet Submitted
+10000008,Storage Tanks,Site Specific Installation Permit,,,,,Not Yet Submitted
+10000008,WPC Erosion & Sediment Control,Chapter 102 Individual NPDES Permit,,,,,Not Yet Submitted
+10000008,WRM Water Obstructions & Encroachments,Water Obstruction & Encroachment Pmt,,,,,Not Yet Submitted
+10000008,Storage Tanks,Site Specific Installation Permit,,,,,Not Yet Submitted
+10000008,WPC Erosion & Sediment Control,Chapter 102 Individual NPDES Permit,,,,,Not Yet Submitted
+10000008,Storage Tanks,Site Specific Installation Permit,,,,,Not Yet Submitted
+10000008,WPC Act 537 Municipal Sewage Planning,Act 537 Sewage Planning,,,,,Not Yet Submitted
+10000008,Storage Tanks,Storage Tank Registration/Permitting,,,,,Not Yet Submitted
+10000008,U.S. Fish & Wildlife Service,Bat Conservation Plan,,,,,Issued
+10000009,Air Quality,Minor Facility Plan Approval New Source Performance Std,New,1526061,09-0261,5/5/25,Issued
+10000009,Air Quality,Minor Facility Plan Approval New Source Performance Std,Modification,1541156,09-0261,9/9/25,Issued
+10000067,Air Quality,Minor Facility Plan Approval New Source Performance Std,New,1565874,09-0261A,4/13/26,Issued
+10000009,WPC Erosion & Sediment Control,Chapter 102 Individual NPDES Permit,Major Amendment,1526945,PAD090088 A-3,5/8/25,Issued
+10000009,WPC Act 537 Municipal Sewage Planning,Planning Mailer Application/Exemption Request,New,1547955,1-09002-314-E,10/29/25,Issued
+10000066,WRM Water Obstructions & Encroachments,Water Obstruction & Encroachment Pmt,New,1580803,E4002226-013,8/18/26,Pending
+10000066,WPC Erosion & Sediment Control,Chapter 102 Individual NPDES Permit,Major Amendment,1582862,PAD400049 A-3 ,8/31/26,Pending
+10000066,WPC Act 537 Municipal Sewage Planning,Act 537 Sewage Planning,,,,,Not Yet Submitted
+10000066,Air Quality,Minor Facility Plan Approval New Source Performance Std,,,,,Not Yet Submitted
+10000066,Storage Tanks,Site Specific Installation Permit,,,,,Not Yet Submitted
+10000066,WRM Water Obstructions & Encroachments,GP-08 Temporary Road Crossings,,,,,Not Yet Submitted
+10000066,WRM Water Obstructions & Encroachments,GP-08 Temporary Road Crossings,,,,,Not Yet Submitted
+10000009,Storage Tanks,Storage Tank Registration/Permitting,New,1550454,09-98668,11/20/25,Issued
+10000009,Storage Tanks,Site Specific Installation Permit,New,1532915,25001,7/2/25,Issued

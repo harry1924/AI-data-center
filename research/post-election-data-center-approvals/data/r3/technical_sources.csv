@@ -1,0 +1,14 @@
+来源ID,机构,文件,URL,定位
+R3-01,TCEQ/FracTracker,10月暂停函归档,https://drive.google.com/file/d/1vgzgjy4_5_kK_vbf0h-0t1NYBTNM7FrX/view,按函日期10-19或10-21
+R3-02,TCEQ/FracTracker,11月2日状态快照,https://drive.google.com/file/d/1XJkB3wDzJFGdYpKcUnVVL1kh_Y47RkGL/view,同登记号为SUSPENDED
+R3-03,TCEQ/FracTracker,11月13日状态快照,https://drive.google.com/file/d/1C5lRuYZuZiT7UT6NJPH_oP1RahtRrfq6/view,同登记号为ACTIVE
+R3-04,TCEQ,Boca Chica技术审查,https://records.tceq.texas.gov/cs/idcplg?IdcService=TCEQ_EXTERNAL_SEARCH_GET_FILE&Rendition=Web&dID=10258370&searchType=External#page=1,全场设备额定容量
+R3-05,TCEQ,Evolve技术审查,https://records.tceq.texas.gov/cs/idcplg?IdcService=TCEQ_EXTERNAL_SEARCH_GET_FILE&Rendition=Web&dID=10259815&searchType=External#page=1,绿地场址及975加630兆瓦
+R3-06,TCEQ,Prime AUS02申请,https://records.tceq.texas.gov/cs/idcplg?IdcService=TCEQ_EXTERNAL_SEARCH_GET_FILE&Rendition=Web&dID=10270580&searchType=External#page=25,潜在理论最大516及工况实际最大350
+R3-07,TCEQ,Galaxy技术审查,https://records.tceq.texas.gov/cs/idcplg?IdcService=TCEQ_EXTERNAL_SEARCH_GET_FILE&Rendition=Web&dID=8711478&searchType=External#page=1,应急备用用途
+R3-08,TCEQ,Galaxy后续修订,https://records.tceq.texas.gov/cs/idcplg?IdcService=TCEQ_EXTERNAL_SEARCH_GET_FILE&Rendition=Web&dID=8865473&searchType=External#page=1,独立修订
+R3-09,TCEQ,暂停发放相关许可,https://www.tceq.texas.gov/downloads/response/tceq-response-gov-abbott-dc-directive.pdf/@@download/file/TCEQ-response-Gov-Abbott-DC-directive.pdf#page=1,9月21日暂停指令及后续筛选
+R3-10,TCEQ,许可查询目录,https://www.tceq.texas.gov/permitting/air/air_status_permits.html,分别提供待办和完成查询；无数据中心整齐连续导出
+R3-11,PA DEP,宾州数据中心跟踪器,https://gis.dep.pa.gov/DataCenterPermitTracker/,页面列最后更新2026-12-03；跟踪器没有通用许可决定日字段
+R3-12,PA DEP,宾州跟踪器项目公开导出,https://gis.dep.pa.gov/DataCenterPermitTracker/static/DataCenterProjectTrackingAllProjects.csv,按ProjectID连接；四场址映射六分期或项目行
+R3-13,PA DEP,宾州跟踪器事项公开导出,https://gis.dep.pa.gov/DataCenterPermitTracker/static/DataCenterPermitTracking.csv,75项对应记录；状态以12月3日快照为准；申请日不是决定日

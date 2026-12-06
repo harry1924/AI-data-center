@@ -63,9 +63,7 @@ def specs():
         daily.append([short,
                       sum(r['动作']=='初次许可' for r in records) or None,
                       sum(r['动作']=='替换扩建' for r in records) or None,
-                      sum(r['动作']=='PBR确认' for r in records) or None,
-                      sum(r['类别']=='施工雨水' and r['有效快照']==f'2026-{short}' for r in water) or None,
-                      sum(r['类别']=='废水' and r['有效快照']==f'2026-{short}' for r in water) or None])
+                      sum(r['动作']=='PBR确认' for r in records) or None])
     capacities=[]
     durs=[]
     for r in air:
@@ -95,11 +93,11 @@ def specs():
              source=[('空气案卷及恢复声明',s1),('水务原系统存档',s2)],
              finding='在可核样本内，11月集中出现空气批准，雨水与废水恢复授权的原覆盖起始日主要在更早月份。',
              note='2025年1月至2026年12月按月排列。12月为部分月。空白为该月该类缺少已验证记录，不能当成零。雨水与废水仅统计已恢复的17个授权之原覆盖起始日。去重按月按案卷项目键，已并两条Kilby及Royse相同项目身份；未彻底识别的相邻场址保留独立。空气包括已确认的个案决定、签发及标准许可登记，另列按规则确认。市级建设审批缺少统一可比台账。'),
-        dict(id='resumption', title='得州恢复窗口内的环保许可动作',kind='col',unit='件',max=16,step=4,
-             headers=['日期','配套发电初次许可','替换扩建','按规则确认','施工雨水恢复','废水恢复'],rows=daily,
+        dict(id='resumption', title='得州恢复窗口内的空气许可决定',kind='col',unit='件',max=16,step=4,
+             headers=['日期','配套发电初次许可','替换扩建','按规则确认'],rows=daily,
              source=[('TCEQ记录及水务存档',s2)],
-             finding='11月13日快照确认17个水务授权恢复，随后11月16日至20日的空气样本集中出现新增决定。',
-             note='11月13日为已恢复有效快照日，水务原始覆盖日与该日分别登记。按许可动作计，初次配套发电只纳入可核五案。11月14-15日及类别空白为样本无可验证记录。加密项目、运行续期草案、在审加急申请另列原始案卷。图示窗口集中期；完整研究仍至12月6日。'),
+             finding='11月16日至20日的已核空气样本集中出现新增决定。',
+             note='水务授权快照单独保留在R3水务底稿。按许可动作计，初次配套发电只纳入可核五案。11月14-15日及类别空白为样本无可验证记录。加密项目、运行续期草案、在审加急申请另列原始案卷。图示窗口集中期；完整研究仍至12月6日。'),
         dict(id='capacity', title='配套发电总授权与可核净增容量',kind='bar',unit='兆瓦',max=3000,step=500,
              headers=['项目','总授权','旧授权','净增已核','园区负荷', '决定日'],rows=capacities,series=3,
              source=[('ABI-1技术审查','https://records.tceq.texas.gov/cs/idcplg?IdcService=TCEQ_EXTERNAL_SEARCH_GET_FILE&Rendition=Web&dID=10265116&searchType=External#page=1')],
@@ -220,7 +218,7 @@ def svg(spec):
     return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" data-report-chart="" aria-label="'+escape(spec['title'],quote=True)+'">'+''.join(items)+'</svg>'
 
 def add_chart(book,spec):
-    sheet=book.create_sheet({'monthly':'月度发证样本','resumption':'恢复日动作','capacity':'发电容量','duration':'办理耗时','energization':'ERCOT通电'}[spec['id']])
+    sheet=book.create_sheet(spec.get('sheet') or {'monthly':'月度发证样本','resumption':'恢复日动作','capacity':'发电容量','duration':'办理耗时','energization':'ERCOT通电'}[spec['id']])
     sheet.append(spec['headers'])
     for row in spec['rows']:
         sheet.append([v if v is not None else NA for v in row])
@@ -390,7 +388,7 @@ def gallery(spec_list):
     save(new Blob(["\\uFEFF",text.value],{type:"text/csv;charset=utf-8"}),card.id+".csv");
   };
   card.querySelector('[data-action=download]').onclick''')
-    (OUT/f'{STEM}.html').write_text(template,encoding='utf-8')
+    (OUT/f'{STEM}_R2.html').write_text(template,encoding='utf-8')
 
 if __name__=='__main__':
     charts=specs()
