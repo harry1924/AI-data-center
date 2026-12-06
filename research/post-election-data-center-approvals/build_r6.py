@@ -70,8 +70,9 @@ def selected(row,grade):
 
 
 def periods(mode):
-    if mode=='daily':
-        return [(RESTORE+timedelta(days=i),RESTORE+timedelta(days=i)) for i in range((r5.END-RESTORE).days+1)]
+    if mode in ('daily','annual_daily'):
+        start,end=(RESTORE,r5.END) if mode=='daily' else (START,END)
+        return [(d,d) for d in (start+timedelta(days=i) for i in range((end-start).days+1))]
     a=START
     result=[]
     while a<=END:
@@ -166,7 +167,7 @@ def views(records):
 
 def html(records, charts, figs, water, states, pa):
     name,weekly,svg=charts['weekly','all']
-    note='周一为周起。首周从1月1日截断，末周截至12月6日。柱为已核下限，×代表无可核正值且覆盖待核。11月3日为选举；11月13日为恢复通知。各类与证据可切换，下载反映当前视图。'
+    note='周一为周起。首周从1月1日截断，末周截至12月6日。计数口径为新增/修订授权及登记确认，纯文书更正另列。柱为已核下限，×代表无可核正值且覆盖待核。11月3日为选举；11月13日为恢复通知。各类与证据可切换，下载反映当前视图。11月日度仅涵盖11月13-23日；全年逐日底表为 annual_daily.csv。'
     total=sum(selected(r,'all') for r in records)
     first=r5.Figure('annual','得州全年周度',name,'件',SERIES,r5.COLORS,weekly[1:],svg,
                    f'2026年截至12月6日核实{total}次签发或登记，其中原11月九件可单独对账。',note,
@@ -287,6 +288,7 @@ def add_year(book, table_, mode, title):
 
 def sheets(records, charts, figs, water, states, pa):
     raw=[FIELDS,*[[r.get(k,'') for k in FIELDS] for r in records]]
+    annual_days=summarize(records,'annual_daily','all')
     daily=figs[0]
     _,dr,_=charts['daily','all']
     daily.data=[[a,*d[:3],d[3],d[4]] for a,_,*d in dr[1:]]
@@ -299,6 +301,11 @@ def sheets(records, charts, figs, water, states, pa):
         for i,sh in enumerate(ordered,1):
             book._sheets.remove(sh)
             book._sheets.insert(i,sh)
+        day_rows=[[date.fromisoformat(a),*d] for a,_,*d in annual_days[1:]]
+        sh=p.book_tab(book,'年度日底表',[['日期',*annual_days[0][2:]],*day_rows])
+        for row in sh.iter_rows(min_row=2,min_col=1,max_col=1):
+            row[0].number_format='yyyy-mm-dd'
+        sh.auto_filter.ref=sh.dimensions
         for file,title in [('registry_candidates','TCEQ公开登记候选'),('search_log','全年检索日志'),('excluded','未纳入案卷')]:
             p.book_tab(book,title,table(file))
         for file,title in [('duration','历时原始资料'),('cohort','候选组案卷'),('pa_decisions','宾州决定与公告')]:
@@ -324,6 +331,8 @@ def main():
     records=evidence()
     charts=views(records)
     assert (END-START).days+1==340 and len(periods('weekly'))==49 and len(periods('monthly'))==12
+    annual_days=summarize(records,'annual_daily','all')
+    write('annual_daily',[['日期',*annual_days[0][2:]],*[[a,*d] for a,_,*d in annual_days[1:]]])
     write('air_decisions',[FIELDS,*[[r.get(k,'') for k in FIELDS] for r in records]])
     for (mode,grade),(_,rows,_) in charts.items():
         suffix={'all':'','案卷直证':'_direct','外部交叉':'_cross'}[grade]
@@ -333,7 +342,8 @@ def main():
     write('chart_manifest',[['图表ID','视图','CSV','Excel图表或说明'],
                            ['annual','默认全年周度','weekly.csv','得州全年周度'],
                            ['annual','全年月度','monthly.csv','得州全年月度'],
-                           ['annual','11月日度','daily.csv','得州日度许可'],
+                           ['annual','11月13-23日局部日度','daily.csv','得州日度许可'],
+                           ['年度日底表','2026-01-01至12-06的340行日期底稿','annual_daily.csv','年度日底表'],
                            *[[k,'R5沿用',f'../r5/chart_{k}.csv',sheet]
                              for k,sheet in [('duration','得州许可历时'),('clearance','得州候选结局'),
                                              ('projects','得州历史区间'),('capacity','得州许可容量'),

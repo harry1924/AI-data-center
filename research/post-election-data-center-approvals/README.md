@@ -5,7 +5,7 @@
 ## R6 当前交付
 
 - [HTML图集](成品/选后审批变化_20261206.html) · [得州全年周度首图PNG](成品/得州全年周度许可_R6.png) · [原生Excel](成品/选后审批变化_20261206_R6.xlsx)
-- [年度扩样与逐图验收](选后审批变化_20261206_R6研究与验收.md) · [R6逐案与周月日CSV](data/r6/) · [年度检索日志](data/r6/search_log.csv) · [已核来源索引](data/r6/source_index.csv)
+- [年度扩样与逐图验收](选后审批变化_20261206_R6研究与验收.md) · [R6逐案与周月CSV](data/r6/) · [全年逐日340行](data/r6/annual_daily.csv) · [11月13-23日局部日度](data/r6/daily.csv) · [年度检索日志](data/r6/search_log.csv) · [已核来源索引](data/r6/source_index.csv)
 - [50州底表](data/50州.csv) · [选后事件](data/事件.csv) · [州外对照](data/r41/state_comparison.csv)
 
 运行 `python build_r6.py` 重建HTML、CSV与Excel；`--html-only` 仅更新网页和底稿。运行 `python verify_r6.py` 复算年度范围及原九件，并检查最终工作簿原生图的实际尺寸、缩放、刻度和同表引用。

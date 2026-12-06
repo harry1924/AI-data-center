@@ -19,6 +19,7 @@ def verify():
     assert len(base)==11 and sum(r6.selected(r,'all') for r in base)==9
     fermi=[r for r in records if r['档案号'].startswith('181009 /')]
     assert [(r['项目号'],r['关联等级']) for r in fermi]==[('396274','案卷直证'),('405710 / 410402','案卷直证')]
+    assert any(r['档案号']=='183234' and r['项目号']=='409633' and '409633' in r['去重键'] for r in records)
     assert len({r['去重键'] for r in records})==len(records)
     for m in ('weekly','monthly','daily'):
         for g,s in [('all',''),('案卷直证','_direct'),('外部交叉','_cross')]:
@@ -29,10 +30,18 @@ def verify():
             assert sum(r[5] or 0 for r in rows[1:])==totals[m,g]
             assert (r6.DATA/f'{m}{s}.csv').read_text(encoding='utf-8-sig').splitlines()==r6.p.csv_text(rows).splitlines()
             assert all(row[5]!=0 for row in rows[1:])
+    annual=r6.summarize(records,'annual_daily','all')
+    expected=[['日期',*annual[0][2:]],*[[a,*data] for a,_,*data in annual[1:]]]
+    assert len(annual)==341 and annual[1][0]=='2026-01-01' and annual[-1][0]=='2026-12-06'
+    assert sum(r[4] or 0 for r in expected[1:])==17 and all(r[4]!=0 for r in expected[1:])
+    assert (r6.DATA/'annual_daily.csv').read_text(encoding='utf-8-sig').splitlines()==r6.p.csv_text(expected).splitlines()
     workbook=r6.p.OUT/f'{r6.p.STEM}_R6.xlsx'
     book=load_workbook(workbook)
     assert book.sheetnames[1:4]==['得州全年周度','得州全年月度','得州日度许可']
     assert book['得州全年周度']['B2'].data_type=='e'
+    sh=book['年度日底表']
+    assert sh.max_row==341 and sh['A2'].value.date()==r6.START and sh['A341'].value.date()==r6.END
+    assert sh['E2'].data_type=='e' and sum(c.value for (c,) in sh.iter_rows(min_row=2,min_col=5,max_col=5) if isinstance(c.value,int))==17
     assert any(row[0]=='E46' for row in book['事件'].values)
     for sh in book:
         assert sh.sheet_view.zoomScale==100 and not sh.sheet_view.showGridLines,sh.title
