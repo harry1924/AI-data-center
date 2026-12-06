@@ -19,6 +19,7 @@ STEPS=(
   ('independent_backtest','qa/check_backtest.py'),
   ('nowcast_checks','qa/check_nowcast.py'),
   ('housing_checks','qa/check_housing.py'),
+  ('wealth_history_charts','scripts/wealth_history_charts.py'),
   ('chart_delivery','scripts/chart_delivery.py'),
 )
 if __name__=='__main__':

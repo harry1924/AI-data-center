@@ -1,15 +1,16 @@
 # 美国实际GDP季度预测
 
-版本 **GDP-20261205-r2**。资料截至北京时间2026年12月5日，市场数据可包括美东12月4日完整交易。预测2026Q4-2029Q4。2026Q3为最新已公布实际GDP。
+模型版本 **GDP-20261205-r2**，图集为R3修订版。资料截至北京时间2026年12月5日，市场数据可包括美东12月4日完整交易。预测2026Q4-2029Q4。2026Q3为最新已公布实际GDP。
 
 | 交付 | 文件 |
 |---|---|
 | 研究结论 | [研究报告](reports/美国季度实际GDP预测_研究报告.md) · [一页核心结论](reports/一页结论.md) |
 | 图及底稿 | [统一离线HTML](reports/美国季度实际GDP预测_图集.html) · [Excel底稿](reports/美国季度实际GDP预测_测算底稿.xlsx) · [高清PNG](reports/美国季度实际GDP预测_高清图.zip) |
 | 预测数据 | [季度](data/quarterly.csv) · [年度](data/annual.csv) · [支出明细](data/expenditure.csv) · [AI季度桥](data/quarterly_ai_bridge.csv) · [AI年度桥](data/annual_ai_bridge.csv) · [额外冲击](data/ai_shock_annual.csv) · [24组压力](data/ai_stress_annual.csv) · [规格敏感性](data/ai_gdp_sensitivity.csv) |
+| 财富历史图 | [连续季度数据](data/ai_wealth_history_charts.csv) · [行情和传导口径](data/AI_WEALTH_HISTORY_CHARTS.md) |
 | 不确定性 | [年度历史误差幅度带](data/annual_intervals.csv) · [覆盖诊断](data/model_band_coverage.csv) · [支出模型回测](data/model_backtest_summary.csv) · [初发GDP与SPF回测](data/external/realtime_gdp_accuracy.csv) |
 | 输入与核算 | [政策和经济条件](data/assumptions.csv) · [模型参数](data/parameters.json) · [外部预测](data/external.csv) · [模型说明](MODEL.md) |
-| 验收 | [修订回应](REVISION_RESPONSE.md) · [审阅索引](ACCEPTANCE.md) · [本轮独立复核](qa/r2/INDEPENDENT_REVIEW.md) · [融合版复核](qa/revision/INDEPENDENT_REVIEW.md) · [SHA256](SHA256SUMS.txt) |
+| 验收 | [修订回应](REVISION_RESPONSE.md) · [审阅索引](ACCEPTANCE.md) · [R3图集核验](qa/r3/) · [R2独立复核](qa/r2/INDEPENDENT_REVIEW.md) · [融合版复核](qa/revision/INDEPENDENT_REVIEW.md) · [SHA256](SHA256SUMS.txt) |
 
 从本目录执行。相邻已提交的财富专题及CAPEX目录须保留，脚本复用其中的冻结输入和口径。
 

@@ -26,6 +26,19 @@ DARK = "#9E0000"
 GRAY = "#64788B"
 PINK = "#FAD5D5"
 AXIS = "#5B9BD5"
+AI_CAPEX = "#D55E00"
+AI_WEALTH = "#7B2CBF"
+NON_AI = "#B7BDC8"
+GDP_BLUE = "#123B6D"
+HISTORY_STATUS = {
+    "historical_price": "标普为实际行情，AI篮子按权重重建",
+    "partial_quarter_price": "截至12月4日的未完季行情",
+    "forecast_assumption": "AI篮子采用预测假设，标普缺测",
+    "historical_model_estimate": "历史财富传导为研究估计",
+    "nowcast_estimate": "财富传导为当季即时估计",
+    "forecast_estimate": "财富传导为预测",
+}
+AI_STACKS = {"G03","G03b","G07c"}
 FONT = "Microsoft YaHei"
 UA = "个百分点"
 UP = "%"
@@ -134,6 +147,9 @@ def build_panel(panel, source):
         "id":panel.id,"group":panel.group,"title":panel.title,"unit":panel.unit,
         "labels":labels,"states":states,"series":series,"band":band,"mode":panel.mode,"zoom":panel.zoom,"measures":panel.measures,
         "ai_estimates":[bool(row.get("ai_estimate_status")) or panel.table=="AI年度贡献桥" for row in source],
+        "status_notes":[HISTORY_STATUS.get(row.get("market_status" if panel.id=="G12a" else "wealth_status"),"")
+                        for row in source] if panel.id.startswith("G12") else [""]*len(source),
+        "saturated_columns":panel.id in AI_STACKS,
         "annotation_ai_totals":[num(row.get("ai_total_pp")) for row in source] if panel.id=="G03b" else [],
         "ticks":tick_indices(len(labels),step),"step":step,"note":panel.note,
     }
@@ -227,7 +243,7 @@ def native_units(chart,label,scatter=False):
         self._xml_start_tag("a:p")
         self._xml_empty_tag("a:pPr",[("algn","ctr")])
         self._xml_start_tag("a:r")
-        self._xml_start_tag("a:rPr",[("lang","zh-CN"),("sz",800)])
+        self._xml_start_tag("a:rPr",[("lang","zh-CN"),("sz",1400)])
         self._xml_start_tag("a:solidFill")
         self._xml_empty_tag("a:srgbClr",[("val",BLUE[1:])])
         self._xml_end_tag("a:solidFill")
@@ -265,7 +281,7 @@ def native_scale(spec):
 
 
 def native_charts(book,pairs,columns,fmt,version):
-    font={"name":FONT,"size":8,"color":BLUE,"rotation":0}
+    font={"name":FONT,"size":14,"color":BLUE,"rotation":0}
     axis={"color":AXIS,"width":.75}
     width,height=4320000/9525,2880000/9525
     for config,sources,spec in pairs:
@@ -295,8 +311,8 @@ def native_charts(book,pairs,columns,fmt,version):
         ws.write_column(1,0,labels,fmt["text"])
         ws.write_column(1,count+1,sparse,fmt["text"])
         states={"actual":"实际","nowcast":"即时估计","forecast":"预测","conditional":"条件规格"}
-        status_labels=[("历史AI估计" if ai and phase=="actual" else states[phase])
-                       for ai,phase in zip(spec["ai_estimates"],spec["states"])]
+        status_labels=[detail or ("历史AI估计" if ai and phase=="actual" else states[phase])
+                       for ai,phase,detail in zip(spec["ai_estimates"],spec["states"],spec["status_notes"])]
         ws.write_column(1,state_col,status_labels,fmt["text"])
         ws.merge_range(0,chart_col,0,chart_col+7,
                        f"{spec['id']} · 模型数据版 {version} · 绘图数据与本页联动",fmt["notice"])
@@ -386,7 +402,7 @@ def native_charts(book,pairs,columns,fmt,version):
                     "marker":{"type":"circle","size":3,"fill":{"color":c["color"]},"border":{"none":True}}})
                 continue
             if c["kind"]=="column":
-                points=[{} if state=="actual" else {"fill":{"color":c["color"],"transparency":38},"border":{"none":True}}
+                points=[{} if state=="actual" or spec["saturated_columns"] else {"fill":{"color":c["color"],"transparency":38},"border":{"none":True}}
                         for state in spec["states"]]
                 chart.add_series({**opt,"fill":{"color":c["color"]},"border":{"none":True},"points":points,"gap":45,"overlap":100})
                 continue
@@ -467,8 +483,8 @@ def native_charts(book,pairs,columns,fmt,version):
         chart.show_na_as_empty_cell()
         chart.set_chartarea({"border":{"none":True},"fill":{"color":"white"}})
         chart.set_plotarea({"border":{"none":True},"fill":{"color":"white"},
-                           "layout":{"x":.145,"y":.245,"width":.822,"height":.677}})
-        chart.set_title({"name":spec["title"],"name_font":{"name":FONT,"size":9.6,"color":BLUE,"bold":False}})
+                           "layout":{"x":.18,"y":.37 if count>=5 else .31,"width":.785,"height":.53 if count>=5 else .59}})
+        chart.set_title({"name":spec["title"],"name_font":{"name":FONT,"size":17,"color":BLUE,"bold":False}})
         chart.set_legend({"position":"top","font":font,"delete_series":legend_hidden})
         x_axis={
             "text_axis":not response,"position_axis":"between" if stack else "on_tick","label_position":"low",
@@ -603,6 +619,8 @@ def load_inputs(directory):
         "ai_wealth_basket_coverage.csv":"居民AI股票篮子",
         "ai_wealth_mechanism_quarterly.csv":"财富金额传导季度",
         "ai_wealth_mechanism_annual.csv":"财富金额传导年度",
+        "ai_wealth_history_charts.csv":"股票财富连续传导",
+        "ai_wealth_history_basket_weights.csv":"AI篮子季度权重",
     }
     for file,key in r2_inputs.items():
         tables[key]=read_csv(directory/file)
@@ -622,38 +640,20 @@ def load_inputs(directory):
         group[f"level_{row['year']}_{stock}"]=row["gdp_level_diff_pct"]
     tables["AI压力曲线"]=sorted(pressure.values(),key=lambda row:float(row["investment_growth"]))
 
-    labels={
-        "center":"中心","wealth_low":"财富低","wealth_high":"财富高",
-        "earlier_fit":"早期趋势","later_fit":"近期趋势","unscaled_project_pipeline":"原始管线",
-        "feedback_weak":"反馈弱","feedback_strong":"反馈强",
-    }
-    by_spec={}
-    for row in tables["AI全模型联动敏感性"]:
-        if row["year"]!="2027" or row["scenario"] not in ("W","IW"):
-            continue
-        spec=row["specification"]
-        if spec not in labels and "trend" in spec:
-            suffix=spec.split("_")[-1]
-            suffixes={"low":"下界","high":"上界","short":"短窗","long":"长窗",
-                      "pre":"前窗","ex":"剔除","early":"早段","late":"晚段"}
-            labels[spec]="趋势"+suffixes.get(suffix,"替代")
-        group=by_spec.setdefault(spec,{"display":labels.get(spec,spec),"status":"conditional"})
-        group[row["scenario"]]=row["gdp_growth_diff_pp"]
-    tables["GDP敏感性绘图"]=list(by_spec.values())
     source_links=list(dict.fromkeys((r["institution"],r["vintage_date"],r["source_url"]) for r in external if r.get("source_url")))
     return tables,source_links,core
 
 
 def make_panels(tables, pressure_note):
-    growth=Curve("GDP增速",BLUE,"gdp_qoq_saar_pct")
+    growth=Curve("GDP增速",GDP_BLUE,"gdp_qoq_saar_pct")
     def c(key,name,color):
         return Curve(name,color,key,"column")
     def l(key,name,color):
         return Curve(name,color,key)
     def ai_stack(total):
         return (
-            c("ai_direct_pp","AI投资净额估计",RED),c("ai_wealth_pp","AI财富估计",CYAN),
-            c("non_ai_pp","非AI余项",PALE),total,
+            c("ai_direct_pp","AI投资净额估计",AI_CAPEX),c("ai_wealth_pp","AI财富估计",AI_WEALTH),
+            c("non_ai_pp","非AI余项",NON_AI),total,
         )
     def shock(suffix):
         return (
@@ -667,29 +667,43 @@ def make_panels(tables, pressure_note):
               ai_stack(growth),
               "投资为扣除对应进口后的净贡献，财富为模型估计。非AI为核算余项。三项柱的代数和等于GDP环比折年增长。",mode="stack"),
         Panel("G03b","AI与GDP增长","AI与非AI的年度增长贡献","百分点/%","AI年度贡献桥","year",
-              ai_stack(l("gdp_calendar_pct","GDP增速",BLUE)),
+              ai_stack(l("gdp_calendar_pct","GDP增速",GDP_BLUE)),
               "日历年实际GDP增长。贡献按同一季度水平路径累计并包含跨年结转。采用AI贡献可靠年份，起点之前保留缺失。",mode="stack"),
         Panel("G07a","投资降速与净拉动","美国AI投资规模（季调折年）","十亿美元","AI季度贡献桥","quarter",(
             l("ai_real_bn","实际投资（2017价）",BLUE),l("ai_nominal_bn","名义投资",RED),
         ),"美国境内固定资本形成的研究估计。两条线均为季调折年。实际以2017年美元计。名义以当期美元计。",measures=True),
         Panel("G07c","投资降速与净拉动","AI投资与财富的净拉动",UA,"AI季度贡献桥","quarter",(
-            l("ai_direct_pp","AI投资净额估计",RED),l("ai_wealth_pp","AI财富估计",CYAN),l("ai_total_pp","AI合计",DARK),
-        ),"累计前各项为当季实际GDP环比折年贡献，与投资规模采用同一季度时间轴。"),
+            c("ai_direct_pp","AI投资净额估计",AI_CAPEX),c("ai_wealth_pp","AI财富估计",AI_WEALTH),
+            l("ai_total_pp","AI合计",GDP_BLUE),
+        ),"柱项为当季实际GDP环比折年贡献。正负项分别堆叠，合计线等于两项有符号贡献之和。",mode="stack",zoom=True),
         Panel("G07b","投资降速与净拉动","美国AI投资的季度同比",UP,"AI季度贡献桥","quarter",(
             l("ai_real_yoy_pct","实际投资",BLUE),l("ai_nominal_yoy_pct","名义投资",RED),
         ),"同比按同一价格口径的季度水平相除。同比缺失表示对照季度资料不足。",measures=True),
-        Panel("G09a","投资与财富如何传导","AI投资毛贡献与进口抵消",UA,"投资金额传导季度","quarter",(
+        Panel("G09a","投资如何影响GDP","AI投资毛贡献与进口抵消",UA,"投资金额传导季度","quarter",(
             c("ai_investment_gross_pp","投资毛贡献",BLUE),c("ai_import_pp","进口抵消",CYAN),
-            l("ai_direct_pp","国内净贡献",RED),
+            l("ai_direct_pp","AI投资净额估计",AI_CAPEX),
         ),"同季度AI相关投资毛贡献加有符号进口抵消等于净国内贡献。毛投入和进口都来自同一GDP模型。",mode="stack"),
-        Panel("G09d","投资与财富如何传导","投资放缓与进口减少（季调折年）","十亿美元","投资冲击金额季度","quarter",(
+        Panel("G09d","投资如何影响GDP","投资放缓与进口减少（季调折年）","十亿美元","投资冲击金额季度","quarter",(
             l("ai_investment_loss_saar_bn","少投",RED),l("ai_import_saving_saar_bn","进口减少",CYAN),
             l("ai_domestic_loss_saar_bn","国内净量减少",BLUE),
         ),"I情景相对B的当季实际金额，按季调折年列示。投资减少额减去相关进口减少额是国内净量减少额。"),
-        Panel("G09b","投资与财富如何传导","居民AI股票篮子财富缺口","万亿美元","财富金额传导季度","quarter",(
+        Panel("G12a","股市上涨及财富传导","股市与AI股票篮子的累计涨幅","2022Q1=100","股票财富连续传导","quarter",(
+            l("sp500_price_index","标普500价格",GDP_BLUE),l("ai_basket_price_index","AI篮子价格估计",AI_WEALTH),
+        ),"两条线以2022Q1为100。使用价格，不计分红。标普历史为实际行情；八家公司季初市值权重用于重建AI篮子。只有AI篮子延伸为现有预测假设。"),
+        Panel("G12b","股市上涨及财富传导","股价重估形成的居民AI财富","十亿美元（2017价）","股票财富连续传导","quarter",(
+            l("wealth_ai_effective_real_bn","实际AI财富增值",AI_WEALTH),
+        ),"居民AI归因的股价重估经持久及暂时成分处理后折为2017年价，展示模型累计有效财富存量。持有市场值、净买入、股息及其他交易不进入该序列。"),
+        Panel("G12c","股市上涨及财富传导","股票财富支持的消费（季调折年）","十亿美元（2017价）","股票财富连续传导","quarter",(
+            l("wealth_ai_pce_real_saar_bn","扣除进口前",AI_WEALTH),
+            l("wealth_ai_pce_domestic_saar_bn","扣除进口后",GDP_BLUE),
+        ),"2017年价、季调折年。六季度传导与1.5%年度股票财富消费倾向沿用已审模型。扣除进口的消费是国内贡献部分，两线不相加。负值表示消费减少。"),
+        Panel("G12d","股市上涨及财富传导","AI股票财富对GDP增长的拉动",UA,"股票财富连续传导","quarter",(
+            l("wealth_ai_gdp_growth_pp","AI财富估计",AI_WEALTH),
+        ),"单位为实际GDP季度环比折年增速贡献的百分点。逐季等于G03、G07c和季度AI贡献桥。"),
+        Panel("G09b","居民财富回撤","居民AI股票篮子财富缺口","万亿美元","财富金额传导季度","quarter",(
             l("wealth_gap_nominal_trn","名义缺口",BLUE),l("wealth_gap_real_trn","实际缺口（2017价）",RED),
         ),"W情景覆盖美国居民直接及穿透持有的八家公司股票。实际按价格平减。财富属于存量，金额为相对基准的正向缺口。"),
-        Panel("G09c","投资与财富如何传导","财富回撤后的减少额（季调折年）","十亿美元（2017价）","财富金额传导季度","quarter",(
+        Panel("G09c","居民财富回撤","财富回撤后的减少额（季调折年）","十亿美元（2017价）","财富金额传导季度","quarter",(
             l("wealth_full_pce_loss_saar_bn","完全传导消费减少",GRAY),l("wealth_real_pce_loss_saar_bn","消费减少",BLUE),
             l("wealth_domestic_pce_loss_saar_bn","国内消费减少",CYAN),l("gdp_level_loss_saar_bn","GDP减少",RED),
         ),"正值为相对B的消费或GDP减少额。季度流量采用2017年价格，按季调折年。完全传导线用于比较时滞，前三条不应相加。"),
@@ -701,9 +715,6 @@ def make_panels(tables, pressure_note):
             l("level_2029_0","篮子回撤0%",BLUE),l("level_2029_10","回撤10%",CYAN),
             l("level_2029_20","回撤20%",RED),l("level_2029_30","回撤30%",DARK),
         ),"横轴为2027年AI实际投资增速。纵轴为2029全年GDP平均水平相对B的百分比差。",mode="response"),
-        Panel("G11a","压力测试与增长后果","联动参数对2027年增速差的影响",UA,"GDP敏感性绘图","display",(
-            Curve("W 股票回撤",CYAN,"W","point"),Curve("IW 联合冲击",DARK,"IW","point"),
-        ),"横轴是分别跑入同一GDP模型的联合条件规格。W和IW均与该规格自己的B基准比较。条件范围无概率含义。"),
         Panel("G08e","增长与水平","额外AI冲击的季度GDP水平差",UP,"AI条件季度图数据","quarter",shock("level_difference"),
               conditional+"各路径实际GDP季度水平相对B的差。"),
         Panel("G08f","增长与水平","额外AI冲击的全年GDP水平差",UP,"AI条件年度图数据","year",shock("level_difference"),
@@ -719,7 +730,7 @@ def make_panels(tables, pressure_note):
         Panel("G01","预测与外部对照","美国实际GDP季度增长",UP,"季度基准","quarter",(growth,),
               "实际GDP环比折年率。阴影为修订历史滚动回测得到的误差幅度带。概率覆盖率尚未校准。最后实际与当前季分开显示。",
               band=("hist_error_band_lower_pct","hist_error_band_upper_pct","历史误差幅度带"),zoom=True),
-        Panel("G02","预测与外部对照","支出法季度增长贡献","百分点/%","季度基准","quarter",(
+        Panel("G02","AI与GDP增长","支出法季度增长贡献","百分点/%","季度基准","quarter",(
             c("pce_pp","消费",RED),c("fixed_pp","固定投资",CYAN),c("inventory_pp","库存",PALE),
             c("government_pp","政府",DARK),c("net_exports_pp","净出口",GRAY),
             c("chain_residual_pp","链式余差",PINK),growth,
@@ -744,8 +755,9 @@ def make_panels(tables, pressure_note):
             l("gdp_calendar_pct","日历年",BLUE),l("gdp_q4q4_pct","Q4/Q4",RED),
         ),"日历年使用四季平均。Q4/Q4只比较第四季度。历史从2010年开始。"),
     ]
-    order=("G03","G03b","G07a","G07c","G07b","G09a","G09d","G09b","G09c","G10a","G10b","G11a",
-           "G08b","G08e","G08d","G08f","G01","G02","G04","G05a","G05b","G05c","G06a","G06b","G08a","G08c")
+    order=("G03","G02","G03b","G07a","G07c","G07b","G09a","G09d",
+           "G12a","G12b","G12c","G12d","G09b","G09c","G10a","G10b",
+           "G08b","G08e","G08d","G08f","G01","G04","G05a","G05b","G05c","G06a","G06b","G08a","G08c")
     panels.sort(key=lambda panel:order.index(panel.id))
     pairs=[]
     for panel in panels:
@@ -804,8 +816,8 @@ body.single article{max-width:790px}
 article{background:#fff;border:1px solid #dbe3ed;border-radius:5px;padding:7px 6px;min-width:0}
 article .actions{margin:4px 9px}
 svg[data-report-chart]{width:100%;display:block;background:#fff;font-family:Arial,"Microsoft YaHei","Noto Sans CJK SC","PingFang SC",sans-serif;font-variant-numeric:tabular-nums}
-svg[data-report-chart] text{fill:#003296;font-size:14.11px;font-weight:400}
-svg[data-report-chart] [data-chart-role=title]{font-size:16.93px;font-weight:400}
+svg[data-report-chart] text{fill:#003296;font-size:14pt;font-weight:400}
+svg[data-report-chart] [data-chart-role=title]{font-size:17pt;font-weight:400}
 svg[data-report-chart] [data-chart-role=axis],svg[data-report-chart] [data-chart-role=tick]{stroke:#5B9BD5;stroke-width:1.32;fill:none}
 button{font:inherit;font-size:13px;color:#003296;background:#fff;border:1px solid #abc0d6;border-radius:4px;padding:6px 10px;cursor:pointer}
 select{font:inherit;font-size:13px;color:#003296;background:#fff;border:1px solid #abc0d6;border-radius:4px;padding:5px}
@@ -852,7 +864,7 @@ def summary_table(title, columns, data, signed=()):
             f'<thead><tr>{header}</tr></thead><tbody>{"".join(lines)}</tbody></table></div>')
 
 
-def amount_tables(tables):
+def amount_tables(tables,group):
     schemas=(
         ("investment-bridge-year","投资降速金额桥","投资金额传导年度",(
             ("基准实际增速（%）","base_ai_investment_growth_pct"),("降速后实际增速（%）","scenario_ai_investment_growth_pct"),
@@ -870,6 +882,8 @@ def amount_tables(tables):
     )
     blocks=[]
     for identifier,title,source,columns in schemas:
+        if (group=="投资如何影响GDP") != (identifier=="investment-bridge-year"):
+            continue
         rows=[row for row in tables[source] if "2027"<=row["year"]<="2029"]
         options="".join(f'<option>{row["year"]}</option>' for row in rows)
         panels="".join(
@@ -891,7 +905,7 @@ def amount_tables(tables):
         f'1.5%年度消费倾向对应{float(w1["wealth_full_pce_loss_saar_bn"]):.2f}十亿美元的完全传导年率。'
         '消费按六季度分步传导，全年实际消费与GDP差见下表。'
     )
-    return f'<div class="analysis-block"><p>{source}</p></div>'+"".join(blocks)
+    return (f'<div class="analysis-block"><p>{source}</p></div>' if group=="居民财富回撤" else "")+"".join(blocks)
 
 
 def pressure_path_note(directory):
@@ -976,7 +990,8 @@ def key_outlook(tables):
 
 
 def write_gallery(pairs,quarterly,ai_downloads,target,version,links,tables,pressure_note):
-    groups=("AI与GDP增长","投资降速与净拉动","投资与财富如何传导","压力测试与增长后果","增长与水平","预测与外部对照","补充情景")
+    groups=("AI与GDP增长","投资降速与净拉动","投资如何影响GDP","股市上涨及财富传导","居民财富回撤",
+            "压力测试与增长后果","增长与水平","预测与外部对照","补充情景")
     nav="".join(f'<a href="#group-{i}">{group}</a>' for i,group in enumerate(groups))
     sections=[]
     for i,group in enumerate(groups):
@@ -1001,8 +1016,8 @@ def write_gallery(pairs,quarterly,ai_downloads,target,version,links,tables,press
             )
             summary=summary_table("年度核算贡献及变化（百分点；2026含Q4即时估计）",columns,annual,
                                  tuple(k for _,k in columns if k.startswith("yoy_change_")))
-        if group=="投资与财富如何传导":
-            summary=amount_tables(tables)
+        if group in ("投资如何影响GDP","居民财富回撤"):
+            summary=amount_tables(tables,group)
         if group=="压力测试与增长后果":
             summary=stress_table(pressure_note)+sensitivity_summary(tables)
         if group=="增长与水平":
@@ -1042,8 +1057,11 @@ def write_gallery(pairs,quarterly,ai_downloads,target,version,links,tables,press
         '<span id="status" role="status"></span></div></div></header>'
         f'<main>{key_outlook(tables)}{"".join(sections)}<section class="sources" id="sources"><h2>资料与口径</h2>'
         f'<p>资料截至2026-12-05（北京时间）。模型数据版 {escape(version)}。</p>'
+        '<p>股市与财富四图的价格来源、季度权重及消费口径随 <a href="../data/AI_WEALTH_HISTORY_CHARTS.md">连续序列方法</a> 提供。'
+        '标普行情来自 <a href="https://fred.stlouisfed.org/series/SP500">FRED SP500</a>。'
+        'AI篮子采用拆股调整价格和季初市值权重。历史财富传导为研究估计。</p>'
         '<p>已公布时期为实线，当前季即时估计及未来预测为虚线。实线和虚线接续于最近可比实际值。'
-        '浅色柱表示即时估计与预测。预测区间的统计限制和条件情景口径见研究说明。主季度下载包含基准及广义情景，AI数据包另含年度和单项条件对照。</p>'
+        '浅色柱仅用于支出分解的即时估计与预测。AI分解用边界及虚线区分时点。预测区间的统计限制和条件情景口径见研究说明。主季度下载包含基准及广义情景，AI数据包另含年度和单项条件对照。</p>'
         f'<ul>{notes}</ul><h3>官方发布</h3><ul>{source_notes}</ul></section></main><footer></footer>'
         f'<script id="chart-data" type="application/json">{payload}</script>'
         f'<script>{GALLERY_JS.read_text(encoding="utf-8")}</script></body></html>',encoding="utf-8",
@@ -1058,7 +1076,8 @@ def main(directory,out):
     for file in ("quarterly.csv","annual.csv","external.csv","quarterly_ai_bridge.csv","annual_ai_bridge.csv",
                  "ai_shock_quarterly.csv","ai_shock_annual.csv","ai_stress_annual.csv","ai_gdp_sensitivity.csv",
                  "ai_investment_mechanism_quarterly.csv","ai_investment_mechanism_annual.csv",
-                 "ai_wealth_mechanism_quarterly.csv","ai_wealth_mechanism_annual.csv"):
+                 "ai_wealth_mechanism_quarterly.csv","ai_wealth_mechanism_annual.csv",
+                 "ai_wealth_history_charts.csv","ai_wealth_history_basket_weights.csv"):
         digest.update((directory/file).read_bytes())
     version=digest.hexdigest()[:14]
     out.mkdir(parents=True,exist_ok=True)
@@ -1074,7 +1093,8 @@ def main(directory,out):
     ai_files=("quarterly_ai_bridge.csv","annual_ai_bridge.csv","ai_shock_quarterly.csv","ai_shock_annual.csv",
               "ai_stress_annual.csv","ai_gdp_sensitivity.csv","ai_investment_mechanism_quarterly.csv",
               "ai_investment_mechanism_annual.csv","ai_investment_shock_mechanism_quarterly.csv",
-              "ai_wealth_mechanism_quarterly.csv","ai_wealth_mechanism_annual.csv","ai_wealth_basket_coverage.csv")
+              "ai_wealth_mechanism_quarterly.csv","ai_wealth_mechanism_annual.csv","ai_wealth_basket_coverage.csv","ai_wealth_history_charts.csv",
+              "ai_wealth_history_basket_weights.csv")
     ai_downloads={name:(directory/name).read_text(encoding="utf-8-sig") for name in ai_files}
     write_gallery(panels,csv_text,ai_downloads,out/f"{TITLE}_图集.html",version,links,tables,pressure_note)
 

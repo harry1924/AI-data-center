@@ -22,7 +22,7 @@ from playwright.sync_api import sync_playwright
 ROOT = Path(__file__).resolve().parents[1]
 ORIGINAL = {"G01","G02","G03","G04","G05a","G05b","G05c","G06a","G06b"}
 CHARTS = ORIGINAL | {"G03b","G07a","G07b","G07c","G08a","G08b","G08c","G08d","G08e","G08f",
-                     "G09a","G09b","G09c","G09d","G10a","G10b","G11a"}
+                     "G09a","G09b","G09c","G09d","G10a","G10b","G12a","G12b","G12c","G12d"}
 SEAMS = {"G01","G02","G03","G03b","G04","G05a","G06a","G06b","G07a","G07b","G07c"}
 
 
@@ -30,6 +30,7 @@ def inspect_workbook(file,gallery):
     parsed=load_workbook(file)
     chart_sheets={ws.title for ws in parsed if ws._charts}
     assert chart_sheets==CHARTS, chart_sheets
+    assert [ws.title for ws in parsed if ws._charts][:3]==["G03","G02","G03b"]
     for ws in parsed:
         assert ws.sheet_view.zoomScale==100 and ws.sheet_view.showGridLines is False, ws.title
     with ZipFile(file) as package:
@@ -56,9 +57,13 @@ def inspect_workbook(file,gallery):
                 assert axis_formats[0].get("formatCode") in ("0","0.0"),name
             if source in ("G10a","G10b"):
                 assert types==["scatterChart"],types
-            if source in ("G02","G03","G03b","G09a"):
+            if source in ("G02","G03","G03b","G07c","G09a"):
                 assert types==["barChart","lineChart"],types
                 assert root.xpath('//*[local-name()="grouping"]/@val')[0]=="stacked",name
+            if source in ("G03","G03b","G07c"):
+                bar_colors=root.xpath('//*[local-name()="barChart"]/*[local-name()="ser"]/*[local-name()="spPr"]/*[local-name()="solidFill"]/*[local-name()="srgbClr"]/@val')
+                assert bar_colors==["D55E00","7B2CBF"]+(["B7BDC8"] if source!="G07c" else []),bar_colors
+                assert not root.xpath('//*[local-name()="barChart"]//*[local-name()="alpha"]'),name
         for name in package.namelist():
             if not name.startswith("xl/drawings/drawing") or not name.endswith(".xml"):
                 continue
@@ -75,6 +80,13 @@ def inspect_workbook(file,gallery):
     assert any(cell.data_type=="e" and cell.value=="#N/A" for row in cached["G05a"].iter_rows() for cell in row)
     dom=html.fromstring(gallery.read_text(encoding="utf-8"))
     payload=json.loads(dom.xpath('//script[@id="chart-data"]')[0].text)
+    assert [plot["id"] for plot in payload["figures"][:3]]==["G03","G02","G03b"]
+    history={plot["id"]:plot for plot in payload["figures"]}
+    def series(fig,key):
+        return next(series["values"] for series in history[fig]["series"] if series["key"]==key)
+    assert series("G03","ai_wealth_pp")==series("G07c","ai_wealth_pp")==series("G12d","wealth_ai_gdp_growth_pp")
+    assert series("G12a","sp500_price_index")[20:]==[None]*12
+    assert set(history["G12a"]["labels"])==set(history["G12d"]["labels"]) and len(history["G12a"]["labels"])==32
     checked=0
     for plot in payload["figures"]:
         ws=cached[plot["id"]]
@@ -130,14 +142,31 @@ def browser_checks(file,data_file,zip_file,chromium):
               return {id:card.id,clipped,title:getComputedStyle(title).fontSize,axis:getComputedStyle(axis).stroke};
             })""")
             assert {f["id"] for f in figures}==CHARTS
-            assert all(f["title"]=="16.93px" and f["axis"]=="rgb(91, 155, 213)" and not f["clipped"] for f in figures),figures
+            assert all(f["title"]=="22.6667px" and f["axis"]=="rgb(91, 155, 213)" and not f["clipped"] for f in figures),figures
             assert page.locator('#G01 polygon[data-series="interval"]').count()>0
             assert page.locator('#G01 path[stroke-dasharray="8 4"]').count()>0
             assert page.locator('#G01 [data-chart-role=forecast-boundary]').count()==2
             assert '2026Q4即时估计' in page.locator("#G03").inner_text()
             assert '2027Q1预测' in page.locator("#G03").inner_text()
             assert any('历史AI研究估计' in text for text in page.locator("#G07a title").all_text_contents())
-            assert page.locator("article").first.get_attribute("id")=="G03"
+            assert page.locator("article").evaluate_all("els => els.slice(0,3).map(el=>el.id)")==["G03","G02","G03b"]
+            assert page.locator("#G11a").count()==0
+            for chart in ("G03","G03b","G07c"):
+                for key,color in (("ai_direct_pp","#D55E00"),("ai_wealth_pp","#7B2CBF")):
+                    bars=page.locator(f'#{chart} rect[data-series="{key}"]')
+                    assert bars.count()>0
+                    assert bars.evaluate_all("els=>els.every(el=>el.getAttribute('fill-opacity')==='1')")
+                    assert bars.first.get_attribute("fill")==color
+            bounds=[page.locator(f'#G12{suffix} [data-chart-role="axis"]').first.get_attribute('x1')
+                    for suffix in "abcd"]
+            assert len(set(bounds))==1,bounds
+            assert any("标普为实际行情" in val for val in page.locator("#G12a title").all_text_contents())
+            assert any("历史财富传导为研究估计" in val for val in page.locator("#G12b title").all_text_contents())
+            zoom=page.locator("#G07c [data-focus]")
+            zoom.click()
+            assert page.locator('#G07c rect[aria-hidden="true"]').count()==16
+            zoom.click()
+            assert page.locator('#G07c rect[aria-hidden="true"]').count()==32
             for chart in ("G02","G03","G03b"):
                 assert page.locator(f"#{chart} rect[data-series]").count()>0
                 key="gdp_calendar_pct" if chart=="G03b" else "gdp_qoq_saar_pct"
@@ -199,7 +228,7 @@ def browser_checks(file,data_file,zip_file,chromium):
             with page.expect_download() as ai_zip:
                 page.locator("#ai-csv").click()
             with ZipFile(ai_zip.value.path()) as ai_tables:
-                assert ai_tables.testzip() is None and len(ai_tables.namelist())==12
+                assert ai_tables.testzip() is None and len(ai_tables.namelist())==14
                 for raw_file in ai_tables.namelist():
                     assert ai_tables.read(raw_file).decode("utf-8-sig")==data_file.with_name(raw_file).read_text(encoding="utf-8-sig")
             with page.expect_download() as all_items:

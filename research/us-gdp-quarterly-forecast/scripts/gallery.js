@@ -3,7 +3,7 @@ const payload = JSON.parse(document.getElementById('chart-data').textContent);
 const namespace = 'http://www.w3.org/2000/svg';
 const fontFamily = 'Arial,"Microsoft YaHei","Noto Sans CJK SC","PingFang SC",sans-serif';
 const ctxMeasure = document.createElement('canvas').getContext('2d');
-ctxMeasure.font = `14.11px ${fontFamily}`;
+ctxMeasure.font = `14pt ${fontFamily}`;
 
 function element(parent, tag, attrs, content) {
   const node = document.createElementNS(namespace, tag);
@@ -49,7 +49,8 @@ function visibleSpec(spec, compact) {
   if (!compact) return spec;
   const start=spec.labels.findIndex(x=>x>='2026Q1');
   const labels=spec.labels.slice(start);
-  return {...spec,labels,states:spec.states.slice(start),ai_estimates:spec.ai_estimates.slice(start),ticks:chooseTicks(labels.length,4),
+  return {...spec,labels,states:spec.states.slice(start),ai_estimates:spec.ai_estimates.slice(start),
+    status_notes:spec.status_notes.slice(start),ticks:chooseTicks(labels.length,4),
     series:spec.series.map(s=>({...s,values:s.values.slice(start)})),
     band:spec.band?{...spec.band,low:spec.band.low.slice(start),high:spec.band.high.slice(start)}:null};
 }
@@ -67,35 +68,48 @@ function makeSVG(base, compact=false, measure='both') {
   const line=(x1,y1,x2,y2,role,attrs={})=>
     element(svg,'line',{x1,y1,x2,y2,'data-chart-role':role,...attrs});
   element(svg,'rect',{width:600,height:400,fill:'#FFFFFF'});
-  text(300,19,spec.title,'title','middle');
+  text(300,23,spec.title,'title','middle');
 
   const legend=[
     ...spec.series,
     ...(spec.band?[{...spec.band,kind:'band'}]:[]),
     ...(spec.id==='G01'?[{label:'即时估计及预测',kind:'dash',color:'#003296'}]:[]),
   ];
-  const widths=legend.map(s=>29+ctxMeasure.measureText(s.label).width+11);
-  let cursor=(600-widths.reduce((a,b)=>a+b,0)+11)/2;
-  for (let i=0;i<legend.length;i++) {
-    const s=legend[i];
-    if (s.kind==='column'||s.kind==='band') {
-      element(svg,'rect',{x:cursor,y:36,width:19,height:9,fill:s.color});
-    } else if (s.kind==='point') {
-      element(svg,'circle',{cx:cursor+9,cy:40.5,r:3.5,fill:s.color});
-    } else {
-      line(cursor,40, cursor+20,40,'legend',{stroke:s.color,'stroke-width':2.8,
-        'stroke-dasharray':s.kind==='dash'?'7 4':'none'});
+  const legendRows=[];
+  for(const item of legend) {
+    const width=31+ctxMeasure.measureText(item.label).width+13;
+    let row=legendRows.at(-1);
+    if(!row || row.width+width>568) {
+      row={width:0,items:[]};
+      legendRows.push(row);
     }
-    text(cursor+25,45,s.label,'legend');
-    cursor+=widths[i];
+    row.items.push({item,width});
+    row.width+=width;
   }
+  legendRows.forEach((row,index)=>{
+    let cursor=(600-row.width+13)/2;
+    const y=45+22*index;
+    for(const {item:s,width} of row.items) {
+      if (s.kind==='column'||s.kind==='band') {
+        element(svg,'rect',{x:cursor,y:y-4,width:19,height:9,fill:s.color});
+      } else if (s.kind==='point') {
+        element(svg,'circle',{cx:cursor+9,cy:y+.5,r:3.5,fill:s.color});
+      } else {
+        line(cursor,y,cursor+20,y,'legend',{stroke:s.color,'stroke-width':2.8,
+          'stroke-dasharray':s.kind==='dash'?'7 4':'none'});
+      }
+      text(cursor+25,y+5,s.label,'legend');
+      cursor+=width;
+    }
+  });
   const scale=axisRange(spec);
   const tickLabels=scale.ticks.map(t=>t.toFixed(scale.digits));
   const maxTick=Math.max(...tickLabels.map(x=>ctxMeasure.measureText(x).width));
   const unitWidth=ctxMeasure.measureText(spec.unit).width;
-  const left=Math.max(12+maxTick,9+unitWidth/2+maxTick/2);
+  const wealthTimeline=spec.id.startsWith('G12');
+  const left=wealthTimeline?83:Math.max(12+maxTick,9+unitWidth/2+maxTick/2);
   const response=spec.mode==='response';
-  const top=79, bottom=response?341:371;
+  const top=90+22*Math.max(0,legendRows.length-1), bottom=response?341:367;
   const endpoint=spec.series.some(s=>s.kind==='point'&&s.values.at(-1)!==null);
   const right=endpoint?593:596;
   const padded=spec.mode==='stack';
@@ -128,9 +142,9 @@ function makeSVG(base, compact=false, measure='both') {
     const boundary=xAt(i);
     line(boundary,top,boundary,bottom,'forecast-boundary',{stroke:'#5B9BD5',
       'stroke-width':1.35,'stroke-dasharray':phase==='forecast'?'3 4':'1.2 4'});
-    if (['G03','G01'].includes(spec.id)) {
+    if (['G03','G01','G07c'].includes(spec.id)||wealthTimeline) {
       const tag=`${spec.labels[i]}${startLabels[phase]}`;
-      text(boundary+(phase==='forecast'?4:-4),72,tag,'boundary-label',phase==='forecast'?'start':'end');
+      text(boundary+(phase==='forecast'?4:-4),top-9,tag,'boundary-label',phase==='forecast'?'start':'end');
     }
   });
   if (spec.id==='G10a' && scale.min < 2 && scale.max > 2) {
@@ -139,7 +153,7 @@ function makeSVG(base, compact=false, measure='both') {
   if(scale.min<0 && scale.max>0) line(left,yAt(0),right,yAt(0),'zero',{stroke:'#B4CBE1','stroke-width':1});
   line(left,bottom,right,bottom,'axis');
   line(left,top,left,bottom,'axis');
-  text(Math.max(4+unitWidth/2,left-9-maxTick/2),64,spec.unit,'unit','middle');
+  text(Math.max(4+unitWidth/2,left-9-maxTick/2),top-16,spec.unit,'unit','middle');
   scale.ticks.forEach((value,i)=>{
     const curve=yAt(value);
     line(left-5,curve,left,curve,'tick');
@@ -159,7 +173,7 @@ function makeSVG(base, compact=false, measure='both') {
       const label=period.includes('Q')?(period.endsWith('Q1')?period.slice(0,4):period.slice(2)):period;
       const x=xAt(i), half=ctxMeasure.measureText(label).width/2;
       line(x,bottom,x,bottom+5,'tick');
-      text(Math.min(596-half,Math.max(4+half,x)),spec.labels[0].includes('Q')?394:395,label,'tick-label','middle');
+      text(Math.min(596-half,Math.max(4+half,x)),spec.labels[0].includes('Q')?393:396,label,'tick-label','middle');
     }
   }
   const plus=spec.labels.map(()=>0), minus=spec.labels.map(()=>0);
@@ -171,7 +185,7 @@ function makeSVG(base, compact=false, measure='both') {
         side[i]+=v;
         const after=yAt(side[i]);
         element(svg,'rect',{x:xAt(i)-gap*.34,y:Math.min(after,before),width:gap*.68,height:Math.abs(after-before),
-          fill:s.color,'fill-opacity':spec.states[i]==='actual'?1:.62,'data-series':s.key});
+          fill:s.color,'fill-opacity':spec.states[i]==='actual'||spec.saturated_columns?1:.62,'data-series':s.key});
       });
       continue;
     }
@@ -225,8 +239,8 @@ function makeSVG(base, compact=false, measure='both') {
       width:Math.min(right,xAt(i)+gap/2)-Math.max(left,xAt(i)-gap/2),
       height:bottom-top,fill:'transparent','aria-hidden':'true'});
     const phase=spec.states[i];
-    const state=phase==='actual' && spec.ai_estimates[i] ? '历史AI研究估计' :
-      {'actual':'已公布','nowcast':'即时估计','forecast':'预测','conditional':'条件规格'}[phase];
+    const state=spec.status_notes[i] || (phase==='actual' && spec.ai_estimates[i] ? '历史AI研究估计' :
+      {'actual':'已公布','nowcast':'即时估计','forecast':'预测','conditional':'条件规格'}[phase]);
     const values=spec.series.map(s=>s.values[i]===null?'':`${s.label} ${s.values[i].toFixed(2)}`).filter(Boolean);
     element(column,'title',{},[`${spec.labels[i]} ${state}`,...values].join(' · '));
   }
