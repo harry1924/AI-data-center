@@ -17,7 +17,6 @@ function axisRange(spec) {
   const values = spec.series.flatMap(c=>c.values.filter(v=>v!==null));
   if (!['G10a','G15a','G15b'].includes(spec.id)) values.push(0);
   if (spec.band) values.push(...spec.band.low.filter(x=>x!==null),...spec.band.high.filter(x=>x!==null));
-  if (spec.mode==='waterfall') values.push(...spec.waterfall.flatMap(row=>[row.begin,row.end]));
   if (spec.mode==='stack') {
     const bars = spec.series.filter(s=>s.kind==='column');
     for (let i=0;i<spec.labels.length;i++) {
@@ -81,9 +80,11 @@ function makeSVG(base, compact=false, measure='both') {
   text(300,23,spec.title,'title','middle');
 
   const capexQuarterly=spec.id==='G15b';
+  const dualResponse=spec.mode==='dual_response';
+  const responseDashes=['8 4','none','9 4 2 4'];
   if(capexQuarterly) text(300,46,'图例：2027全年AI实际投资增速','legend','middle');
   const legend=[
-    ...(spec.scopeCaption?[{label:spec.scopeCaption,kind:'scope',color:'#64788B'}]:[]),
+    ...(spec.scopeCaption?[{label:spec.scopeCaption,kind:'scope',color:'#B8BEC6'}]:[]),
     ...spec.series.filter(series=>!['hidden','mirror'].includes(series.kind)),
     ...(spec.band?[{...spec.band,kind:'band'}]:[]),
     ...(spec.id==='G01'?[{label:'即时估计及预测',kind:'dash',color:'#003296'}]:[]),
@@ -114,25 +115,26 @@ function makeSVG(base, compact=false, measure='both') {
         }
       } else {
         line(cursor,y,cursor+20,y,'legend',{stroke:s.color,'stroke-width':2.8,
-          'stroke-dasharray':s.kind==='dash'?'7 4':'none'});
+          'stroke-dasharray':dualResponse?responseDashes[spec.series.indexOf(s)]:(s.kind==='dash'?'7 4':'none')});
       }
       text(cursor+25,y+5,s.label,'legend');
       cursor+=width;
     }
   });
   const dual=spec.mode==='dual';
-  const waterfall=spec.mode==='waterfall';
-  const [scale,scaleRight]=dual?dualAxisRanges(spec):[axisRange(spec),null];
+  const [scale,scaleRight]=dualResponse?spec.y_scales.map(axis=>({
+    ...axis,digits:0,ticks:Array.from({length:1+(axis.max-axis.min)/axis.step},(_,i)=>axis.min+i*axis.step),
+  })):dual?dualAxisRanges(spec):[axisRange(spec),null];
   const tickLabels=scale.ticks.map(t=>t.toFixed(scale.digits));
   const maxTick=Math.max(...tickLabels.map(x=>ctxMeasure.measureText(x).width));
   const unitWidth=ctxMeasure.measureText(spec.unit).width;
   const wealthTimeline=spec.id.startsWith('G12');
   const left=wealthTimeline?83:dual?62:Math.max(12+maxTick,9+unitWidth/2+maxTick/2);
-  const response=spec.mode==='response';
-  const top=(capexQuarterly?114:dual?110:90)+22*Math.max(0,legendRows.length-1), bottom=response?341:capexQuarterly?346:367;
+  const response=spec.mode==='response'||dualResponse;
+  const top=(capexQuarterly?114:dualResponse?94:dual?110:90)+22*Math.max(0,legendRows.length-1), bottom=response?341:capexQuarterly?346:367;
   const endpoint=spec.series.some(s=>s.kind==='point'&&s.values.at(-1)!==null);
-  const right=dual?540:spec.id==='G13c'?589:endpoint?593:596;
-  const padded=spec.mode==='stack'||waterfall||dual;
+  const right=dual||dualResponse?540:spec.id==='G13c'?589:endpoint?593:596;
+  const padded=spec.mode==='stack'||dual;
   const gap=(right-left)/Math.max(1,padded?spec.labels.length:spec.labels.length-1);
   const pressure=response?spec.labels.map(Number):[];
   const [pxMin,pxMax,xStep,xName]=response?(spec.numeric_domain||[
@@ -166,12 +168,14 @@ function makeSVG(base, compact=false, measure='both') {
       'stroke-width':1.35,'stroke-dasharray':phase==='forecast'?'3 4':'1.2 4'});
     if (['G03','G01','G07c'].includes(spec.id)||wealthTimeline||dual) {
       const tag=`${spec.labels[i]}${startLabels[phase]}`;
-      text(boundary+(phase==='forecast'?4:-4),top-9,tag,'boundary-label',phase==='forecast'?'start':'end');
+      const start=phase==='forecast', width=ctxMeasure.measureText(tag).width;
+      const x=start?Math.min(596-width,boundary+4):Math.max(4+width,boundary-4);
+      text(x,top-9,tag,'boundary-label',start?'start':'end');
     }
   });
   if (spec.id==='G15a') {
     const x=xAt(spec.labels.length-1);
-    line(x,top,x,bottom,'capex-baseline',{stroke:'#64788B','stroke-width':1.2,'stroke-dasharray':'4 4'});
+    line(x,top,x,bottom,'capex-baseline',{stroke:'#B8BEC6','stroke-width':1.2,'stroke-dasharray':'4 4'});
     text(x-5,top-8,`基准 ${pressure.at(-1).toFixed(1)}%`,'boundary-label','end');
   }
   if (capexQuarterly) {
@@ -183,10 +187,10 @@ function makeSVG(base, compact=false, measure='both') {
   if (spec.id==='G10a' && scale.min < 2 && scale.max > 2) {
     line(left,yAt(2),right,yAt(2),'threshold',{stroke:'#9E0000','stroke-width':1,'stroke-dasharray':'3 4'});
   }
-  if(scale.min<0 && scale.max>0) line(left,yAt(0),right,yAt(0),'zero',{stroke:'#B4CBE1','stroke-width':1});
-  if(dual) {
+  if(scale.min<0 && scale.max>0) line(left,yAt(0),right,yAt(0),'zero',{stroke:'#B8BEC6','stroke-width':1});
+  if(dual||dualResponse) {
     line(right,top,right,bottom,'axis');
-    text(595,top-31,spec.secondary_unit,'unit','end');
+    text(595,top-(dualResponse?16:31),spec.secondary_unit,'unit','end');
     for(const value of scaleRight.ticks) {
       const yp=yAtRight(value);
       line(right,yp,right+5,yp,'tick');
@@ -218,22 +222,10 @@ function makeSVG(base, compact=false, measure='both') {
       text(Math.min(596-half,Math.max(4+half,x)),capexQuarterly?369:spec.labels[0].includes('Q')?393:396,label,'tick-label','middle');
     }
   }
-  if(waterfall) {
-    const styles={endpoint:'#123B6D',gain:'#00AAEB',drag:'#D55E00'};
-    spec.waterfall.forEach((row,i)=>{
-      const a=yAt(row.begin),b=yAt(row.end);
-      const leftEdge=xAt(i)-gap*.32;
-      element(svg,'rect',{x:leftEdge,y:Math.min(a,b),width:gap*.64,
-        height:Math.max(.45,Math.abs(a-b)),fill:styles[row.category],'data-bridge-step':i});
-      if(i+1<spec.waterfall.length) {
-        line(xAt(i)+gap*.32,b,xAt(i+1)-gap*.32,b,'waterfall-connector',
-          {stroke:'#7187A0','stroke-width':1.15,'stroke-dasharray':'3 3'});
-      }
-      text(xAt(i),Math.max(top+12,Math.min(a,b)-6),row.annotation,'point-label','middle');
-    });
-  }
   const plus=spec.labels.map(()=>0), minus=spec.labels.map(()=>0);
-  for(const s of waterfall?[]:spec.series) {
+  for(const [seriesIndex,s] of spec.series.entries()) {
+    const useRight=dualResponse&&seriesIndex>0;
+    const lineAxis=useRight?yAtRight:yAt;
     if(s.kind==='column') {
       s.values.forEach((v,i)=>{
         if(v===null||v===0) return;
@@ -273,19 +265,20 @@ function makeSVG(base, compact=false, measure='both') {
         continue;
       }
       const dash=['forecast','nowcast'].includes(spec.states[i]);
-      const stop=`${xAt(i).toFixed(2)},${yAt(s.values[i]).toFixed(2)}`;
+      const stop=`${xAt(i).toFixed(2)},${lineAxis(s.values[i]).toFixed(2)}`;
       if(!currentPath||currentPath.dash!==dash) {
-        const start=`${xAt(i-1).toFixed(2)},${yAt(s.values[i-1]).toFixed(2)}`;
+        const start=`${xAt(i-1).toFixed(2)},${lineAxis(s.values[i-1]).toFixed(2)}`;
         currentPath={dash,d:[`M${start}`]};
         paths.push(currentPath);
       }
       currentPath.d.push(`L${stop}`);
     }
     for(const path of paths) element(svg,'path',{d:path.d.join(' '),fill:'none',stroke:s.color,
-      'stroke-width':2.8,'stroke-dasharray':path.dash?'8 4':'none',
-      'stroke-linejoin':'round','data-series':s.key,'data-axis':'left'});
+      'stroke-width':2.8,'stroke-dasharray':dualResponse?responseDashes[seriesIndex]:(path.dash?'8 4':'none'),
+      'stroke-linejoin':'round','data-series':s.key,'data-axis':useRight?'right':'left'});
     if (response) s.values.forEach((v,i)=>{
-      if (v!==null) element(svg,'circle',{cx:xAt(i),cy:yAt(v),r:3.5,fill:s.color,'data-series':s.key});
+      if (v!==null) element(svg,'circle',{cx:xAt(i),cy:lineAxis(v),r:dualResponse?2.5:3.5,
+        fill:s.color,'data-series':s.key,'data-axis':useRight?'right':'left'});
     });
     if (spec.id==='G03b' && s.key==='gdp_calendar_pct') {
       spec.labels.forEach((label,i)=>{
@@ -299,29 +292,54 @@ function makeSVG(base, compact=false, measure='both') {
   if(dual) {
     const selected=spec.labels.indexOf(base.selectedQuarter||'2026Q3');
     if(selected>=0) {
-      const xp=xAt(selected), returning=spec.series.find(s=>s.kind==='line').values[selected];
-      const impact=spec.series.find(s=>s.kind==='column').values[selected];
+      const xp=xAt(selected);
+      const priceSeries=spec.series.find(s=>s.kind==='line'), gdpSeries=spec.series.find(s=>s.kind==='column');
+      const returning=priceSeries.values[selected], impact=gdpSeries.values[selected];
       const sign=(value,digits)=>`${value>0?'+':''}${value.toFixed(digits)}`;
-      line(xp,top,xp,bottom,'selected-quarter',{stroke:'#7187A0','stroke-width':1,'stroke-dasharray':'2 4'});
+      line(xp,top,xp,bottom,'selected-quarter',{stroke:'#5B9BD5','stroke-width':1,'stroke-dasharray':'2 4'});
       if(returning!==null) element(svg,'circle',{cx:xp,cy:yAt(returning),r:4,
-        fill:'#123B6D',stroke:'#FFFFFF','stroke-width':1.1,'data-selected-period':spec.labels[selected]});
+        fill:priceSeries.color,stroke:'#FFFFFF','stroke-width':1.1,'data-selected-period':spec.labels[selected]});
       if(impact!==null) element(svg,'circle',{cx:xp,cy:yAtRight(impact),r:4,
-        fill:'#7B2CBF',stroke:'#FFFFFF','stroke-width':1.1,'data-selected-period':spec.labels[selected]});
+        fill:gdpSeries.color,stroke:'#FFFFFF','stroke-width':1.1,'data-selected-period':spec.labels[selected]});
       if(returning!==null) {
         const label=`股价 ${sign(returning,1)}%`,w=ctxMeasure.measureText(label).width;
-        text(Math.max(4,Math.min(595-w,xp+6)),Math.max(top+15,yAt(returning)-8),label,'point-label','start','#123B6D');
+        text(Math.max(4,Math.min(595-w,xp+6)),Math.max(top+15,yAt(returning)-8),label,'point-label','start',priceSeries.color);
       }
       if(impact!==null) {
         const label=`GDP贡献 ${sign(impact,3)} pp`,w=ctxMeasure.measureText(label).width;
-        text(Math.min(595,Math.max(w+4,xp-7)),Math.min(bottom-6,yAtRight(impact)+17),label,'point-label','end','#7B2CBF');
+        text(Math.min(595,Math.max(w+4,xp-7)),Math.min(bottom-6,yAtRight(impact)+17),label,'point-label','end',gdpSeries.color);
       }
+    }
+  }
+  if(dualResponse) {
+    const selected=pressure.indexOf(Number(base.selectedUSShock??10));
+    if(selected>=0) {
+      const xp=xAt(selected), preferLeft=xp>(left+right)/2;
+      const names=['财富','2027','2028'];
+      const points=spec.series.map((series,i)=>({
+        series,i,value:series.values[selected],yp:(i?yAtRight:yAt)(series.values[selected]),
+      })).filter(point=>point.value!==null).sort((a,b)=>a.yp-b.yp);
+      line(xp,top,xp,bottom,'selected-shock',{stroke:'#5B9BD5','stroke-width':1,'stroke-dasharray':'2 4'});
+      points.forEach(({series,i,yp})=>{
+        element(svg,'circle',{cx:xp,cy:yp,r:6-i,fill:i===0?'#fff':series.color,stroke:series.color,
+          'stroke-width':i===0?2.5:1.4,'data-selected-us-shock':pressure[selected]});
+      });
+      let previous=top-9;
+      points.forEach(({series,i,value,yp},index)=>{
+        const labelY=Math.min(bottom-6-21*(points.length-index-1),Math.max(previous+21,yp+5));
+        previous=labelY;
+        if(Math.abs(labelY-5-yp)>8) line(xp,yp,xp+(preferLeft?-9:9),labelY-5,'selected-leader',
+          {stroke:series.color,'stroke-width':1});
+        text(xp+(preferLeft?-11:11),labelY,`${names[i]} ${displayNumber(value,2,true)}`,
+          'point-label',preferLeft?'end':'start',series.color).dataset.usResponseLabel=series.label;
+      });
     }
   }
   if(spec.id==='G13c') {
     const selected=spec.labels.indexOf(String(base.selectedShock??10));
     if(selected>=0) {
       const xp=xAt(selected);
-      line(xp,top,xp,bottom,'selected-shock',{stroke:'#7187A0','stroke-width':1,'stroke-dasharray':'2 4'});
+      line(xp,top,xp,bottom,'selected-shock',{stroke:'#5B9BD5','stroke-width':1,'stroke-dasharray':'2 4'});
       spec.series.forEach((series,i)=>{
         const v=series.values[selected];
         if(v===null) return;
@@ -339,7 +357,7 @@ function makeSVG(base, compact=false, measure='both') {
     const selected=pressure.indexOf(Number(base.selectedCapex ?? 50));
     const x=xAt(selected);
     const toLeft=x>(left+right)/2;
-    line(x,top,x,bottom,'capex-selected',{stroke:'#9DB2C5','stroke-width':1,'stroke-dasharray':'2 4'});
+    line(x,top,x,bottom,'capex-selected',{stroke:'#5B9BD5','stroke-width':1,'stroke-dasharray':'2 4'});
     spec.series.forEach(series=>{
       const v=series.values[selected], y=yAt(v);
       element(svg,'circle',{cx:x,cy:y,r:5.8,fill:'#fff',stroke:series.color,'stroke-width':2.5,
@@ -349,8 +367,9 @@ function makeSVG(base, compact=false, measure='both') {
     });
   }
   for(let i=0;i<spec.labels.length;i++) {
-    const column=element(svg,'rect',{x:Math.max(left,xAt(i)-gap/2),y:top,
-      width:Math.min(right,xAt(i)+gap/2)-Math.max(left,xAt(i)-gap/2),
+    const from=response&&i>0?(xAt(i-1)+xAt(i))/2:Math.max(left,xAt(i)-gap/2);
+    const to=response&&i+1<spec.labels.length?(xAt(i)+xAt(i+1))/2:Math.min(right,xAt(i)+gap/2);
+    const column=element(svg,'rect',{x:from,y:top,width:to-from,
       height:bottom-top,fill:'transparent','aria-hidden':'true'});
     const phase=spec.states[i];
     const state=spec.status_notes[i] || (phase==='actual' && spec.ai_estimates[i] ? '历史AI研究估计' :
@@ -723,3 +742,30 @@ for (const button of document.querySelectorAll('[data-capex-csv]')) {
   };
 }
 updateCapex();
+
+
+function updateUSWealthResponse() {
+  const choice=Number(document.getElementById('us-wealth-shock').value);
+  const target=document.getElementById('us-wealth-readout');
+  const row=payload.us_wealth.find(item=>Number(item.price_shock_pct)===choice);
+  const spec=payload.figures.find(figure=>figure.id==='G13e');
+  target.replaceChildren();
+  if (!row) { target.textContent='缺测'; return; }
+  const amount=value=>displayNumber(value,2,true);
+  readoutCards(target,[
+    ['美股额外涨跌',displayNumber(choice,0,true)+'%'],
+    ['2027Q1居民名义财富存量差',amount(row.wealth_trillion)+' 万亿美元'],
+    ...[2027,2028].flatMap(year=>[
+      [year+'全年实际消费 · 含进口',amount(row['pce_'+year])+' 十亿美元（2017年价）'],
+      [year+'全年实际消费中的国内部分',amount(row['domestic_'+year])+' 十亿美元（2017年价）'],
+    ]),
+  ]);
+  spec.selectedUSShock=choice;
+  makeSVG(spec);
+}
+
+const usWealthChoice=document.getElementById('us-wealth-shock');
+if (usWealthChoice) {
+  usWealthChoice.onchange=updateUSWealthResponse;
+  updateUSWealthResponse();
+}

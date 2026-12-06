@@ -24,7 +24,7 @@ ROOT = Path(__file__).resolve().parents[1]
 ORIGINAL = {"G01","G02","G03","G04","G05a","G05b","G05c","G06a","G06b"}
 CHARTS = ORIGINAL | {"G03b","G07a","G07b","G07c","G08a","G08b","G08c","G08d","G08e","G08f",
                      "G09a","G09b","G09c","G09d","G10a","G10b","G12a","G12b","G12c","G12d",
-                     "G13a","G13b","G13c","G14","G15a","G15b"}
+                     "G13a","G13b","G13c","G13e","G15a","G15b"}
 SEAMS = {"G01","G02","G03","G03b","G04","G05a","G06a","G06b","G07a","G07b","G07c"}
 
 
@@ -47,9 +47,9 @@ def inspect_workbook(file,gallery):
             sources={ref.split("!",1)[0].strip("'") for ref in refs}
             assert len(sources)==1 and next(iter(sources)) in CHARTS|{"G13d"},(name,sources)
             source=next(iter(sources))
-            if source in ("G13a","G13b"):
+            if source in ("G13a","G13b","G13e"):
                 assert ticks.count("out")>=3 and units==["1","1"],(name,ticks,units)
-                assert root.xpath('//*[local-name()="valAx"]/*[local-name()="axPos"]/@val')==["l","r"],name
+                assert root.xpath('//*[local-name()="valAx"]/*[local-name()="axPos"]/@val')==(["b","l","b","r"] if source=="G13e" else ["l","r"]),name
             else:
                 assert ticks==["out","out"] and units==["1"],(name,ticks,units)
             types=[tag.tag.split("}")[-1] for tag in root.xpath('//*[local-name()="plotArea"]/*') if tag.tag.endswith("Chart")]
@@ -65,14 +65,14 @@ def inspect_workbook(file,gallery):
                 assert types==["scatterChart"],types
             if source in ("G13a","G13b"):
                 assert types==["lineChart","barChart"],types
-            if source=="G14":
-                assert types==["barChart"] and root.xpath('//*[local-name()="grouping"]/@val')==["stacked"],types
+            if source=="G13e":
+                assert types==["scatterChart","scatterChart"],types
             if source in ("G02","G03","G03b","G07c","G09a"):
                 assert types==["barChart","lineChart"],types
                 assert root.xpath('//*[local-name()="grouping"]/@val')[0]=="stacked",name
             if source in ("G03","G03b","G07c"):
                 bar_colors=root.xpath('//*[local-name()="barChart"]/*[local-name()="ser"]/*[local-name()="spPr"]/*[local-name()="solidFill"]/*[local-name()="srgbClr"]/@val')
-                assert bar_colors==["D55E00","7B2CBF"]+(["B7BDC8"] if source!="G07c" else []),bar_colors
+                assert bar_colors==["E65F5F","00AAEB"]+(["B8BEC6"] if source!="G07c" else []),bar_colors
                 assert not root.xpath('//*[local-name()="barChart"]//*[local-name()="alpha"]'),name
         for name in package.namelist():
             if not name.startswith("xl/drawings/drawing") or not name.endswith(".xml"):
@@ -95,9 +95,8 @@ def inspect_workbook(file,gallery):
     def series(fig,key):
         return next(series["values"] for series in history[fig]["series"] if series["key"]==key)
     assert series("G03","ai_wealth_pp")==series("G07c","ai_wealth_pp")==series("G12d","wealth_ai_gdp_growth_pp")==series("G13a","gdp_contribution_pp")
-    q4_bridge=history["G14"]["waterfall"]
-    assert len(q4_bridge)==8 and abs(sum(row["end"]-row["begin"] for row in q4_bridge[1:-1])-
-                                      (q4_bridge[-1]["end"]-q4_bridge[0]["end"]))<1e-9
+    assert "G14" not in history
+    assert [p["id"] for p in payload["figures"] if p["group"]=="涨跌幅与财富效应"]==["G13a","G13e","G13b","G13c"]
     assert series("G12a","sp500_price_index")[20:]==[None]*12
     assert set(history["G12a"]["labels"])==set(history["G12d"]["labels"]) and len(history["G12a"]["labels"])==32
     checked=0
@@ -165,7 +164,7 @@ def browser_checks(file,data_file,zip_file,chromium):
             assert page.locator("article").evaluate_all("els => els.slice(0,3).map(el=>el.id)")==["G03","G02","G03b"]
             assert page.locator("#G11a").count()==0
             for chart in ("G03","G03b","G07c"):
-                for key,color in (("ai_direct_pp","#D55E00"),("ai_wealth_pp","#7B2CBF")):
+                for key,color in (("ai_direct_pp","#E65F5F"),("ai_wealth_pp","#00AAEB")):
                     bars=page.locator(f'#{chart} rect[data-series="{key}"]')
                     assert bars.count()>0
                     assert bars.evaluate_all("els=>els.every(el=>el.getAttribute('fill-opacity')==='1')")
@@ -209,7 +208,13 @@ def browser_checks(file,data_file,zip_file,chromium):
                 expected=min(float(row["cumulative_real_output_diff_bn"]) for row in csv.DictReader(table)
                              if row["year"]=="2029")
             assert f"{expected:.2f}" in page.locator("#stress-matrix").inner_text()
-            assert page.locator("#G14 [data-bridge-step]").count()==8
+            assert page.locator("#G14").count()==0
+            for shock in ("-20","-10","10","20"):
+                page.locator("#us-wealth-shock").select_option(shock)
+                assert page.locator(f'#G13e [data-selected-us-shock="{shock}"]').count()==3
+                assert page.locator('#G13e [data-us-response-label]').count()==3
+                assert "国内" in page.locator("#us-wealth-readout").inner_text()
+            page.locator("#us-wealth-shock").select_option("10")
             for chart in ("G13a","G13b"):
                 assert page.locator(f'#{chart} rect[data-axis="right"]').count()>24
                 assert page.locator(f'#{chart} path[data-axis="left"]').count()>0
@@ -281,7 +286,8 @@ def browser_checks(file,data_file,zip_file,chromium):
             with page.expect_download() as ai_zip:
                 page.locator("#ai-csv").click()
             with ZipFile(ai_zip.value.path()) as ai_tables:
-                assert ai_tables.testzip() is None and len(ai_tables.namelist())==20
+                assert ai_tables.testzip() is None and len(ai_tables.namelist())==21
+                assert "q4_growth_bridge.csv" not in ai_tables.namelist()
                 for raw_file in ai_tables.namelist():
                     assert ai_tables.read(raw_file).decode("utf-8-sig")==data_file.with_name(raw_file).read_text(encoding="utf-8-sig")
             with page.expect_download() as all_items:
