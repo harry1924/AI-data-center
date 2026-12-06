@@ -27,3 +27,5 @@ python rebuild.py
 供审阅者从GitHub下载HTML后离线打开。浏览器本地剪贴板权限因平台而异，PNG下载和批量下载可独立使用。重跑生成CSV、HTML和Excel，高清PNG包从同一HTML的批量按钮导出。完整离线重跑已验证CSV、HTML与Excel可复现。
 
 Excel绘图保留原生可编辑数据。无观测格保留真实#N/A，兼容绘图辅助格在不可画位置留空。正式图形以已测的离线HTML为准。桌面Microsoft Excel渲染未在本环境实测。
+
+[R7 图表配色表](reports/PALETTE_R7.md) · [R7 渲染与冻结验证](qa/r7/)

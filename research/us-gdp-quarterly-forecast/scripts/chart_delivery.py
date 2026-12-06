@@ -29,9 +29,10 @@ DARK = "#9E0000"
 GRAY = "#B8BEC6"
 PINK = "#FAD5D5"
 AXIS = "#5B9BD5"
-AI_CAPEX = RED
-AI_WEALTH = CYAN
-NON_AI = GRAY
+AI_CAPEX = CYAN
+AI_WEALTH = RED
+NON_AI = "#C9F0FF"  # Light blue area support; keep the two AI components saturated.
+SHOCK_LIGHT = "#EB9494"
 GDP_BLUE = BLUE
 HISTORY_STATUS = {
     "historical_price": "标普为实际行情，AI篮子按权重重建",
@@ -57,6 +58,7 @@ class Curve:
     color: str
     key: str
     kind: str = "line"
+    dash: str | None = None
 
 
 @dataclass(frozen=True)
@@ -128,6 +130,11 @@ def build_panel(panel, source):
         {"key":c.key,"color":c.color,"label":c.label,"kind":c.kind,"values":[num(row.get(c.key)) for row in source]}
         for c in panel.curves
     ]
+    for render,curve in zip(series,panel.curves):
+        if curve.dash:
+            render["dash"]=curve.dash
+        if panel.id in ("G03","G03b","G07c") and curve.kind=="line":
+            render["emphasis"]=True
     absent = [c["key"] for c in series if not any(v is not None for v in c["values"])]
     if absent:
         raise ValueError(f"{panel.id} 缺少列 {', '.join(absent)}")
@@ -146,7 +153,7 @@ def build_panel(panel, source):
             raise ValueError(f"{panel.id} 缺少区间")
         if any(a is not None and b is not None and a>b for a,b in zip(lo,hi)):
             raise ValueError(f"{panel.id} 区间端点反向")
-        band = {"label":name,"low":lo,"high":hi,"color":PINK}
+        band = {"label":name,"low":lo,"high":hi,"color":panel.curves[0].color,"opacity":.18}
     step = 8 if panel.period=="quarter" and len(labels)>25 else 4 if panel.period=="quarter" and len(labels)>10 else (
         3 if len(labels)>14 else 2 if len(labels)>10 else 1
     )
@@ -166,7 +173,7 @@ def build_panel(panel, source):
                         for row in source] if panel.id.startswith("G12") else ["当前统计状态："+
                         {"actual":"实际行情与模型估计","nowcast":"即时估计","forecast":"预测","conditional":"反事实条件"}
                         [show_state(row)] for row in source] if panel.mode=="dual" else [""]*len(source),
-        "saturated_columns":panel.id in AI_STACKS,
+        "saturated_columns":panel.id in AI_STACKS or panel.id=="G02",
         "annotation_ai_totals":[num(row.get("ai_total_pp")) for row in source] if panel.id=="G03b" else [],
         "ticks":tick_indices(len(labels),step),"step":step,"note":panel.note,
     }
@@ -449,7 +456,7 @@ def native_charts(book,pairs,columns,fmt,version):
             for a,(tag,col,cached) in enumerate(vectors):
                 opt=options(col,col,cached)
                 opt["name_data"]=[tag]
-                opt.update({"line":{"none":True},"fill":{"none":True} if a<2 else {"color":spec["band"]["color"]}})
+                opt.update({"line":{"none":True},"fill":{"none":True} if a<2 else {"color":spec["band"]["color"],"transparency":100-round(100*spec["band"]["opacity"])}})
                 chart.add_series(opt)
                 if a!=2:
                     legend_hidden.append(a)
@@ -458,6 +465,7 @@ def native_charts(book,pairs,columns,fmt,version):
         for j,c in enumerate(series,1):
             opt=options(j,j,c["values"])
             opt["name_data"]=[legend_labels[j-1]]
+            line_width=2.0 if c.get("emphasis") else 1.55
             if response:
                 if config.id in ("G13c","G13d"):
                     opt["name"] = f"{c['label']}（pp）"
@@ -466,7 +474,9 @@ def native_charts(book,pairs,columns,fmt,version):
                     opt["data_labels"]={"value":True,"position":"above","font":{**font,"color":c["color"]},
                         "custom":[{"value":f"{v:.3f}%"} if float(label)==50 else {"delete":True}
                                   for label,v in zip(labels,c["values"])]}
-                line={"color":c["color"],"width":1.55}
+                line={"color":c["color"],"width":line_width}
+                if dash:=c.get("dash"):
+                    line["dash_type"]=dash
                 if dual_response:
                     opt["y2_axis"]=j>1
                     line["dash_type"]=("dash","solid","dash_dot")[j-1]
@@ -510,8 +520,8 @@ def native_charts(book,pairs,columns,fmt,version):
                     plot_col=auxiliary(f"{c['label']}绘图适用区",c["values"],j)
                     opt=options(j,plot_col,c["values"])
                     opt["name_data"]=[legend_labels[j-1]]
-                main_line.add_series({**opt,"line":{"color":c["color"],"width":1.55,
-                    "dash_type":"dash" if forecast_start==0 else "solid"},"marker":{"type":"none"}})
+                main_line.add_series({**opt,"line":{"color":c["color"],"width":line_width,
+                    "dash_type":c.get("dash") or ("dash" if forecast_start==0 else "solid")},"marker":{"type":"none"}})
                 continue
             current_series=len(chart.series)+len(main_line.series) if main_line is not chart else len(chart.series)
             for k in range(2):
@@ -525,8 +535,8 @@ def native_charts(book,pairs,columns,fmt,version):
                     annotated["data_labels"]={"value":True,"position":"below","font":font,
                          "custom":[{"value":f"{v:.2f}%"} if label in {"2027","2028","2029"} and v is not None else {"delete":True}
                                    for label,v in zip(labels,values)]}
-                main_line.add_series({**info,**annotated,"line":{"color":c["color"],"width":1.55,
-                    "dash_type":"solid" if k==0 else "dash"},"marker":{"type":"none"}})
+                main_line.add_series({**info,**annotated,"line":{"color":c["color"],"width":line_width,
+                    "dash_type":c.get("dash") or ("solid" if k==0 else "dash")},"marker":{"type":"none"}})
             legend_hidden.append(current_series+1)
         if dual_response:
             (low,high,step),(lo2,hi2,step2)=[(axis["min"],axis["max"],axis["step"]) for axis in US_WEALTH_SCALES]
@@ -541,7 +551,7 @@ def native_charts(book,pairs,columns,fmt,version):
             opt=options(col,col,values)
             opt["name_data"]=["2%参照"]
             legend_hidden.append(len(main_line.series))
-            main_line.add_series({**opt,"line":{"color":DARK,"width":.75,"dash_type":"dash"},"marker":{"type":"none"}})
+            main_line.add_series({**opt,"line":{"color":GRAY,"width":.75,"dash_type":"dash"},"marker":{"type":"none"}})
         separators=[i for i,state in enumerate(spec["states"]) if i>0 and state!=spec["states"][i-1]
                     and state in ("nowcast","forecast")]
         if separators:
@@ -881,8 +891,8 @@ def make_panels(tables, pressure_note):
     growth=Curve("GDP增速",GDP_BLUE,"gdp_qoq_saar_pct")
     def c(key,name,color):
         return Curve(name,color,key,"column")
-    def l(key,name,color):
-        return Curve(name,color,key)
+    def l(key,name,color,dash=None):
+        return Curve(name,color,key,dash=dash)
     def ai_stack(total):
         return (
             c("ai_direct_pp","AI投资净额估计",AI_CAPEX),c("ai_wealth_pp","AI财富估计",AI_WEALTH),
@@ -890,8 +900,8 @@ def make_panels(tables, pressure_note):
         )
     def shock(suffix):
         return (
-            l(f"B_{suffix}","B 基准",BLUE),l(f"I_{suffix}","I 投资",RED),
-            l(f"W_{suffix}","W 财富",CYAN),l(f"IW_{suffix}","IW 联合",DARK),
+            l(f"B_{suffix}","B 基准",BLUE),l(f"I_{suffix}","I 投资",AI_CAPEX),
+            l(f"W_{suffix}","W 财富",AI_WEALTH),l(f"IW_{suffix}","IW 联合",DARK),
         )
     conditional=("从共同起点运行同一模型。I的2027年实际AI投资增速较B少10个百分点。"
                  "W的2027Q1 AI股票价格水平较B额外降低20%。IW合并两项路径。")
@@ -913,11 +923,11 @@ def make_panels(tables, pressure_note):
             l("ai_real_yoy_pct","实际投资",BLUE),l("ai_nominal_yoy_pct","名义投资",RED),
         ),"同比按同一价格口径的季度水平相除。同比缺失表示对照季度资料不足。",measures=True),
         Panel("G09a","投资如何影响GDP","AI投资毛贡献与进口抵消",UA,"投资金额传导季度","quarter",(
-            c("ai_investment_gross_pp","投资毛贡献",BLUE),c("ai_import_pp","进口抵消",CYAN),
+            c("ai_investment_gross_pp","投资毛贡献",BLUE),c("ai_import_pp","进口抵消",RED),
             l("ai_direct_pp","AI投资净额估计",AI_CAPEX),
         ),"同季度AI相关投资毛贡献加有符号进口抵消等于净国内贡献。毛投入和进口都来自同一GDP模型。",mode="stack"),
         Panel("G09d","投资如何影响GDP","投资放缓与进口减少（季调折年）","十亿美元","投资冲击金额季度","quarter",(
-            l("ai_investment_loss_saar_bn","少投",RED),l("ai_import_saving_saar_bn","进口减少",CYAN),
+            l("ai_investment_loss_saar_bn","少投",AI_CAPEX),l("ai_import_saving_saar_bn","进口减少",RED),
             l("ai_domestic_loss_saar_bn","国内净量减少",BLUE),
         ),"I情景相对B的当季实际金额，按季调折年列示。投资减少额减去相关进口减少额是国内净量减少额。"),
         Panel("G15a","AI投资增速敏感性","AI投资增速对应的美国全年GDP增速","全年实际GDP增速（%）",
@@ -926,8 +936,8 @@ def make_panels(tables, pressure_note):
         ),"六档2027年美国境内AI实际投资增速，对应2027和2028全年实际GDP增速。股价及财富输入保持基准。",mode="response"),
         Panel("G15b","AI投资增速敏感性","美国季度GDP增速：条件预测","实际GDP环比折年（%）",
               "CAPEX季度四档","quarter",(
-            l("gdp_base","基准 87.3%",GDP_BLUE),l("gdp_50","50%",AI_CAPEX),
-            l("gdp_25","25%",AI_WEALTH),l("gdp_0","0%",DARK),
+            l("gdp_base","基准 87.3%",GDP_BLUE),l("gdp_50","50%",SHOCK_LIGHT,"dash"),
+            l("gdp_25","25%",RED,"dash_dot"),l("gdp_0","0%",DARK,"long_dash"),
         ),"图例为2027全年美国境内AI实际投资增速。2026Q4为共同起点，随后为条件预测。"),
         Panel("G13a","涨跌幅与财富效应","AI篮子季度涨跌和GDP贡献","股价变化（%）","ai_basket历史图","quarter",(
             l("price_return_pct","AI篮子价格涨跌 · 左轴",GDP_BLUE),
@@ -936,7 +946,7 @@ def make_panels(tables, pressure_note):
         mode="dual",secondary_unit="GDP贡献（百分点）"),
         Panel("G13e","涨跌幅与财富效应","美股财富与消费变化（模型条件估计）","名义财富差（万亿美元）",
               "美股财富与消费金额","price_shock_pct",(
-            l("wealth_trillion","名义财富差（左）",CYAN),l("pce_2027","2027消费增量（右）",BLUE),
+            l("wealth_trillion","名义财富差（左）",DARK),l("pce_2027","2027消费增量（右）",BLUE),
             l("pce_2028","2028消费增量（右）",RED),
         ),"2027Q1同时冲击AI8与其他美国上市股票，海外沿基准。财富为相对基准的名义存量差。消费为各年实际PCE变化，含进口。",
         mode="dual_response",secondary_unit="全年实际消费变化（十亿美元，2017价）"),
@@ -952,29 +962,29 @@ def make_panels(tables, pressure_note):
             l("sp500_price_index","标普500价格",GDP_BLUE),l("ai_basket_price_index","AI篮子价格估计",AI_WEALTH),
         ),"两条线以2022Q1为100。使用价格，不计分红。标普历史为实际行情；八家公司季初市值权重用于重建AI篮子。只有AI篮子延伸为现有预测假设。"),
         Panel("G12b","补充情景","居民AI有效财富存量估计","十亿美元（2017价）","股票财富连续传导","quarter",(
-            l("wealth_ai_effective_real_bn","实际有效财富估计",AI_WEALTH),
+            l("wealth_ai_effective_real_bn","实际有效财富估计",BLUE),
         ),"居民AI归因的股价重估经持久及暂时成分处理后折为2017年价，展示模型累计有效财富存量。持有市场值、净买入、股息及其他交易不进入该序列。"),
         Panel("G12c","补充情景","AI财富支持的消费估计（季调折年）","十亿美元（2017价）","股票财富连续传导","quarter",(
-            l("wealth_ai_pce_real_saar_bn","扣除进口前",AI_WEALTH),
-            l("wealth_ai_pce_domestic_saar_bn","扣除进口后",GDP_BLUE),
+            l("wealth_ai_pce_real_saar_bn","扣除进口前",CYAN),
+            l("wealth_ai_pce_domestic_saar_bn","扣除进口后",RED),
         ),"2017年价、季调折年。六季度传导与1.5%年度股票财富消费倾向沿用已审模型。扣除进口的消费是国内贡献部分，两线不相加。负值表示消费减少。"),
         Panel("G12d","补充情景","AI股票财富对GDP增长的拉动",UA,"股票财富连续传导","quarter",(
             l("wealth_ai_gdp_growth_pp","AI财富估计",AI_WEALTH),
         ),"单位为实际GDP季度环比折年增速贡献的百分点。逐季等于G03、G07c和季度AI贡献桥。"),
         Panel("G09b","居民财富回撤","居民AI股票篮子财富缺口","万亿美元","财富金额传导季度","quarter",(
-            l("wealth_gap_nominal_trn","名义缺口",BLUE),l("wealth_gap_real_trn","实际缺口（2017价）",RED),
+            l("wealth_gap_nominal_trn","名义缺口",RED),l("wealth_gap_real_trn","实际缺口（2017价）",BLUE),
         ),"W情景覆盖美国居民直接及穿透持有的八家公司股票。实际按价格平减。财富属于存量，金额为相对基准的正向缺口。"),
         Panel("G09c","居民财富回撤","财富回撤后的减少额（季调折年）","十亿美元（2017价）","财富金额传导季度","quarter",(
-            l("wealth_full_pce_loss_saar_bn","完全传导消费减少",GRAY),l("wealth_real_pce_loss_saar_bn","消费减少",RED),
-            l("wealth_domestic_pce_loss_saar_bn","国内消费减少",CYAN),l("gdp_level_loss_saar_bn","GDP减少",BLUE),
+            l("wealth_full_pce_loss_saar_bn","完全传导消费减少",GRAY),l("wealth_real_pce_loss_saar_bn","消费减少",CYAN),
+            l("wealth_domestic_pce_loss_saar_bn","国内消费减少",RED),l("gdp_level_loss_saar_bn","GDP减少",BLUE),
         ),"正值为相对B的消费或GDP减少额。季度流量采用2017年价格，按季调折年。完全传导线用于比较时滞，前三条不应相加。"),
         Panel("G10a","压力测试与增长后果","联合压力下的2028年GDP增速",UP,"AI压力曲线","investment_growth",(
-            l("pct_2028_0","篮子回撤0%",BLUE),l("pct_2028_10","回撤10%",CYAN),
-            l("pct_2028_20","回撤20%",RED),l("pct_2028_30","回撤30%",DARK),
+            l("pct_2028_0","篮子回撤0%",BLUE),l("pct_2028_10","回撤10%",SHOCK_LIGHT,"dash"),
+            l("pct_2028_20","回撤20%",RED,"dash_dot"),l("pct_2028_30","回撤30%",DARK,"long_dash"),
         ),"横轴为2027年AI实际投资全年增速。点为已运行条件，线段连接相邻点。全年GDP为日历年均值增长。"+pressure_note,mode="response"),
         Panel("G10b","压力测试与增长后果","联合压力下的2029年GDP水平差",UP,"AI压力曲线","investment_growth",(
-            l("level_2029_0","篮子回撤0%",BLUE),l("level_2029_10","回撤10%",CYAN),
-            l("level_2029_20","回撤20%",RED),l("level_2029_30","回撤30%",DARK),
+            l("level_2029_0","篮子回撤0%",BLUE),l("level_2029_10","回撤10%",SHOCK_LIGHT,"dash"),
+            l("level_2029_20","回撤20%",RED,"dash_dot"),l("level_2029_30","回撤30%",DARK,"long_dash"),
         ),"横轴为2027年AI实际投资增速。纵轴为2029全年GDP平均水平相对B的百分比差。",mode="response"),
         Panel("G08e","增长与水平","额外AI冲击的季度GDP水平差",UP,"AI条件季度图数据","quarter",shock("level_difference"),
               conditional+"各路径实际GDP季度水平相对B的差。"),
@@ -992,9 +1002,9 @@ def make_panels(tables, pressure_note):
               "实际GDP环比折年率。阴影为修订历史滚动回测得到的误差幅度带。概率覆盖率尚未校准。最后实际与当前季分开显示。",
               band=("hist_error_band_lower_pct","hist_error_band_upper_pct","历史误差幅度带"),zoom=True),
         Panel("G02","AI与GDP增长","支出法季度增长贡献","百分点/%","季度基准","quarter",(
-            c("pce_pp","消费",RED),c("fixed_pp","固定投资",CYAN),c("inventory_pp","库存",PALE),
-            c("government_pp","政府",DARK),c("net_exports_pp","净出口",GRAY),
-            c("chain_residual_pp","链式余差",PINK),growth,
+            c("pce_pp","消费",RED),c("fixed_pp","固定投资",CYAN),c("inventory_pp","库存",PINK),
+            c("government_pp","政府",DARK),c("net_exports_pp","净出口",PALE),
+            c("chain_residual_pp","链式余差",GRAY),growth,
         ),"柱为百分点，GDP线为环比折年%。正负项分别从零累计，各项代数和等于GDP。链式余差单列。",mode="stack"),
         Panel("G04","预测与外部对照","基准及条件情景增长路径",UP,"季度情景","quarter",(
             l("base_pct","基准",BLUE),l("up_pct","广义上行",CYAN),l("down_pct","广义下行",RED),
@@ -1472,7 +1482,7 @@ def write_gallery(pairs,quarterly,ai_downloads,target,version,links,tables,press
         '标普行情来自 <a href="https://fred.stlouisfed.org/series/SP500">FRED SP500</a>。'
         'AI篮子采用拆股调整价格和季初市值权重。历史财富传导为研究估计。</p>'
         '<p>已公布时期为实线，当前季即时估计及未来预测为虚线。实线和虚线接续于最近可比实际值。'
-        '浅色柱仅用于支出分解的即时估计与预测。AI分解用边界及虚线区分时点。预测区间的统计限制和条件情景口径见研究说明。主季度下载包含基准及广义情景，AI数据包另含年度和单项条件对照。</p>'
+        '支出柱在即时估计及预测段保留类别原色。边界及GDP虚线区分时点。预测区间的统计限制和条件情景口径见研究说明。主季度下载包含基准及广义情景，AI数据包另含年度和单项条件对照。</p>'
         f'<ul>{notes}</ul><h3>官方发布</h3><ul>{source_notes}</ul></section></main><footer></footer>'
         f'<script id="chart-data" type="application/json">{payload}</script>'
         f'<script>{GALLERY_JS.read_text(encoding="utf-8")}</script></body></html>',encoding="utf-8",
@@ -1494,6 +1504,10 @@ def write_series_styles(panels,target):
                     style="菱形" if curve["key"]=="NYNowcast" else "圆点"
                 elif panel.id=="G13e":
                     style=("虚线带点","实线带点","点划线带点")[i]
+                elif dash:=curve.get("dash"):
+                    style={"dash":"虚线","dash_dot":"点划线","long_dash":"长虚线"}[dash]
+                    if panel.mode=="response":
+                        style+="带点"
                 elif panel.mode=="response":
                     style="实线带点"
                 elif timed:
@@ -1510,7 +1524,7 @@ def write_series_styles(panels,target):
                 native_label=native_labels[panel.id][i] if panel.id in native_labels else ""
                 writer.writerow([id_html,variant,curve["key"],curve["label"],curve["color"],style,native_label])
             if spec["band"]:
-                writer.writerow([id_html,variant,"interval",spec["band"]["label"],spec["band"]["color"],"阴影",""])
+                writer.writerow([id_html,variant,"interval",spec["band"]["label"],spec["band"]["color"],"同色18%不透明度",""])
             if panel.id=="G15a":
                 writer.writerow([id_html,variant,"benchmark","基准AI投资增速",GRAY,"参考虚线",""])
 

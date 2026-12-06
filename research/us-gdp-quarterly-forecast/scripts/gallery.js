@@ -83,6 +83,7 @@ function makeSVG(base, compact=false, measure='both') {
   const dualResponse=spec.mode==='dual_response';
   const responseDashes=['8 4','none','9 4 2 4'];
   if(capexQuarterly) text(300,46,'图例：2027全年AI实际投资增速','legend','middle');
+  const dashPatterns={dash:'7 4',dash_dot:'8 3 2 3',long_dash:'14 5'};
   const legend=[
     ...(spec.scopeCaption?[{label:spec.scopeCaption,kind:'scope',color:'#B8BEC6'}]:[]),
     ...spec.series.filter(series=>!['hidden','mirror'].includes(series.kind)),
@@ -105,7 +106,7 @@ function makeSVG(base, compact=false, measure='both') {
     const y=(capexQuarterly?66:45)+22*index;
     for(const {item:s,width} of row.items) {
       if (s.kind==='column'||s.kind==='band') {
-        element(svg,'rect',{x:cursor,y:y-4,width:19,height:9,fill:s.color});
+        element(svg,'rect',{x:cursor,y:y-4,width:19,height:9,fill:s.color,'fill-opacity':s.opacity??1});
       } else if (s.kind==='point') {
         if(s.key==='NYNowcast') {
           element(svg,'rect',{x:cursor+5.5,y:y-3,width:7,height:7,fill:s.color,
@@ -115,7 +116,7 @@ function makeSVG(base, compact=false, measure='both') {
         }
       } else {
         line(cursor,y,cursor+20,y,'legend',{stroke:s.color,'stroke-width':2.8,
-          'stroke-dasharray':dualResponse?responseDashes[spec.series.indexOf(s)]:(s.kind==='dash'?'7 4':'none')});
+          'stroke-dasharray':dualResponse?responseDashes[spec.series.indexOf(s)]:(dashPatterns[s.dash]||(s.kind==='dash'?'7 4':'none'))});
       }
       text(cursor+25,y+5,s.label,'legend');
       cursor+=width;
@@ -151,7 +152,7 @@ function makeSVG(base, compact=false, measure='both') {
       if (!group.length) return;
       const upper=group.map(i=>`${xAt(i)},${yAt(spec.band.high[i])}`);
       const lower=[...group].reverse().map(i=>`${xAt(i)},${yAt(spec.band.low[i])}`);
-      element(svg,'polygon',{points:[...upper,...lower].join(' '),fill:spec.band.color,'data-series':'interval'});
+      element(svg,'polygon',{points:[...upper,...lower].join(' '),fill:spec.band.color,'fill-opacity':spec.band.opacity,'data-series':'interval'});
       group=[];
     };
     spec.labels.forEach((_,i)=>{
@@ -185,7 +186,7 @@ function makeSVG(base, compact=false, measure='both') {
     text(x+5,top-8,'2028起维持相对投资缺口','boundary-label');
   }
   if (spec.id==='G10a' && scale.min < 2 && scale.max > 2) {
-    line(left,yAt(2),right,yAt(2),'threshold',{stroke:'#9E0000','stroke-width':1,'stroke-dasharray':'3 4'});
+    line(left,yAt(2),right,yAt(2),'threshold',{stroke:'#B8BEC6','stroke-width':1,'stroke-dasharray':'3 4'});
   }
   if(scale.min<0 && scale.max>0) line(left,yAt(0),right,yAt(0),'zero',{stroke:'#B8BEC6','stroke-width':1});
   if(dual||dualResponse) {
@@ -274,7 +275,7 @@ function makeSVG(base, compact=false, measure='both') {
       currentPath.d.push(`L${stop}`);
     }
     for(const path of paths) element(svg,'path',{d:path.d.join(' '),fill:'none',stroke:s.color,
-      'stroke-width':2.8,'stroke-dasharray':dualResponse?responseDashes[seriesIndex]:(path.dash?'8 4':'none'),
+      'stroke-width':s.emphasis?3.7:2.8,'stroke-dasharray':dualResponse?responseDashes[seriesIndex]:(dashPatterns[s.dash]||(path.dash?'8 4':'none')),
       'stroke-linejoin':'round','data-series':s.key,'data-axis':useRight?'right':'left'});
     if (response) s.values.forEach((v,i)=>{
       if (v!==null) element(svg,'circle',{cx:xAt(i),cy:lineAxis(v),r:dualResponse?2.5:3.5,

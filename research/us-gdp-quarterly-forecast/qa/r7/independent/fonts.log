@@ -1,0 +1,5 @@
+#G03 [data-chart-role=title] [('Liberation Sans', 4), ('Noto Sans CJK SC', 9)]
+#G02 [data-chart-role=title] [('Noto Sans CJK SC', 9)]
+#G13b [data-chart-role=title] [('Liberation Sans', 3), ('Noto Sans CJK SC', 12)]
+#G01 [data-chart-role=title] [('Liberation Sans', 3), ('Noto Sans CJK SC', 8)]
+#G13e [data-chart-role=title] [('Noto Sans CJK SC', 17)]

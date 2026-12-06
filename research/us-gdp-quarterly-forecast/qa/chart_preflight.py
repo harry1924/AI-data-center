@@ -72,7 +72,7 @@ def inspect_workbook(file,gallery):
                 assert root.xpath('//*[local-name()="grouping"]/@val')[0]=="stacked",name
             if source in ("G03","G03b","G07c"):
                 bar_colors=root.xpath('//*[local-name()="barChart"]/*[local-name()="ser"]/*[local-name()="spPr"]/*[local-name()="solidFill"]/*[local-name()="srgbClr"]/@val')
-                assert bar_colors==["E65F5F","00AAEB"]+(["B8BEC6"] if source!="G07c" else []),bar_colors
+                assert bar_colors==["00AAEB","E65F5F"]+(["C9F0FF"] if source!="G07c" else []),bar_colors
                 assert not root.xpath('//*[local-name()="barChart"]//*[local-name()="alpha"]'),name
         for name in package.namelist():
             if not name.startswith("xl/drawings/drawing") or not name.endswith(".xml"):
@@ -164,7 +164,7 @@ def browser_checks(file,data_file,zip_file,chromium):
             assert page.locator("article").evaluate_all("els => els.slice(0,3).map(el=>el.id)")==["G03","G02","G03b"]
             assert page.locator("#G11a").count()==0
             for chart in ("G03","G03b","G07c"):
-                for key,color in (("ai_direct_pp","#E65F5F"),("ai_wealth_pp","#00AAEB")):
+                for key,color in (("ai_direct_pp","#00AAEB"),("ai_wealth_pp","#E65F5F")):
                     bars=page.locator(f'#{chart} rect[data-series="{key}"]')
                     assert bars.count()>0
                     assert bars.evaluate_all("els=>els.every(el=>el.getAttribute('fill-opacity')==='1')")
