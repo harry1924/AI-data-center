@@ -46,7 +46,8 @@ function draw(card,c){
    "font-family":"Microsoft YaHei, Noto Sans CJK SC, sans-serif",fill:"#15263b"});
  svg("rect",plot,{width:600,height:400,fill:"#fff"});
  const line=c.type!=="column" && c.type!=="bar";
- const X=60,Y=105,E=584,B=355;
+ const dense=c.labels.length>=10;
+ const X=60,Y=105,E=584,B=dense?307:c.x_title?327:355;
  const pos=i=>line?X+10+(E-X-20)*i/Math.max(1,c.labels.length-1):X+(E-X)*(i+.5)/c.labels.length;
  const sc=scale(c.series.flatMap(s=>s.values).filter(Number.isFinite),line);
  const y=n=>B-(n-sc.min)/(sc.max-sc.min)*(B-Y);
@@ -69,8 +70,11 @@ function draw(card,c){
  svg("path",plot,{d:`M${X} ${Y}V${B}H${E}`,stroke:axis,fill:"none"});
  c.labels.forEach((t,i)=>{
   svg("line",plot,{x1:pos(i),x2:pos(i),y1:B,y2:B+5,stroke:axis});
-  svg("text",plot,{x:pos(i),y:B+27,"text-anchor":line&&i===0?"start":line&&i===c.labels.length-1?"end":"middle","font-size":"14pt"},t);
+  const px=pos(i), py=B+(dense?17:26);
+  const label=svg("text",plot,{x:px,y:py,"text-anchor":dense?"end":line&&i===0?"start":line&&i===c.labels.length-1?"end":"middle","font-size":dense?"11pt":"14pt"},t);
+  if(dense) label.setAttribute("transform",`rotate(-45 ${px} ${py})`);
  });
+ if(c.x_title) svg("text",plot,{x:(X+E)/2,y:392,"text-anchor":"middle","font-size":"14pt"},c.x_title);
  c.series.forEach((s,j)=>{
   const color=colors[j%colors.length];
   if(line){
@@ -105,6 +109,29 @@ function dpiPng(buf) {
  view.setUint32(0,9);chunk.set([112,72,89,115],4);chunk.set(payload,8);view.setUint32(17,crc(chunk.slice(4,17)));
  return new Blob([src.slice(0,33),chunk,src.slice(33)],{type:"image/png"});
 }
+function fitPrintMargins(source){
+ const {width,height}=source, input=source.getContext("2d");
+ const rgba=input.getImageData(0,0,width,height).data;
+ let left=width, top=height, right=-1, bottom=-1;
+ for(let y=0;y<height;y++){
+  for(let x=0;x<width;x++){
+   const offset=(y*width+x)*4;
+   if(rgba[offset]<255||rgba[offset+1]<255||rgba[offset+2]<255){
+    left=Math.min(left,x);right=Math.max(right,x);
+    top=Math.min(top,y);bottom=Math.max(bottom,y);
+   }
+  }
+ }
+ if(right<left) return source;
+ const output=document.createElement("canvas"), pad=8;
+ output.width=width;output.height=height;
+ const context=output.getContext("2d");
+ context.fillStyle="#fff";context.fillRect(0,0,width,height);
+ context.imageSmoothingQuality="high";
+ context.drawImage(source,left,top,right-left+1,bottom-top+1,
+                   pad,pad,width-2*pad,height-2*pad);
+ return output;
+}
 async function png(plot){
  await document.fonts.ready;
  const copy=plot.cloneNode(true);copy.setAttribute("font-family",getComputedStyle(plot).fontFamily);
@@ -114,7 +141,8 @@ async function png(plot){
   const picture=new Image();picture.src=url;await picture.decode();
   const canvas=document.createElement("canvas");canvas.width=1417;canvas.height=945;
   canvas.getContext("2d").drawImage(picture,0,0,1417,945);
-  const raster=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(Error("PNG 导出失败")),"image/png"));
+  const fitted=fitPrintMargins(canvas);
+  const raster=await new Promise((resolve,reject)=>fitted.toBlob(b=>b?resolve(b):reject(Error("PNG 导出失败")),"image/png"));
   return dpiPng(await raster.arrayBuffer());
  }finally{URL.revokeObjectURL(url);}
 }

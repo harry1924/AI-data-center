@@ -1,4 +1,4 @@
-"""Append the Cornell public-data chart and its editable input sheet to the model."""
+"""Append public Cornell and company disclosure evidence to the project model."""
 import csv
 import json
 import sys
@@ -35,7 +35,8 @@ for row, year in enumerate(years, 2):
 model["sheets"] += [{"name": "CornellRaw", "rows": detail}, {"name": "Cornell", "rows": summary}]
 model["charts"].insert(0, {
     "id": "P02", "title": "四电网数据中心负荷归因成本高于费率承担",
-    "unit": "十亿美元", "labels": [str(year) for year in years], "type": "bar",
+    "unit": "十亿美元", "labels": [str(year) if year != 2021 else "2021缺值" for year in years], "type": "bar",
+    "x_title": "批准年（2021年缺CAISO）",
     "series": [
         {"name": summary[0][item + 1], "values": [data[year][item] if len(grid_by_year[year]) == 4 else None for year in years],
          "formulas": [f"=Cornell!{col}{row}" for row in range(2, 8)]}
@@ -44,4 +45,111 @@ model["charts"].insert(0, {
     "source": "Nature Energy（doi:10.1038/s41560-026-02163-x）；Zenodo 23019736；申万宏源研究",
     "note": "PJM、MISO、CAISO 和 ERCOT。成本对应论文公共基础设施样本和模型归因，分摊沿用作者流向图归一口径。2021年缺CAISO，四区合计留空。两组序列差额是历史归因与分摊的差额。"
 })
+returns_path = csv_path.with_name("returns_data.json")
+returns = json.loads(returns_path.read_text(encoding="utf-8"))
+# Match actual disclosure periods across both companies. The full histories remain in the source sheet.
+by_company = {name: {r["period"] for r in returns if r["company"] == name}
+              for name in {r["company"] for r in returns}}
+periods = sorted(set.intersection(*by_company.values()))
+groups = list(dict.fromkeys((r["company"], r["category"]) for r in returns))
+tickers = {"Digital Realty": "DLR", "Equinix": "EQIX"}
+labels = [f"{tickers.get(company, company)} {category}" for company, category in groups]
+source_rows = [["披露公司", "季度", "类别", "披露现金收益率（%）", "披露公式或口径", "原始披露链接", "披露定位"]]
+record_rows = {}
+for record in returns:
+    group_key = (record["company"], record["category"])
+    period_key = record["period"]
+    record_key = (period_key, group_key)
+    if record_key in record_rows:
+        raise ValueError(f"重复收益率披露 {record_key}")
+    record_rows[record_key] = (len(source_rows)+1, record["pct"])
+    source_rows.append([record["company"], period_key, record["category"], record["pct"],
+                        record["measure"], record["url"], record["location"]])
+model["sheets"].append({"name": "ReturnDisclosures", "rows": source_rows})
+series = []
+for group_key, name in zip(groups, labels):
+    values = []
+    formulas = []
+    for period in periods:
+        observation = record_rows.get((period, group_key))
+        if observation is None:
+            values.append(None)
+            formulas.append("=NA()")
+        else:
+            row, value = observation
+            values.append(value)
+            formulas.append(f"=ReturnDisclosures!D{row}")
+    series.append({"name": name, "values": values, "formulas": formulas})
+model["charts"].append({
+    "id": "P05",
+    "title": "在建项目预期收益与成熟资产现金回报分化",
+    "unit": "%",
+    "labels": periods,
+    "type": "line" if all(None not in item["values"] for item in series) else "bar",
+    "x_title": "共同披露季度 2024Q1-2026Q3",
+    "series": series,
+    "source": "Digital Realty 季度补充资料及 Equinix 季度演示，申万宏源研究",
+    "note": "Digital Realty 披露预计稳定现金净营业收入相对预计投资。Equinix 披露过去四季现金毛利相对物业设备原值。公司间资产阶段和现金指标存在差异，数据作为各自项目口径的参照。公司共同披露期绘图，Equinix 2016Q1-2026Q3 的全段披露留在 ReturnDisclosures 工作表。"
+})
+ohio = next(sheet["rows"] for sheet in model["sheets"] if sheet["name"] == "AEP_Ohio")
+contract_mw, floor_ratio, demand_rate, energy_rate, fixed_rate = [
+    ohio[row - 1][1] for row in (2, 5, 6, 7, 8)
+]
+annual_kwh = ohio[8][1]["value"]
+peaks = list(range(95, 126, 5))
+calcs = [["月实际峰值 MW", "计费需量 MW", "原费率且保底", "仅按月峰值反事实"]]
+actual = []
+no_floor = []
+for row, peak in enumerate(peaks, 2):
+    billed = max(peak, contract_mw * floor_ratio)
+    fixed_and_energy = 12 * fixed_rate + annual_kwh * energy_rate
+    annual_observed = (billed * 1000 * demand_rate * 12 + fixed_and_energy) / 1_000_000
+    annual_no_floor = (peak * 1000 * demand_rate * 12 + fixed_and_energy) / 1_000_000
+    actual.append(annual_observed)
+    no_floor.append(annual_no_floor)
+    calcs.append([peak, {"formula": f"=MAX(A{row},AEP_Ohio!B2*AEP_Ohio!B5)", "value": billed},
+                  {"formula": f"=(B{row}*AEP_Ohio!B6*12000+AEP_Ohio!B9*AEP_Ohio!B7+12*AEP_Ohio!B8)/1000000",
+                   "value": annual_observed},
+                  {"formula": f"=(A{row}*AEP_Ohio!B6*12000+AEP_Ohio!B9*AEP_Ohio!B7+12*AEP_Ohio!B8)/1000000",
+                   "value": annual_no_floor}])
+model["sheets"].append({"name": "OhioCalibration", "rows": calcs})
+model["charts"].append({
+    "id": "P10",
+    "title": "俄亥俄输电及固定旧费受需量保底支撑",
+    "unit": "百万美元/年",
+    "labels": [str(peak) for peak in peaks],
+    "type": "line",
+    "x_title": "月峰值 MW（125 MW 合同）",
+    "series": [
+        {"name": calcs[0][2], "values": actual, "formulas": [f"=OhioCalibration!C{row}" for row in range(2, 9)]},
+        {"name": calcs[0][3], "values": no_floor, "formulas": [f"=OhioCalibration!D{row}" for row in range(2, 9)]},
+    ],
+    "source": "AEP Ohio 2026年12月费率册第113-117及155页，申万宏源研究",
+    "note": "100 MW IT、PUE 1.25、75%年负荷率和每月相同峰值的校准计算。包含 BTCR 需量与电量及两项客户固定费，月峰100 MW时约908万美元。假设无保底曲线仅用于衡量既有费率机制，未加入任何新法收费。专线、实际能源容量合同和其他附加费另计。"
+})
+transfer_header = ["州", "分配权重", "居民MWh", "工商业MWh", "居民售电收入 千美元", "工商业售电收入 千美元",
+                   "居民户数", "年转移假设 美元", "数据中心账单变化 美元", "居民账单变化 美元",
+                   "工商业账单变化 美元", "每居民户每月 美元", "居民 美分/kWh", "工商业 美分/kWh", "三方加总 美元"]
+transfer_rows = [transfer_header]
+with csv_path.with_name("region-r2-transfer.csv").open(encoding="utf-8") as file:
+    for row, item in enumerate(csv.DictReader(file), 2):
+        resident = float(item["res_reduction_usd_year"])
+        commercial = float(item["ci_reduction_usd_year"])
+        transfer = float(item["transfer_usd_year"])
+        transfer_rows.append([
+            item["state"], item["allocation_proxy"],
+            *[float(item[key]) for key in ("res_MWh", "ci_MWh", "res_revenue_thousand_usd",
+                                            "ci_revenue_thousand_usd", "res_accounts")],
+            transfer,
+            {"formula": f"=H{row}", "value": transfer},
+            {"formula": f'=IF(B{row}="sales",-H{row}*C{row}/SUM(C{row}:D{row}),-H{row}*E{row}/SUM(E{row}:F{row}))', "value": -resident},
+            {"formula": f"=-I{row}-J{row}", "value": -commercial},
+            {"formula": f"=J{row}/G{row}/12", "value": -float(item["res_reduction_usd_month_account"])},
+            {"formula": f"=J{row}/C{row}/10", "value": -float(item["res_reduction_cents_kwh"])},
+            {"formula": f"=K{row}/D{row}/10", "value": -float(item["ci_reduction_cents_kwh"])},
+            {"formula": f"=SUM(I{row}:K{row})", "value": 0},
+        ])
+transfer_rows.append(["EIA-861 2025 电力销售和收入统计。每户按公开公用事业账户，工商业可能含历史数据中心。转移金额为条件，分配权重未由监管机构核准。"])
+model["sheets"].append({"name": "RegionTransfer", "rows": transfer_rows})
+model["charts"].sort(key=lambda spec: spec["id"])
 output_path.write_text(json.dumps(model, ensure_ascii=False, indent=2), encoding="utf-8")

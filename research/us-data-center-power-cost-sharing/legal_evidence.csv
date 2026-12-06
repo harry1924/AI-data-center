@@ -1,7 +1,7 @@
 id,source,published,period,section,unit,status,url
 L01,White House,2026-12-03,2026-12-03,Signing announcement,date,official full announcement,https://www.whitehouse.gov/briefings-statements/2026/12/congressional-bill-h-r-2347-signed-into-law/
 L02,NARA/OFR,rolling,2026-12-03,Public law row 119-155,140 Stat. 1142,official listing,https://www.archives.gov/federal-register/laws/current.html
-L03,GovInfo H.R.2347 ENR,2026-12-03,2026-12-03,§2107 and FPA §229,statutory text,official indexed extracts plus enrolled text mirror,https://www.govinfo.gov/content/pkg/BILLS-119hr2347enr/html/BILLS-119hr2347enr.htm
+L03,GovInfo H.R.2347 ENR,2026-12-03,2026-12-03,§2107 pp.103-109; ERCOT siting exception p.91; §2118 p.127,statutory text,Direct official PDF downloaded and checked against R1 SHA256; 532755 bytes; 182 pages; archive data/legal/BILLS-119hr2347enr.pdf,https://www.govinfo.gov/content/pkg/BILLS-119hr2347enr/pdf/BILLS-119hr2347enr.pdf
 L04,Congressional Record,2026-12-01,2026-12-01,§2107 preliminary rules / amendment,statutory text,official indexed extracts,https://www.govinfo.gov/content/pkg/CREC-2026-12-01/html/CREC-2026-12-01-pt1-PgH6395-3.htm
 L05,FERC,2026-06-18,2025-10-23 to 2026-12-06,RM26-4 and six §206 proceedings,case numbers,official docket landing page,https://www.ferc.gov/cost-transparency-customer-protection
 L06,FERC,2025-01-27,2025-01-27,ERCOT jurisdiction sections 203 205 206,jurisdiction,official overview,https://www.ferc.gov/industries-data/electric/electric-power-markets/ercot
@@ -24,3 +24,5 @@ L22,Georgia PSC,2025-01-23,2025-01-23,44280 new loads above 100MW and 5-15 year 
 L23,AEP Ohio Tariff Book,2026-12,2026-08-28 and 2026-10 cycle 1,DCT Sheet 223-3 to 223-5 and BTCR Sheet 401-1,USD/kW-month and cents/kWh,official filed tariff readable,https://www.aepohio.com/lib/docs/ratesandtariffs/Ohio/December_2026_Ohio_Power_Tariff_Book.pdf#page=155
 L24,AEP Ohio,2026-05,2026-05,Customer funds all required transmission investments for Piketon project,cost coverage,company project release,https://www.aepohio.com/company/news/view?releaseID=11922
 L25,AEP Ohio,2026-02,2026-02-12,AEP Ohio binding contracts 5642 MW vs previous 30000 MW requests at different stages,MW,company docket update,https://www.aepohio.com/company/news/view?releaseID=10753
+L26,U.S. House Office of the Law Revision Counsel,rolling,through P.L.119-124 2026-10-15,FPA §3(23) or 16 U.S.C.§796(23),statutory text,"official codification, excludes obsolete quoted historical notes",https://uscode.house.gov/us/usc/119-124/t16/s796/
+L27,Grid Strategies,2026-11,2026 draft,"footnote 1, p.1",jurisdiction scenario,"author assumption, does not resolve jurisdiction",https://gridstrategiesllc.com/wp-content/uploads/Grid-Funding-from-Data-Centers-in-BAAJA.pdf

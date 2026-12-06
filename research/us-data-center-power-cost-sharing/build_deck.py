@@ -96,8 +96,13 @@ def native_chart(slide, spec, compact, right=False):
     data.categories = spec["labels"]
     for series in spec["series"]:
         data.add_series(series["name"], series["values"])
-    is_column = spec.get("type") in {"bar", "column"}
-    kind = XL_CHART_TYPE.COLUMN_CLUSTERED if is_column else XL_CHART_TYPE.LINE_MARKERS
+    chart_type = spec.get("type")
+    is_stacked = chart_type in {"stacked", "bridge"}
+    is_column = chart_type in {"bar", "column"} or is_stacked
+    if is_stacked:
+        kind = XL_CHART_TYPE.COLUMN_STACKED
+    else:
+        kind = XL_CHART_TYPE.COLUMN_CLUSTERED if is_column else XL_CHART_TYPE.LINE_MARKERS
     chart_shape = slide.shapes.add_chart(
         kind, Inches(6.83 if right else .79), Inches(2.78),
         Inches(5.85 if compact else 11.94), Inches(4.18), data
@@ -105,8 +110,25 @@ def native_chart(slide, spec, compact, right=False):
     chart_shape.name = spec["id"]
     chart = chart_shape.chart
     chart.has_title = True
+    compact_titles = {
+        "P05": "在建与成熟资产的公司披露回报",
+        "P08": "较基准的累计投资差额",
+        "P09": "园区累计经营现金",
+        "P10": "需量保底支撑俄亥俄既有收费",
+    }
+    identity, separator, _ = spec["title"].partition("：")
+    title = compact_titles.get(spec["id"], spec["title"])
+    if spec["id"] in {"P08", "P09"} and separator:
+        title = f"{identity}：{title}"
+    if spec["id"] in {"P04", "P06", "P07"}:
+        short_title = {"P04": "单位电量电费", "P06": "机房年度现金投资回报率",
+                       "P07": "GPU年度现金收益占投入"}[spec["id"]]
+        title = f"{identity}：{short_title}"
+    unit = spec["unit"]
+    if "（" in unit:
+        unit = unit.split("（", 1)[1].removesuffix("）")
     text_run(chart.chart_title.text_frame.paragraphs[0],
-             spec["title"] + "（" + spec["unit"] + "）", 15, True)
+             title + "（" + unit + "）", 15, True)
     chart.has_legend = len(spec["series"]) > 1
     if chart.has_legend:
         chart.legend.position = XL_LEGEND_POSITION.BOTTOM
@@ -119,6 +141,15 @@ def native_chart(slide, spec, compact, right=False):
         axis.tick_labels.font.size = Pt(12)
         axis.format.line.color.rgb = RGBColor.from_string("5B9BD5")
     chart.category_axis.tick_label_position = XL_TICK_LABEL_POSITION.LOW
+    if spec.get("x_title"):
+        chart.category_axis.has_title = True
+        text_run(chart.category_axis.axis_title.text_frame.paragraphs[0],
+                 spec["x_title"], 11)
+    if len(spec["labels"]) > 9:
+        chart.category_axis.tick_labels.font.size = Pt(9)
+        axis_xml = chart.category_axis._element
+        tx_properties = axis_xml.find("{http://schemas.openxmlformats.org/drawingml/2006/chart}txPr")
+        tx_properties[0].set("rot", "-2700000")
     values = [value for group in spec["series"] for value in group["values"] if value is not None]
     if is_column:
         values.append(0)
@@ -130,9 +161,14 @@ def native_chart(slide, spec, compact, right=False):
     chart.value_axis.maximum_scale = math.ceil(high / step) * step
     chart.value_axis.major_unit = step
     chart.value_axis.tick_labels.number_format = "0.##"
-    for series, color in zip(chart.series, PALETTE):
+    for index, series in enumerate(chart.series):
+        color = PALETTE[index % len(PALETTE)]
         rgb = RGBColor.from_string(color)
         if is_column:
+            if spec["series"][index].get("hidden"):
+                series.format.fill.background()
+                series.format.line.fill.background()
+                continue
             series.format.fill.solid()
             series.format.fill.fore_color.rgb = rgb
         else:
@@ -147,40 +183,93 @@ def native_chart(slide, spec, compact, right=False):
 def build(template_path, model_path, output):
     model = json.loads(model_path.read_text())
     charts = {chart["id"]: chart for chart in model["charts"]}
-    cash_2029 = [round(series["values"][-1] * 100) for series in charts["P09"]["series"]]
-    base_cash, share_cash, _, joint_cash = cash_2029
+    tables = {sheet["name"]: sheet["rows"] for sheet in model["sheets"]}
+
+    def value(sheet, row, column=1):
+        raw = tables[sheet][row - 1][column]
+        return raw["value"] if isinstance(raw, dict) else raw
+
+    original_electricity = value("Bridge", 6) * 100
+    new_electricity = value("Bridge", 7) * 100
+    original_ci = value("Inputs", 6) * 100
+    added_ci = value("Inputs", 7) * 100
+    annual_res = abs(value("Bridge", 20)) * 100
+    annual_ci = abs(value("Bridge", 21)) * 100
+    bill = abs(value("Bridge", 22))
+    res_count = value("Inputs", 20) / 10000
+    resident_weight = value("Inputs", 19) * 100
+    pass_through = value("Inputs", 23) * 100
+    baseline_yield = value("Bridge", 17)
+    adjusted_yield = value("Bridge", 18)
+    yield_penalty = value("Bridge", 19)
+    baseline_capital = value("Bridge", 15) / 100
+    it_mw = value("Inputs", 2)
+    grid_mw = value("Bridge", 2)
+    high_load = str(charts["P04"]["labels"][-1]).removesuffix("%") + "%"
+    low_load = str(charts["P04"]["labels"][0]).removesuffix("%") + "%"
+    power_after = charts["P04"]["series"][1]["values"]
+    pass_after = charts["P06"]["series"][1]["values"]
+    gpu_pct = f"{value('Inputs', 27):.0%}"
+    gpu_series = charts["P07"]["series"]
+    gpu_labels = [str(label).removesuffix("%") + "%" for label in charts["P07"]["labels"]]
+    gpu_index = gpu_labels.index(gpu_pct) if gpu_pct in gpu_labels else None
+    if gpu_index is not None:
+        gpu_text = (f"自持GPU情景下，{gpu_pct}出租率时原年度现金回报为"
+                    f"{gpu_series[0]['values'][gpu_index]:.2f}%，分摊后为"
+                    f"{gpu_series[1]['values'][gpu_index]:.2f}%。若租价再回落{value('Inputs', 34) if len(tables['Inputs']) >= 34 else .1:.0%}，回报降至"
+                    f"{gpu_series[2]['values'][gpu_index]:.2f}%。")
+    else:
+        gpu_text = "自持GPU项目的收入随出租率和租价变化，固定需量费用受低用量影响较小。租价下降会进一步压低现金回报。"
+    quarterly = tables["Quarter"]
+    quarterly_headings = quarterly[0]
+    service_column = quarterly_headings.index("通电" if "通电" in quarterly_headings else "园区投运")
+    service_quarters = {
+        row[0]: row[1]
+        for row_number, row in enumerate(quarterly[1:], 2)
+        if value("Quarter", row_number, service_column)
+    }
+    service_base, service_share, service_speed, service_joint = [
+        service_quarters.get(scenario, "超出测算期") for scenario in ("基准", "仅分摊", "仅提速", "联合")
+    ]
+    annual_columns = tables["Annual"][0]
+    annual_scope = "园区" if "基准园区现金" in annual_columns else ""
+    annual_label = annual_scope or "机房"
+    base_cash, share_cash, joint_cash = [
+        round(value("Annual", 4, annual_columns.index(f"{scenario}{annual_scope}现金")) * 100)
+        for scenario in ("基准", "仅分摊", "联合")
+    ]
     presentation = Presentation(template_path)
     properties = presentation.core_properties
-    properties.title = "美国数据中心电力成本分摊研究"
+    properties.title = "美国数据中心电力成本分摊研究 R2 待审稿"
     properties.author = ""
     properties.last_modified_by = ""
     properties.revision = 1
     template = presentation.slides[2]
     slides = [
         ("联邦新法从输电和零售两层限制成本转嫁", [
-            ("输电定价分阶段实施。", "BAAJA于2026年12月3日签署。FERC须在90天内修订定价政策并提出规则，拟议规则发布后一年内完成最终规则。既有合格客户也可能面临调价。"),
+            ("输电定价分阶段实施。", "2026年12月3日签署的BAAJA（公法119-155）要求FERC在90天内修订政策并提出规则，拟议发布后一年内发最终规则。既有合格客户也可能调价。"),
             ("零售保护从接入日判断。", "新接入项目的可避免增量成本由计算负荷客户承担，签署前获州批准的安排继续有效。技术修法S.5848已过参院，仍待众院审议。"),
         ], "白宫、美国国会、", []),
         ("项目净新增支出取决于既有费率回收", [
-            ("先扣除原电费和接网出资。", "100MW IT项目原付电费5382万美元/年，已出资接网2000万美元。条件情景新增电费1152万美元/年，另增接网出资2000万美元。"),
-            ("居民和其他工商共同受益。", "假设1152万美元全额替代原转嫁，按六四分担，居民和其他工商分别少承担691万和461万美元/年，百万户样本每户每月少付0.58美元。"),
-         ], "AEP Ohio、Digital Realty、", ["P03"]),
+            ("先扣除原电费和接网出资。", f"{it_mw:g}MW IT项目原付电费{original_electricity:.0f}万美元/年，原接网出资{original_ci:.0f}万美元。条件情景新增电费{new_electricity:.0f}万美元/年，另增接网出资{added_ci:.0f}万美元。"),
+            ("居民和其他工商共同受益。", f"若新增收费全额抵扣原转嫁，居民按{resident_weight:.0f}%分摊，居民与其他工商分别少承担{annual_res:.0f}万和{annual_ci:.0f}万美元/年，{res_count:g}万户样本月均少付{bill:.2f}美元。"),
+        ], "AEP Ohio、Digital Realty、", ["P03"]),
         ("电量爬坡越慢则单位电费越高", [
-            ("固定收费随计费需量走。", "100MW IT负荷对应120MW接电。负荷率从85%降至25%时，分摊后的单位电费从79升到134美元/MWh，最低需量收费分摊到更少的电量。"),
-            ("保证金会占用前期现金。", "已缴担保应抵扣，净增的可退还本金按资金占用跟踪。用现金担保和用保函的成本不同，提前退出还可能触发未回收成本。"),
-         ], "AEP Ohio、Digital Realty、", ["P04"]),
+            ("固定收费随计费需量走。", f"{it_mw:g}MW IT对应{grid_mw:g}MW接电。电量负荷率从{high_load}降至{low_load}时，分摊后的单位电费从{power_after[-1]:.0f}升至{power_after[0]:.0f}美元/MWh，固定费用由更少电量承摊。"),
+            ("既有费率已覆盖部分输电。", "按AEP Ohio费率，125MW合同、月峰100MW时，85%保底下的基本输电费和固定客户费约908万美元/年。担保资金另计。"),
+        ], "AEP Ohio、Digital Realty、", ["P04", "P10"] if "P10" in charts else ["P04"]),
         ("能否转付电费决定运营商回报降幅", [
-            ("年度现金回报取决于合同。", "以12亿美元投入的机房为例，税前无杠杆年度现金回报原为11.70%，电费转付一半后降至11.01%，下降0.69个百分点。"),
-            ("电费转付改变最终承担方。", "不能转付时现金回报约10.54%，完全转付时约11.48%。即使电费全额转出，业主仍承担新增接网投入和保函费用。"),
-         ], "AEP Ohio、Digital Realty、", ["P06"]),
+            ("年度现金回报取决于合同。", f"以{baseline_capital:g}亿美元投入的机房为例，税前无杠杆年度现金回报原为{baseline_yield:.2f}%，转付{pass_through:g}%增量电费后降至{adjusted_yield:.2f}%，下降{yield_penalty:.2f}个百分点。"),
+            ("电费转付改变最终承担方。", f"不能转付时回报约{pass_after[0]:.2f}%，完全转付时约{pass_after[-1]:.2f}%。全额转付后业主仍承担新增接网投入及保函费。公司披露涵盖实际和预计收益口径。"),
+        ], "Digital Realty、Equinix、", ["P05", "P06"] if "P05" in charts else ["P06"]),
         ("低利用率放大自持算力项目的现金压力", [
-            ("租价与利用率共同决定现金回报。", "自持GPU情景下，80%出租率对应的原回报为6.12%，分摊后为5.54%。若租价再回落10%，回报进一步降至3.14%。"),
-            ("企业融资条件决定项目取舍。", "大云厂商更有能力提供信用支持。新云厂商的资金和租金更敏感，机房开发商则受租赁转付和客户承诺约束。"),
-         ], "AEP Ohio、Digital Realty、", ["P07"]),
+            ("租价与利用率共同决定现金回报。", gpu_text),
+            ("长约可稳定硬件收益。", "IREN微软项目按预计年项目EBITDA与硬件投入折算约28.4%，计入机房投资后约18.3%-19.2%。预留硬件更新资金后约5.4%-5.7%。"),
+        ], "IREN、Digital Realty、", ["P07"]),
         ("供电提速可提前形成现金流", [
-            ("四种情景沿用同一项目基准。", "分别施加成本分摊和审批供电提速，观察建设支出前移与可投运容量增加。提速幅度取自条件假设，实际交付受工程进度约束。"),
-            ("开工延后与交付提速可以相互抵消。", f"2029年联合情景的机房经营现金为{joint_cash}万美元，接近基准的{base_cash}万美元，高于仅分摊的{share_cash}万美元。模型按同一代表项目测算。"),
-         ], "AEP Ohio、Digital Realty、", ["P08", "P09"]),
+            ("四种情景沿用同一项目基准。", f"基准、仅分摊、仅提速及联合情景的接电季度分别为{service_base}、{service_share}、{service_speed}、{service_joint}。提速与融资延后均为条件假设。"),
+            ("交付提速可抵消部分现金压力。", f"2029年联合情景{annual_label}经营现金为{joint_cash}万美元，基准为{base_cash}万美元，仅分摊为{share_cash}万美元。以上为同一代表项目情景。"),
+        ], "AEP Ohio、Digital Realty、", ["P08", "P09"]),
         ("开工与投资先受信用和交付条件影响", [
             ("项目取消压力集中于弱信用边际项目。", "已采购设备与土建付款的调整空间不同。可转付电费且交付提速的项目仍可推进，租金回落时低利用率项目更易延后。"),
             ("电网投资和算力扩张需分别跟踪。", "新增负荷仍需发输配电设施。监测费率申报、州级安排、担保生效和实际接电日期，可及早识别2027-2029年支出节奏变化。"),
@@ -188,8 +277,8 @@ def build(template_path, model_path, output):
     ]
     if "P02" in charts:
         slides.insert(1, ("历史成本转嫁有据可查但政策增量仍取决于实施", [
-            ("历史研究揭示既有成本缺口。", "四电网研究估计2025年数据中心驱动工程成本82.50亿美元，图示数据中心分担31.16亿美元。工程造价和年化电费须分别核算。"),
-            ("草案估算提供量级参照。", "Grid Strategies估算40.3GW样本十年新增输电收费约350亿美元。样本排除得州，结果取决于原费率、纳入范围及投运时间。"),
+            ("历史研究揭示既有成本缺口。", "四电网研究估计2025年数据中心驱动输电工程成本82.50亿美元，其承担全部入样工程31.16亿美元。资本与年度账单口径需分开。"),
+            ("草案反事实样本错配。", "Grid Strategies把非得州未来40.3GW与全美既有192TWh比较。十年350亿美元是旧草案作者估计，签署版净额仍待核算。"),
         ], "Cornell、Grid Strategies、", ["P02"]))
     for index, (title, body, source, ids) in enumerate(slides, 1):
         slide = clone_page(presentation, template)
@@ -206,7 +295,7 @@ def build(template_path, model_path, output):
                 ["FERC规则", "最迟2027年3月3日拟议规则", "截至研究日未见专属案号。最终规则后另看费率申报"],
                 ["§229 零售", "成法日及以后接入的场址", "不转嫁合理增量成本，抵扣既有出资或担保"],
                 ["既有安排", "成法前已获州批准的安排继续有效", "已投运及扩建项目应逐项判断"],
-                ["ERCOT与技术修法", "ERCOT选址例外有明确的条款范围", "分别核查输电与零售。通信设施排除仍属待审修订"],
+                ["ERCOT与技术修法", "ERCOT选址例外有明确的条款范围", "输电适用待解释。零售另核，通信设施排除待审"],
             ])
         if index == len(slides):
             table(slide, ["承担主体", "近期影响", "影响2027-2029年投资的条件"], [

@@ -53,6 +53,10 @@ def workbook():
             ws.freeze_panes(1, 1)
             ws.set_column(0, 0, 32)
             ws.set_column(1, len(sheet["rows"][0]) - 1, 21)
+            if sheet["name"] == "ReturnDisclosures":
+                ws.set_column("E:E", 44)
+                ws.set_column("F:F", 52)
+                ws.set_column("G:G", 29)
             ws.set_row(0, 36)
             ws.set_landscape()
             ws.fit_to_pages(1, 0)
@@ -96,7 +100,12 @@ def workbook():
                              else {"none": True})
             axis = {"major_tick_mark": "outside", "line": {"color": AXIS},
                     "num_font": {"name": FONT, "size": 9}}
-            chart.set_x_axis({**axis, "label_position": "low"})
+            x_axis = {**axis, "label_position": "low"}
+            if spec.get("x_title"):
+                x_axis.update(name=spec["x_title"], name_font={"name": FONT, "size": 9})
+            if len(spec["labels"]) >= 10:
+                x_axis["num_font"] = {**axis["num_font"], "rotation": -45}
+            chart.set_x_axis(x_axis)
             chart.set_y_axis({**axis, **vertical_bounds(spec), "name": spec["unit"], "name_font": {"name": FONT, "size": 9},
                               "num_format": "0.##", "major_gridlines": {"visible": True, "line": {"color": "#E6EDF5"}}})
             chart.set_chartarea({"border": {"none": True}})

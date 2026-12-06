@@ -1,0 +1,16 @@
+参数,基准,证据定位,证据及适用说明
+IT容量,100 MW,parameters.json 2,名义代表项目
+PUE,1.20,quant_evidence.csv E09-E10,高效场址条件；Google 2025机队1.09及Uptime 2026调查1.52
+电量负荷率与待机耗电,75%/25%,parameters.json 5与35-36,同一基准用电量，出租率曲线用线性插值加底部和顶部约束
+机房资本,12亿美元,parameters.json 8,条件；含2000万美元原接网工程；实际地区和项目范围不同
+机房原现金收益率,11.7%,evidence.md及data/returns_data.json,DLR美洲在建开发预计税前稳定现金收益率，非行业平均
+旧电量/固定价,50美元/MWh/10美元每kW月,AEP_Ohio表及region-r2.md,已知输电费仅为数量级参照；通用情景合并原固定与容量回收
+需量保底,85%,AEP Ohio Tariff DCT sheets 223-3/223-5,旧制度已有；同地服务及高历史峰值条款影响实际
+新费/新工程出资/新担保,8美元每kW月/2000万/3000万美元,parameters.json 7/12/15,通用项目条件，各自只计新增；Piketon工程回收须先扣已承诺款
+居民份额与户数,60%/100万,parameters.json 19-22,通用公式示例；同电区实际权重敏感性另见region-r2.md
+电费转付率与信用条件,50%/25%质押,parameters.json 16-18及23,合同与信用条件；原电费由租户直接支付
+外部运维与机房租金,机房1800万/GPU1600万/合同租金1.584亿美元,Cash_Ledger,运维条件；租金由机房经营现金加运维生成并在上下游相抵
+GPU资本及满出租收入,10亿/3亿美元,parameters.json 24-27,条件；IREN微软项目资产范围和规模不同，另披露在evidence.md
+GPU使用寿命及残值,6年/10%,evidence.md的CoreWeave与Nebius披露,设备寿命披露为参照；残值情景0/10/20%，资产回收准备不与折旧重复
+付款节奏,20%订金/60%交付/20%验收,parameters.json 39-40,外生条件；IREN Dell实际分批装运后30天付款，项目分期金额未披露
+融资延后/供电提速,各两季度,parameters.json 37-38,条件；PJM法前Fast Energization的研究时长与本法施工、通电增量分开

@@ -1,4 +1,6 @@
-# 独立复核记录
+# 第一轮独立复核记录
+
+现行核验、修订模型与图表请见 [第二轮独立复核](review-r2.md)。以下数值保留第一轮版本口径。
 
 复核角色在制作人员之外。研究截点为 2026 年 12 月 6 日。以下记录覆盖官方证据、条件模型及成品显示，并列明待核边界。
 
@@ -15,7 +17,7 @@
 
 [签署公告](https://www.whitehouse.gov/briefings-statements/2026/12/congressional-bill-h-r-2347-signed-into-law/) · [NARA 公法](https://www.archives.gov/federal-register/laws/current.html) · [GovInfo 送签版](https://www.govinfo.gov/content/pkg/BILLS-119hr2347enr/xhtml/BILLS-119hr2347enr.html) · [12 月 1 日众院记录](https://www.govinfo.gov/content/pkg/CREC-2026-12-01/html/CREC-2026-12-01-pt1-PgH6395-3.htm) · [FERC 大负荷案](https://www.ferc.gov/rm26-4) · [参院 12 月 3 日记录](https://www.senate.gov/legislative/LIS/floor_activity/12_03_2026_Senate_Floor.htm) · [S.5848 参院通过文本](https://www.govinfo.gov/content/pkg/BILLS-119s5848es/pdf/BILLS-119s5848es.pdf#page=7) · [众院候选议程](https://www.cbo.gov/publication/62900) · [H.R.11213](https://www.govinfo.gov/app/details/BILLS-119hr11213ih) · [原始论文](https://www.nature.com/articles/s41560-026-02163-x) · [Grid Strategies](https://gridstrategiesllc.com/wp-content/uploads/Grid-Funding-from-Data-Centers-in-BAAJA.pdf)
 
-直接打开 GovInfo 送签版时遇到整包读取限制。以上法律复核使用官方索引中的逐条摘录、院会版本、送签版镜像及其他官方记录互校。该限制影响整包阅读验证，无碍引述签署记录及已定位条款。
+第二轮已直接下载、核对并归档 182 页 GovInfo 送签原件。核心条文见第 103-109 页与第 127 页，文件及校验记录见 [第二轮独立复核](review-r2.md)。
 
 ## 现金模型与事实边界
 

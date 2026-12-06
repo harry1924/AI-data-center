@@ -1,0 +1,6 @@
+source_xlsx_row,year,utility_number,utility_name,part,service_type,data_type,state,ownership,BA,res_revenue_thousand_usd,res_MWh,res_accounts,commercial_revenue_thousand_usd,commercial_MWh,commercial_accounts,industrial_revenue_thousand_usd,industrial_MWh,industrial_accounts
+332,2025,5109,DTE Electric Company,A,Bundled,O,MI,Investor Owned,MISO,3143791.7,15527443,2078315,2267118.9,16276614,211463,651717.4,8268963,712
+333,2025,5109,DTE Electric Company,C,Delivery,O,MI,Investor Owned,MISO,14,134,13,99336.3,2819362,4159,17580.1,1679977,116
+466,2025,7140,Georgia Power Co,A,Bundled,O,GA,Investor Owned,SOCO,4796297.4,29462359,2480484,4423328.5,35612682,342533,1868883.2,24059569,10512
+943,2025,14006,Ohio Power Co,A,Bundled,O,OH,Investor Owned,PJM,1155662,6091278,537711,269956,1602302,54723,25614,159899,2414
+944,2025,14006,Ohio Power Co,C,Delivery,O,OH,Investor Owned,PJM,871368,8492649,810877,900012,25128437,131154,348725,14051064,6154

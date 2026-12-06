@@ -28,6 +28,9 @@ for spec in model["charts"]:
     assert len(sheet._charts) == 1
     chart = sheet._charts[0]
     assert (chart.anchor.ext.cx, chart.anchor.ext.cy) == (4320000, 2880000)
+    if spec.get("x_title"):
+        paragraphs = chart.x_axis.title.tx.rich.p
+        assert "".join(run.t for paragraph in paragraphs for run in paragraph.r) == spec["x_title"]
     assert chart.x_axis.majorTickMark == chart.y_axis.majorTickMark == "out"
     assert len(chart.series) == len(spec["series"])
     last_col = len(spec["labels"]) + 1
