@@ -56,3 +56,13 @@ R2保留R1的中心点预测。复算和实际图表验收见 [R2独立复核](q
 - R3-F03。G12c改为“AI财富支持的消费估计（季调折年）”，保留2017价单位和扣除进口前后两线。
 
 [复审要求](https://github.com/harry1924/AI-data-center/pull/9#issuecomment-7452450291) · [发布核验](qa/r3/final_labels.log)
+
+## R4 四季度重审与财富图集
+
+| 复审事项 | 处理和复算依据 |
+|---|---|
+| Q4急减速和外部即时估计 | 以BEA历史值为起点重做消费、固定投资、库存、财政及贸易变化桥。核对Atlanta原始工作簿和纽约联储版本，不以外部GDP倒算分项。公布缺月、条件范围和旧新预测。见[R4复审](R4_Q4_REASSESSMENT.md)和[原始发布证据](reports/R4_HIGH_FREQUENCY_EVIDENCE.md)。 |
+| 设备交付和贸易敏感性 | 同一持续性情景同时更新出口、进口及资本品交付路径。先预测正常进口，设备桥只接资本品超额部分乘交付比例。未分配金额与库存覆盖不作强行对账。见[进口归宿](data/nowcast_capital_absorption.csv)、[正常趋势敏感性](data/nowcast_capital_normal_sensitivity.csv)及[联合GDP敏感性](data/nowcast_gdp_sensitivity.csv)。 |
+| Q4与Q1接续 | 同一套月度贸易路径延伸至Q1，按训练窗口定权并留出评估。旧交接、旧锚、改进交接和极端延伸一并保留。2026Q4和2027Q4分别拆解。见[跨季轨迹](data/q4_q1_handoff_comparison.csv)。 |
+| 股价到消费和GDP | 历史组合图使用单季度价格百分比和GDP贡献百分点，支持切换AI篮子与美国居民所持全部上市股票（含海外）。正负30%内每五个百分点逐一跑完整模型。把财富重估、扣进口前后消费以及2027和2028兑现时点放在同图外联动读数。见[口径及底稿](data/AI_WEALTH_RESPONSE.md)。 |
+| 成品一致性 | R3配色、正负堆叠、首页顺序及删除G11a的决定沿用。同步统一离线HTML、原生Excel、PNG导出和CSV。见[实测及独立核验](qa/r4/)和[校验清单](SHA256SUMS.txt)。 |

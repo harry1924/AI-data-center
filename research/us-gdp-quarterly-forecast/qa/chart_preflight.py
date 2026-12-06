@@ -6,6 +6,7 @@ Use a secure loopback fixture for actual browser clipboard permission.
 from __future__ import annotations
 
 import argparse
+import csv
 import json
 from hashlib import sha256
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
@@ -22,7 +23,8 @@ from playwright.sync_api import sync_playwright
 ROOT = Path(__file__).resolve().parents[1]
 ORIGINAL = {"G01","G02","G03","G04","G05a","G05b","G05c","G06a","G06b"}
 CHARTS = ORIGINAL | {"G03b","G07a","G07b","G07c","G08a","G08b","G08c","G08d","G08e","G08f",
-                     "G09a","G09b","G09c","G09d","G10a","G10b","G12a","G12b","G12c","G12d"}
+                     "G09a","G09b","G09c","G09d","G10a","G10b","G12a","G12b","G12c","G12d",
+                     "G13a","G13b","G13c","G14"}
 SEAMS = {"G01","G02","G03","G03b","G04","G05a","G06a","G06b","G07a","G07b","G07c"}
 
 
@@ -40,12 +42,16 @@ def inspect_workbook(file,gallery):
         for name in charts:
             root=etree.fromstring(package.read(name))
             ticks=root.xpath('//*[local-name()="majorTickMark"]/@val')
-            assert ticks==["out","out"], (name,ticks)
-            assert root.xpath('//*[local-name()="custUnit"]/@val')==["1"],name
+            units=root.xpath('//*[local-name()="custUnit"]/@val')
             refs=root.xpath('//*[local-name()="ser"]//*[local-name()="f"]/text()')
             sources={ref.split("!",1)[0].strip("'") for ref in refs}
             assert len(sources)==1 and next(iter(sources)) in CHARTS,(name,sources)
             source=next(iter(sources))
+            if source in ("G13a","G13b"):
+                assert ticks.count("out")>=3 and units==["1","1"],(name,ticks,units)
+                assert root.xpath('//*[local-name()="valAx"]/*[local-name()="axPos"]/@val')==["l","r"],name
+            else:
+                assert ticks==["out","out"] and units==["1"],(name,ticks,units)
             types=[tag.tag.split("}")[-1] for tag in root.xpath('//*[local-name()="plotArea"]/*') if tag.tag.endswith("Chart")]
             if source=="G01":
                 assert types==["areaChart","lineChart"],types
@@ -55,8 +61,12 @@ def inspect_workbook(file,gallery):
                 axis_formats=root.xpath('//*[local-name()="valAx"]/*[local-name()="numFmt"]')
                 assert len(axis_formats)==1 and axis_formats[0].get("sourceLinked")=="0",name
                 assert axis_formats[0].get("formatCode") in ("0","0.0"),name
-            if source in ("G10a","G10b"):
+            if source in ("G10a","G10b","G13c"):
                 assert types==["scatterChart"],types
+            if source in ("G13a","G13b"):
+                assert types==["lineChart","barChart"],types
+            if source=="G14":
+                assert types==["barChart"] and root.xpath('//*[local-name()="grouping"]/@val')==["stacked"],types
             if source in ("G02","G03","G03b","G07c","G09a"):
                 assert types==["barChart","lineChart"],types
                 assert root.xpath('//*[local-name()="grouping"]/@val')[0]=="stacked",name
@@ -84,7 +94,10 @@ def inspect_workbook(file,gallery):
     history={plot["id"]:plot for plot in payload["figures"]}
     def series(fig,key):
         return next(series["values"] for series in history[fig]["series"] if series["key"]==key)
-    assert series("G03","ai_wealth_pp")==series("G07c","ai_wealth_pp")==series("G12d","wealth_ai_gdp_growth_pp")
+    assert series("G03","ai_wealth_pp")==series("G07c","ai_wealth_pp")==series("G12d","wealth_ai_gdp_growth_pp")==series("G13a","gdp_contribution_pp")
+    q4_bridge=history["G14"]["waterfall"]
+    assert len(q4_bridge)==8 and abs(sum(row["end"]-row["begin"] for row in q4_bridge[1:-1])-
+                                      (q4_bridge[-1]["end"]-q4_bridge[0]["end"]))<1e-9
     assert series("G12a","sp500_price_index")[20:]==[None]*12
     assert set(history["G12a"]["labels"])==set(history["G12d"]["labels"]) and len(history["G12a"]["labels"])==32
     checked=0
@@ -192,7 +205,37 @@ def browser_checks(file,data_file,zip_file,chromium):
             page.locator("#stress-year").select_option("2029")
             page.locator("#stress-metric").select_option("cumulative_real_output_diff_bn")
             assert "累计实际产出差" in page.locator("#stress-matrix caption").inner_text()
-            assert "-737.17" in page.locator("#stress-matrix").inner_text()
+            with data_file.with_name("ai_stress_annual.csv").open(encoding="utf-8-sig",newline="") as table:
+                expected=min(float(row["cumulative_real_output_diff_bn"]) for row in csv.DictReader(table)
+                             if row["year"]=="2029")
+            assert f"{expected:.2f}" in page.locator("#stress-matrix").inner_text()
+            assert page.locator("#G14 [data-bridge-step]").count()==8
+            for chart in ("G13a","G13b"):
+                assert page.locator(f'#{chart} rect[data-axis="right"]').count()>24
+                assert page.locator(f'#{chart} path[data-axis="left"]').count()>0
+                assert page.locator(f'#{chart} [data-chart-role="axis"]').count()==3
+            assert '2026Q3' in page.locator("#history-readout").inner_text()
+            page.locator("#history-period").select_option("2024Q1")
+            cap=page.locator("#history-readout").inner_text()
+            with data_file.with_name("wealth_history_comparison.csv").open(encoding="utf-8-sig",newline="") as table:
+                expected=next(float(r["price_return_pct"]) for r in csv.DictReader(table)
+                              if r["scope"]=="ai_basket" and r["quarter"]=="2024Q1")
+            assert '2024Q1' in cap and f'{expected:+.2f}' in cap,cap
+            page.locator("#history-scope").select_option("all_listed")
+            assert '上市' in page.locator("#history-readout").inner_text()
+            page.locator("#history-period").select_option("2026Q3")
+            page.locator("#history-scope").select_option("ai_basket")
+            page.locator("#response-shock").select_option("20")
+            assert '2027' in page.locator("#response-readout").inner_text()
+            assert page.locator('#G13c [data-selected-shock="20"]').count()==2
+            page.locator("#response-shock").select_option("30")
+            with page.expect_download() as positive_extreme:
+                page.locator("#G13c [data-download]").click()
+            with Image.open(positive_extreme.value.path()) as im:
+                rgb=im.convert("RGB")
+                extent=ImageChops.difference(rgb,Image.new("RGB",rgb.size,"white")).getbbox()
+                assert rgb.width-extent[2]>=4,extent
+            page.locator("#response-shock").select_option("10")
             first=page.locator("#G01")
             focus=first.locator("[data-focus]")
             assert first.locator('rect[aria-hidden="true"]').count()==32
@@ -228,7 +271,7 @@ def browser_checks(file,data_file,zip_file,chromium):
             with page.expect_download() as ai_zip:
                 page.locator("#ai-csv").click()
             with ZipFile(ai_zip.value.path()) as ai_tables:
-                assert ai_tables.testzip() is None and len(ai_tables.namelist())==14
+                assert ai_tables.testzip() is None and len(ai_tables.namelist())==18
                 for raw_file in ai_tables.namelist():
                     assert ai_tables.read(raw_file).decode("utf-8-sig")==data_file.with_name(raw_file).read_text(encoding="utf-8-sig")
             with page.expect_download() as all_items:

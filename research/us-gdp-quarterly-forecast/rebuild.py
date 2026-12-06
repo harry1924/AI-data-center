@@ -12,6 +12,8 @@ STEPS=(
   ('ai_wealth_replay','scripts/build_ai_wealth_paths.py'),
   ('housing_module_replay','scripts/housing_wealth.py'),
   ('forecast_replay','scripts/forecast.py'),
+  ('q4_reassessment','scripts/q4_reassessment.py'),
+  ('r4_external_nowcast','scripts/r4_external_nowcast.py'),
   ('investor_stress_replay','scripts/investor_stress.py'),
   ('transmission_replay','scripts/transmission_amounts.py'),
   ('independent_sources','qa/check_sources.py'),
@@ -20,6 +22,7 @@ STEPS=(
   ('nowcast_checks','qa/check_nowcast.py'),
   ('housing_checks','qa/check_housing.py'),
   ('wealth_history_charts','scripts/wealth_history_charts.py'),
+  ('wealth_response','scripts/wealth_response.py'),
   ('chart_delivery','scripts/chart_delivery.py'),
 )
 if __name__=='__main__':

@@ -1,0 +1,2 @@
+10 component schema, trade/delivery baseline matching, trade monotonicity, no future month leakage, inventory units, and SAAR checks passed.
+Capital imports jointly reconcile normal + surprise and fixed equipment + unclassified; normal stays out of equipment correction; both unknown use columns remain missing; Q4 overlap exactly matches central input.

@@ -163,12 +163,19 @@ for s in ('base','up','down'):
 print('All 39 same-price no-AI-wealth counterfactuals separately recomputed, holding other components fixed')
 # The central joint sensitivity must exactly reproduce the headline nowcast.
 cases=read('nowcast_gdp_sensitivity.csv')
-central=next(r for r in cases if val(r,'import_export_persistence')==.5 and
-             val(r,'capital_delivery_share')==.4 and r['pce_case']=='estimated')
+selection=read('nowcast_center.csv')[0]
+capital={(val(r,'persistence'),val(r,'capital_delivery_share')):r for r in
+         read('nowcast_capital_delivery_sensitivity.csv')}
+for r in cases:
+    key=(val(r,'import_export_persistence'),val(r,'capital_delivery_share'))
+    near(val(r,'capital_goods_import_delta_saar_bn'),
+         val(capital[key],'capital_goods_import_volume_delta_saar_mil')/1000)
+central=next(r for r in cases if val(r,'import_export_persistence')==val(selection,'persistence') and
+             val(r,'capital_delivery_share')==val(selection,'capital_delivery_share') and r['pce_case']=='estimated')
 nowcast0=next(r for r in obs if r['quarter']=='2026Q4' and r['scenario']=='base')
 near(central['gdp_qoq_saar_pct'],nowcast0['gdp_qoq_saar_pct'])
 near(central['net_exports_pp'],nowcast0['net_exports_pp'])
-assert len(cases)==18
+assert len(cases)==len(capital)*len({r["pce_case"] for r in cases})
 for band in read('annual_intervals.csv'):
     low, middle, hi=(val(band,k) for k in ('hist_error_band_lower_pct','central_pct','hist_error_band_upper_pct'))
     assert low<hi
@@ -176,4 +183,4 @@ for band in read('annual_intervals.csv'):
     near(hi,max(middle,val(band,'raw_p90_pct')))
     near(middle,next(val(row,'gdp_calendar_pct') for row in ann
                      if row['scenario']=='base' and row['year']==band['year']))
-print('18 trade/capital delivery/PCE sensitivity cases validated; central case and unshifted historical error band match')
+print(f'{len(cases)} matched trade/capital delivery/PCE cases validated; selected Q4 and historical error band match')

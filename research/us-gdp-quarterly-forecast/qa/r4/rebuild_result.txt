@@ -1,0 +1,5 @@
+Ran python rebuild.py in an isolated copy with frozen sibling study inputs.
+All 18 rebuild stages completed.
+diff -qr of the input/output data directory returned no differences.
+The rebuilt unified HTML and the native Excel workbook matched the delivered versions byte for byte.
+The PNG ZIP was tested separately as a container and has 33 decoded members.

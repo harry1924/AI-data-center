@@ -161,7 +161,7 @@ def aggregate(previous,real,prices):
 
 def build(history,paths,wealth,*,scenarios=SCENARIOS,policy_rows=None,forecast_only=False,
           housing_spec='central',housing_case='baseline',horizon=13,rolling=False,
-          stock_import_share=STOCK_IMPORT_SHARE,feedback_scale=1.,save_inputs=True):
+          stock_import_share=STOCK_IMPORT_SHARE,feedback_scale=1.,save_inputs=True,apply_overlap=True,nowcast_override=None,overlap_weight_override=None):
     anchor=history[-1]['quarter']
     housing=housing_history(housing_spec)
     rates=series(history,wealth,housing,stock_import_share)
@@ -171,7 +171,14 @@ def build(history,paths,wealth,*,scenarios=SCENARIOS,policy_rows=None,forecast_o
         {'component':k,'intercept':b[0],'lag1_div5':b[1],'lag2_div5':b[2],'income_lag_div5':b[3],
          'last_training':'2019Q4' if k in AI else train_dates[-1]} for k,b in coeff.items()])
     raw_nowcast={r['component']:float(r['growth_saar_pct']) for r in read('nowcast.csv')}
+    if nowcast_override is not None:
+        raw_nowcast.update(nowcast_override)
     assert set(COMP)<=set(raw_nowcast),raw_nowcast.keys()
+    overlap = {}
+    if not rolling and anchor=='2026Q3' and apply_overlap and (DATA/'nowcast_trade_overlap.csv').exists():
+        overlap = {r['component']:r for r in read('nowcast_trade_overlap.csv')}
+        source = overlap_weight_override if overlap_weight_override is not None else P['q1_overlap_weights']
+        overlap = {k:dict(r,handoff_weight=source[k]) for k,r in overlap.items() if k in source}
     assumptions=list(policies()) if policy_rows is None else policy_rows
     if not forecast_only and save_inputs: write('assumptions.csv',assumptions)
     amap={(a['scenario'],a['quarter']):a for a in assumptions}
@@ -258,6 +265,8 @@ def build(history,paths,wealth,*,scenarios=SCENARIOS,policy_rows=None,forecast_o
             a={**a,'housing_growth':h_growth}
             target={**paths[(q,scenario)],**house.step(q,h_growth,core_pce)}
             real={}; prices={}
+            reference = paths.get((q,'base'),target)
+            reference_prev = paths.get((date_step(q,-1),'base'),stock)
             for k in COMP:
                 if k!='inventory':
                     tariff=(a['tariff_rate']-previous_a['tariff_rate'])
@@ -275,6 +284,19 @@ def build(history,paths,wealth,*,scenarios=SCENARIOS,policy_rows=None,forecast_o
                     gr=forecast_rate(k,state[k][-1],state[k][-2],income,coeff[k],a,previous_a,
                                      prev_gdp_growth,employed_saar,5.-savings,core_pce,gap,feedback_scale)
                     real[k]=(last_level-old_channel)*factor(gr)+new_channel
+                    if t==1 and k in overlap:
+                        bridge = overlap[k]
+                        # Overlap rates are gross (already include ordinary AI-linked
+                        # activity). Retain a distinct increment only for scenario
+                        # paths relative to the common base, including wealth imports.
+                        baseline_old = channel(k,{**stock,**reference_prev},stock_import_share)
+                        baseline_new = channel(k,{**target,**reference},stock_import_share)
+                        delta_real = (baseline_old-old_channel)*factor(gr)+new_channel-baseline_new
+                        near = last_level*factor(float(bridge['q1_growth_saar_pct']))+delta_real
+                        weight = float(bridge['handoff_weight'])
+                        assert 0<=weight<=1
+                        real[k] += weight*(near-real[k])
+                        gr=rate(real[k]-new_channel,last_level-old_channel)
                 else:
                     # The expenditure nowcast already contains wealth and AI.
                     real[k]=last_level*factor(raw_nowcast[k])
@@ -284,6 +306,11 @@ def build(history,paths,wealth,*,scenarios=SCENARIOS,policy_rows=None,forecast_o
                 inventory_target=P['inventory_target_share']*current['gdp_level_bn']
                 trade_runup=2.5*(a['tariff_rate']-previous_a['tariff_rate'])
                 real['inventory']=inventory_target+P['forecast_inventory_reversion']*(current['inventory_real_bn']-inventory_target)+trade_runup
+                if t==1 and 'inventory' in overlap:
+                    bridge=overlap['inventory']
+                    weight=float(bridge['handoff_weight'])
+                    early=float(bridge['q1_inventory_level_bn'])
+                    real['inventory']+=weight*(early+trade_runup-real['inventory'])
             else:
                 # Interpret the bridge's inventory input as a GDP contribution.
                 real['inventory']=current['inventory_real_bn']+raw_nowcast['inventory']*current['gdp_nominal_bn']/(400*current['inventory_price'])
@@ -365,34 +392,40 @@ def annualize(path_by):
                        gdp_q4q4_pct=rate(curr[-1],prev[-1],1),growth_carry_pct=rate(prev[-1],mean(prev),1))
 
 def q4_choices(anchor):
-    """Joint Q4 sensitivity to incomplete trade, capital delivery and PCE."""
+    """Joint Q4 sensitivity. Match equipment delivery and trade at the same persistence."""
     inputs={r['component']:float(r['growth_saar_pct']) for r in read('nowcast.csv')}
     trade={(r['component'],float(r['persistence'])):float(r['growth_saar_pct'])
            for r in read('nowcast_trade_sensitivity.csv')}
-    cap=read('nowcast_capital_delivery.csv')[0]
-    pce={r['component']:float(r['flat_october']) for r in read('nowcast_pce_flat_test.csv')}
+    capital={(float(r['persistence']),float(r['capital_delivery_share'])):r
+             for r in read('nowcast_capital_delivery_sensitivity.csv')}
+    pce_rows=read('nowcast_pce_flat_test.csv')
+    pce={'estimated':{}}
+    for case in ('flat_october','weak','strong'):
+        pce[case]={r['component']:float(r[case]) for r in pce_rows}
+    inventory={r['inventory_case']:float(r['inventory_contribution_pp'])
+               for r in read('nowcast_inventory_sensitivity.csv')}
+    cases={case:(overrides,None) for case,overrides in pce.items()}
+    cases.update({f'{case}_pce_{case}_inventory':(pce[case],inventory[case]) for case in ('weak','strong')})
     prices={k:anchor[k+'_nominal_bn']/anchor[k+'_real_bn'] if k!='inventory'
             else anchor['gdp_nominal_bn']/anchor['gdp_level_bn'] for k in COMP}
     base={**anchor,**{k+'_price':v for k,v in prices.items()}}
-    for p in (.25,.5,1.):
-        assert ('imports',p) in trade and ('exports',p) in trade
     results=[]
-    for persistence in (.25,.5,1.):
-        for delivery in (0.,.4,.6):
-            for case in ('estimated','flat_october'):
-                real={k:base[k+'_real_bn']*factor(inputs[k]) for k in FLOW}
-                for k in ('exports','imports'):
-                    real[k]=base[k+'_real_bn']*factor(trade[k,persistence])
-                for k in pce:
-                    if case=='flat_october':real[k]=base[k+'_real_bn']*factor(pce[k])
-                real['equipment']=base['equipment_real_bn']*factor(float(cap['equipment_proxy_pre_delivery_saar_pct']))
-                # Delivery share varies against the central capital import increment.
-                real['equipment']+=delivery*float(cap['capital_goods_import_volume_delta_saar_mil'])/1000
-                real['inventory']=base['inventory_real_bn']+inputs['inventory']*base['gdp_nominal_bn']/(400*prices['inventory'])
-                level,_,_,pp,_=aggregate(base,real,prices)
-                results.append(dict(import_export_persistence=persistence,capital_delivery_share=delivery,
-                    pce_case=case,gdp_qoq_saar_pct=rate(level,base['gdp_level_bn']),
-                    net_exports_pp=pp['exports']+pp['imports'],equipment_pp=pp['equipment']))
+    for (persistence,delivery),cap in sorted(capital.items()):
+        for case,(pce_override,inventory_override) in cases.items():
+            rates_q4={**inputs,**pce_override}
+            if inventory_override is not None:
+                rates_q4['inventory']=inventory_override
+            for k in ('exports','imports'):
+                rates_q4[k]=trade[k,persistence]
+            rates_q4['equipment']=float(cap['equipment_growth_saar_pct'])
+            real={k:base[k+'_real_bn']*factor(rates_q4[k]) for k in FLOW}
+            real['inventory']=base['inventory_real_bn']+rates_q4['inventory']*base['gdp_nominal_bn']/(400*prices['inventory'])
+            level,_,_,pp,_=aggregate(base,real,prices)
+            results.append(dict(import_export_persistence=persistence,capital_delivery_share=delivery,
+                pce_case=case,gdp_qoq_saar_pct=rate(level,base['gdp_level_bn']),
+                net_exports_pp=pp['exports']+pp['imports'],equipment_pp=pp['equipment'],
+                capital_goods_import_delta_saar_bn=float(cap['capital_goods_import_volume_delta_saar_mil'])/1000,
+                pce_pp=pp['goods']+pp['services'],inventory_pp=pp['inventory']))
     write('nowcast_gdp_sensitivity.csv',results)
 
 if __name__=='__main__':

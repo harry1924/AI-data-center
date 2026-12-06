@@ -1,0 +1,9 @@
+Quarterly gross/import/net identities, W stock-to-flow convolution and calendar-year timing passed.
+2026Q3 AI gross/import/net (pp): [np.float64(1.1416295368746892), np.float64(-0.4901088169985647), np.float64(0.6515207198761245)]
+2027 I amounts: [24.996319094305633, 10.891034226675878, 14.105284867629756, 12.624140200910915, 0.0514655860056834]
+2027Q1 W amounts: [np.float64(2168.1568930163994), np.float64(1624.0970737494504), np.float64(24.361456106241754)]
+2027-2028 W amounts:
+      wealth_real_pce_loss_bn  wealth_domestic_pce_loss_bn  gdp_level_loss_bn  gdp_growth_loss_pp
+year                                                                                             
+2027                 7.911239                     6.882778           6.516808            0.026567
+2028                23.839407                    20.740284          16.887220            0.040529

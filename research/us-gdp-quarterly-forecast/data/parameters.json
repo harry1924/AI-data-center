@@ -1,5 +1,5 @@
 {
-  "version":"GDP-20261205-r2",
+  "version":"GDP-20261206-r4",
   "as_of_beijing":"2026-12-05",
   "last_actual":"2026Q3",
   "forecast_end":"2029Q4",
@@ -14,6 +14,7 @@
   "price_saar":{"goods":1.35,"services":2.65,"residential":2.5,"equipment":0.8,"structures":2.8,"ipp":1.0,"inventory":2.0,"government":2.7,"exports":1.8,"imports":1.8},
   "ridge":18,
   "bounds_saar":{"goods":[-5,8],"services":[-3,5],"residential":[-16,14],"equipment":[-12,14],"structures":[-12,12],"ipp":[-4,12],"government":[-7,8],"exports":[-12,12],"imports":[-12,14]},
+  "q1_overlap_weights":{"imports":0.5,"exports":0.5,"equipment":0.0},
   "forecast_inventory_reversion":0.65,
   "inventory_target_share":0.0014,
   "baseline_policy":{"funds":[3.875,4.125,4.375,4.375,4.375,4.375,4.125,4.125,3.875,3.875,3.625,3.625,3.625],

@@ -1,0 +1,7 @@
+Homepage chart order, removed card, exact R3 colors, signed bars, aligned wealth history and forecast labels checked.
+Selected historical quarterly readouts and dual-axis scope switch render distinct data.
+Signed response readout switches at -30, 0, +10, +20 and +30 percent.
+33 cards, offline render, real clipboard pixels and exact released 300dpi PNGs; margins {'G03': (12, 8, 9, 9), 'G02': (12, 8, 9, 9), 'G03b': (12, 8, 9, 10), 'G14': (12, 8, 9, 9), 'G07a': (11, 8, 7, 9), 'G07c': (11, 8, 9, 9), 'G07b': (8, 8, 7, 9), 'G09a': (11, 8, 9, 9), 'G09d': (11, 8, 7, 9), 'G13a': (11, 8, 21, 9), 'G13b': (11, 8, 42, 9), 'G13c': (11, 8, 13, 10), 'G09b': (11, 8, 7, 9), 'G09c': (11, 8, 7, 9), 'G10a': (9, 8, 7, 10), 'G10b': (8, 8, 7, 10), 'G08b': (11, 8, 7, 9), 'G08e': (8, 8, 7, 9), 'G08d': (11, 8, 7, 10), 'G08f': (8, 8, 7, 10), 'G01': (8, 8, 7, 9), 'G04': (8, 8, 7, 9), 'G05a': (8, 8, 7, 9), 'G05b': (8, 8, 7, 10), 'G05c': (8, 8, 7, 10), 'G06a': (8, 8, 7, 9), 'G06b': (8, 8, 7, 10), 'G12a': (12, 8, 7, 9), 'G12b': (11, 8, 7, 9), 'G12c': (11, 8, 7, 9), 'G12d': (38, 8, 7, 9), 'G08a': (8, 8, 7, 9), 'G08c': (8, 8, 7, 10)}
+2 amount bridge selectors and all stress year/metric toggles checked.
+18 downloaded AI CSV tables match canonical files; quarterly download matched.
+Navigation, real/nominal switches, forecast focus and 420 px mobile checked. No browser exceptions or network access.
