@@ -157,6 +157,8 @@ def views(records, *, case_distribution=False):
             title=f'2026年得州已核数据中心许可及登记（{desc}）'
             # The local daily frame is the full underlying 11/13–23 slice.
             display='得州11月恢复后已核许可及登记' if mode=='daily' else title
+            if case_distribution and mode=='daily':
+                display='得州11月恢复后已核许可及登记案例'
             if case_distribution and mode!='daily':
                 display=f'2026年得州已核许可案例时间分布（{desc}）'
             if grade!='all':
@@ -298,7 +300,7 @@ def sheets(records, charts, figs, water, states, pa, *, version="R6", supplement
     daily=figs[0]
     _,dr,_=charts['daily','all']
     daily.data=[[a,*d[:3],d[3],d[4]] for a,_,*d in dr[1:]]
-    daily.title='得州11月恢复后已核许可及登记'
+    daily.title=charts['daily','all'][0]
     def extend(book):
         info=book.active
         info.title=f'{version}说明'
