@@ -1,0 +1,21 @@
+档案主号,关联等级,关联依据,关联依据链接,设施范围,许可动作证据
+185023,案卷直证,同申请的官方往来明确数据中心,10261211,Atlas园区固定供电标准许可,10260134
+184914,案卷直证,技术审查明确现场数据中心,10265257,AUS02现场燃气发电标准许可,10265258
+185376,仅证实先进计算,签发与技术审查指先进计算；细分用途未核,10263315,Midas Big Spring天然气发动机向先进计算供电,10263316
+185103,外部交叉,许可写现场用电；报道及CloudBurst注册场址的Evolve关联支持项目归属；厂与园区为不同登记,https://fractracker.org/2026/11/texas-regulator-restarts-data-center-permitting/ | https://texasdatacenter.org/facility/cloudburst-data-centers-cloudburst-texas-campus-san-marcos/,Evolve Energy Support Facility燃机与燃料电池，CloudBurst配套关联经交叉来源支持,10259179
+185303,外部交叉,许可185303属RN112524897；同RN的独立Super-Compute申请186012及Starbase项目公告支持场址关联,10258370 | https://datacenterstx.com/news/spacex-boca-chica-air-permit | https://datacenterriskatlas.org/facilities/spacex-starbase-supercompute,185303为Boca Chica燃机；另案186012及Starmind不计为本次批准,10258371
+185685,关联候选,技术审查仅写业主现场用电；索引仅按地点推测Poolside关系，未证实,10267174 | 10274439 | https://everydatacenter.com/poolside-lf-phase-2-project-horizon,SMS业主现场发电；数据中心或Poolside关系待证实,10267175
+185498,外部交叉,选前索引及项目登记链接同一Bechtel申请185498；技术审查限定施工,10271474 | https://registry.deploy.report/datacenters/chevron-project-kilby-reeves-texas,Bechtel施工设施两台512hp柴油机PBR；永久电厂另案,10273872
+182467,外部交叉,选前索引记载申请指相邻Frontier；辅助索引与TCEQ技术审查交叉,10265116 | https://txdatacenterwatch.com/power-plants/,ABI-1背表供电替换扩建的个案新源许可,10265120
+185291,案卷直证,TCEQ确认函具名Royse City Data Center,10262783,Royse City园区PBR排放登记,10262783
+178644,外部交叉,TCEQ最终动作指DataBank DFW9–DFW12；对照公司园区资料,10264168 | https://www.databank.com/data-centers/dallas/,DataBank园区PBR排放登记,10264168
+179065,案卷直证,TCEQ确认函具名Temple 5MW Data Center,10269076,Temple园区PBR排放登记,10269076
+179090,案卷直证,Helios柴油应急备用技术审查与园区文件,8711478,Helios园区柴油应急备用,8711479
+184208,外部交叉,Burr技术审查与场址索引交叉,9958811 | https://txdatacenterwatch.com/power-plants/,Burr PCXAUS-11园区发电,9958810
+183235,外部交叉,园区资料与申请元数据交叉；签发日仍为二手,https://everydatacenter.com/poolside-lf-phase-2-project-horizon,Poolside II园区配套发电；细分用途待核,R07 R09 R06
+184114,外部交叉,园区及案卷转录；签发日仍为二手,https://everydatacenter.com/crusoe-nolan-county-campus-woodrow-data-center-a,Nolan Ranch园区配套发电；细分用途待核,R08 R06
+181033,外部交叉,许可原件镜像与项目索引交叉,https://txdatacenterwatch.com/power-plants/,GW Ranch个案新源,R04 R06
+181009,外部交叉,TCEQ个案最终行动与项目索引交叉,https://txdatacenterwatch.com/power-plants/,Fermi Matador个案新源,R05 R06
+185973,案卷直证,技术审查具名数据中心并明确撤回,10267183,Anchor Twin Sisters园区柴油备用设备申请,10267183
+186016,案卷直证,官方往来具名St Lawrence Data Center,10274536,技术审查线索；主案最终动作待核,10274536
+185543,排除,案卷为加密电源，排除于样本,10263185,Pecos Upland发电,10263186

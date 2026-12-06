@@ -203,9 +203,9 @@ def attach_chart(book,s):
     note_right=get_column_letter(chart_x+7)
     chart.anchor=f'{col}{chart_y}'
     notes={
-        'projects':['9月21日暂停指令 · 11月13日恢复通知（2026年）',
+        'projects':['R3历史子集 · 9月21日暂停指令 · 11月13日恢复通知（2026年）',
                     '历时中位数：恢复前原件20.5天，辅助3.5天，恢复后标准85天',
-                    '恢复后标准：收件至决定63-106天；通知至决定3-7天','分组中位数仅描述样本；HTML阴影对应两项政策节点，未逐案确认全程停办。'],
+                    '历史五案含不同关联等级；不含后增SMS与Kilby。通知至决定3–7天。','分组中位数仅描述样本；HTML阴影对应两项政策节点，未逐案确认全程停办。'],
         'capacity':['单位兆瓦 · 主值定义与阶段见同表明细','ABI-1：2582 − 709 = 1873；Evolve：1605 − 0 = 1605',
                     'Atlas净外送386；AUS02工况最大350'],
         'energization':['单位兆瓦 · 报告于11月17日发布；最新观测为2026年10月',
@@ -333,7 +333,7 @@ def make_html(items,water,air,others,pa, version=VERSION, tables=None, aux_extra
         cards.append(f'<article class="card" id="{s["id"]}">{graphic}<div class="actions"><button data-action="download">下载 PNG</button> <button data-action="copy">复制图片</button> <button data-action="data">下载 CSV</button><output aria-live="polite"></output></div><details><summary>结论、来源与口径</summary><p>{escape(s["finding"])}</p><p>{escape(s["note"])}</p><p>{links} · 申万宏源研究</p>{html_table(table)}</details><script type="text/plain" class="csv">{escape(csv_data,quote=False)}</script></article>')
     aux=[
         ('水务授权的两次快照',WATER+' 10月19日或21日为有关暂停函日期；确切恢复日待核。两项废水均为混凝土生产相关一般许可。',water,('暂停函','11月2日快照','11月13日快照')),
-        ('得州空气许可逐日决定','仅列有明确日期的空气决定。PBR登记确认与标准许可、个案替换扩建分列。',air,()),
+        ('得州空气许可逐日决定','仅列有明确日期的空气决定。分列许可类别；若有分级字段，关联依据与动作原件分别提供。',air,()),
         ('其他州复核','宾州12月4日首批4项有约束力GRID协议落地。既有地方批准与有条件进入滚动审查分别记载。州外进展不能换算成同口径审批提速。',others,()),
         ('宾州四个签约场址的既有审查阶段','DEP 12月3日跟踪器的六个项目或分期合计75条事项记录，包括40条Issued、12条Pending、22条Not Yet Submitted与1条On Hold。这些是签约前的状态。重复许可号可能对应不同申请动作，实际决定日和签约后的变化未覆盖。'+PA_NOTE,pa,()),
     ]

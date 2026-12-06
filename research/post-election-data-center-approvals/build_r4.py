@@ -11,7 +11,9 @@ from openpyxl.utils.datetime import to_excel
 import build_r3 as prior
 from build_charts import _line, _rich, _text
 
-DATA = prior.BASE / 'data/r4'
+R4 = prior.BASE / 'data/r4'
+DATA = prior.BASE / 'data/r41'
+VERSION = 'R4.1'
 END = prior.END
 ELECTION = date(2026, 11, 3)
 START = date(2026, 9, 21)
@@ -30,7 +32,7 @@ def source(did):
 
 
 def archive():
-    book = load_workbook(DATA / 'october_source.xlsx', read_only=True, data_only=True)
+    book = load_workbook(R4 / 'october_source.xlsx', read_only=True, data_only=True)
     flat, fixed = [], []
     for tab, sheet in enumerate(book):
         for row, cells in enumerate(sheet.iter_rows(min_row=1, max_col=10, values_only=True), 1):
@@ -48,10 +50,31 @@ def archive():
     return flat, fixed
 
 
+def links(value):
+    return ' | '.join(source(part) if part.isdecimal() else part for part in value.split(' | '))
+
+
+META = ['关联等级','关联依据','关联依据链接','设施范围','许可动作证据']
+WEEK = ['标准·案卷','标准·交叉','标准·计算','标准·候选','个案·交叉','PBR·案卷','PBR·交叉']
+WEEK_COLORS = [NAVY,TEAL,PURPLE,GRAY,'5776B1','1B8055',RED]
+DURATION_COLORS = {'前原件':NAVY,'前二手':GRAY,'后案卷':TEAL,'后交叉':'5776B1',
+                   '后计算':PURPLE,'后候选':'6E788D','个案新源':'815AA5','后PBR':RED}
+
+
 def tables():
     flat, cohort = archive()
-    additions = prior.read('verified_additions', DATA)
+    additions = prior.read('verified_additions', R4)
     new = {r['档案号'].split(' / ')[0]: r for r in additions}
+    association = {r['档案主号']:r for r in prior.read('association',DATA)}
+    reviews = {r['档案主号']:r for r in prior.read('cohort_review',DATA)}
+    archive_links = {v[6].split(' / ')[0]:v[3] for _,_,v in cohort}
+    def meta(permit):
+        k=permit.split(' / ')[0]
+        if k in association:
+            m=association[k]
+            return [m['关联等级'],m['关联依据'],links(m['关联依据链接']),m['设施范围'],links(m['许可动作证据'])]
+        return ['选前索引',archive_links.get(k,'选前索引地点及园区说明'),OCT,'排放上限认证',OCT]
+
     decision_map = {'182467': ('2026-11-19', '签发或登记', source('10265120')),
                     **{k: (new[k]['决定日'], '签发或登记', source(new[k]['决定原件'])) for k in ('185498','185685')},
                     '182880': ('2026-11-24', '撤回／作废', source('10271952')),
@@ -62,9 +85,12 @@ def tables():
         d, status, link = decision_map.get(permit, ('', '结果待核', ''))
         recorded = re.search(r'IMS project (\d+)', v[9] or '')
         ims = recorded.group(1) if recorded else ''
+        check=reviews[permit]
+        m=meta(v[6]) if permit in association else [check['关联等级'],v[3],OCT,check['设施范围'],link or '最终动作待核']
         fixed.append([v[0],v[6],ims,v[4],v[5],d,status,link,
                       f'{tab+1} / {row}',f'https://www2.tceq.texas.gov/airperm/index.cfm?fuseaction=airpermits.project_report&proj_id={ims}' if ims else OCT,
-                      '逐号检索；截点签发/作废未证实' if not d else '有日期的案卷结果'])
+                      check['复核结果'],*m,v[3],v[8],check['最后案卷日期'],links(check['核验材料']),
+                      '2026-12-06',f'site:records.tceq.texas.gov "{permit}" 2026 final action approval withdrawal'])
     fixed.sort(key=lambda r: (not bool(r[5]),r[5],r[0]))
     events = []
     for r in prior.read('air'):
@@ -84,26 +110,38 @@ def tables():
         key = 'GALAXY' if place.startswith('Helios') else 'TAYLOR' if place.startswith('Taylor') else place
         events.append([day,place,key,permit,'排放上限认证','认证或替换','选前索引转录；不是发电许可证',OCT])
     events.sort()
-    kinds = ('标准许可','个案新源','按规则登记','排放上限认证')
+    events=[r+meta(r[3]) for r in events]
+    groups = {('标准许可','案卷直证'):0, ('标准许可','外部交叉'):1,
+              ('标准许可','仅证实先进计算'):2, ('标准许可','关联候选'):3,
+              ('个案新源','外部交叉'):4, ('按规则登记','案卷直证'):5,
+              ('按规则登记','外部交叉'):6}
     weekly = []
     for i in range(11):
         a = START+timedelta(weeks=i)
         b = min(END,a+timedelta(days=6))
         rows = [r for r in events if a.isoformat()<=r[0]<=b.isoformat()]
-        counts = [sum(r[4]==kind for r in rows) or None for kind in kinds]
-        weekly.append([a.strftime('%m-%d'),*counts,len({r[2] for r in rows}) or None,
+        permits=[r for r in rows if r[4]!='排放上限认证']
+        counts=[0]*len(WEEK)
+        for r in permits:
+            counts[groups[r[4],r[8]]]+=1
+        cert=[r for r in rows if r[4]=='排放上限认证']
+        main=[r for r in permits if r[8] in ('案卷直证','外部交叉')]
+        weekly.append([a.strftime('%m-%d'),*[v or None for v in counts],
+                       len({r[2] for r in main}) or None,len({r[2] for r in permits}) or None,
+                       len(cert) or None,len({r[2] for r in cert}) or None,
                        a.isoformat(),b.isoformat(),'州级覆盖未知'])
     duration = []
     for p in prior.project_rows():
         group = ('前原件' if p['group']==0 else '前二手' if p['group']==1 else
-                 '后标准' if p['group']==2 else '个案新源')
+                 {'案卷直证':'后案卷','外部交叉':'后交叉','仅证实先进计算':'后计算'}[meta(p['permit'])[0]] if p['group']==2 else '个案新源')
         duration.append([p['name'],p['permit'],p['received'].isoformat(),p['decided'].isoformat(),
                          p['days'],p['wait'],group,p['use'],p['rush'],p['evidence'],p['sources']])
-    for key, group in [('185685','后标准'),('185498','后PBR')]:
+    for key, group in [('185685','后候选'),('185498','后PBR')]:
         r=new[key]
         rec, dec = (date.fromisoformat(r[k]) for k in ('收件日','决定日'))
         duration.append([r['场址'],key,str(rec),str(dec),(dec-rec).days,(dec-prior.REOPEN).days,
-                         group,'场址配套发电',r['加急'],r['依据'],source(r['决定原件'])])
+                         group,meta(key)[3],r['加急'],r['依据'],source(r['决定原件'])])
+    duration=[r[:7]+[meta(r[1])[3]]+r[8:]+meta(r[1]) for r in duration]
     duration.sort(key=lambda r:(r[3],r[0]))
     daily = []
     for i in range((END-ELECTION).days+1):
@@ -113,10 +151,10 @@ def tables():
         daily.append([day.isoformat(),approved,withdrawn,len(fixed)-approved-withdrawn])
     result = {
         'october_rows': [['源表','源行','场址','县','业主','关联','动作日','动作','许可号','类型','关联源','案卷'],*flat],
-        'texas_actions': [['决定日','项目','去重键','档案号','类别','动作','证据','来源'],*events],
-        'weekly': [['周起','标准许可','个案新源','按规则登记','排放认证','已核去重场址','周起ISO','周末ISO','覆盖'],*weekly],
-        'duration': [['场址','许可号','收件日','决定日','总历时/天','距通知/天','分组','用途','加急','证据','来源'],*duration],
-        'cohort': [['场址','许可号','IMS申请号','选前记录日期','选前事件','最终动作日期','已核结果','原件','源表/行','查询','结果检索'],*fixed],
+        'texas_actions': [['决定日','项目','去重键','档案号','类别','动作','证据','来源',*META],*events],
+        'weekly': [['周起',*WEEK,'直证或交叉场址','全观察组去重场址','排放认证（独立）','排放认证场址','周起ISO','周末ISO','覆盖'],*weekly],
+        'duration': [['场址','许可号','收件日','决定日','总历时/天','距通知/天','分组','用途','加急','证据','来源',*META],*duration],
+        'cohort': [['场址','许可号','IMS申请号','选前记录日期','选前事件','最终动作日期','已核结果','原件','源表/行','查询','结果检索',*META,'原索引关联原文','原索引关联来源','最后可核状态日期','其他检索材料','本轮检索截点','复查检索词'],*fixed],
         'clearance': [['日期','累计确认签发或登记','累计确认撤回或作废','尚未确认结局'],*daily],
     }
     assert len(fixed)==21 and daily[-1][1:]==[3,2,16]
@@ -157,47 +195,46 @@ def key(x,y,color,text):
 
 def weekly_svg(title,rows):
     p=chart_title(title)
-    labels=list(zip([53,169,272,385],[NAVY,PURPLE,TEAL,RED],['标准许可','个案新源','PBR登记','排放认证']))
-    for x,c,label in labels:
-        p+=key(x,56,c,label)
-    p += [dot(60,79,GRAY,'已核去重场址',True),_text(73,84,'空心点为去重场址；× 为未核覆盖，无零值',anchor='start')]
-    l,r,t,b=53,567,126,324
+    l,r,t,b=132,573,107,283
+    dx=(r-l)/11
     day_x=lambda d:l+(r-l)*(d-START).days/77
-    for d,label,y in [(START,'9-21 暂停指令',112),(ELECTION,'11-3 中选',112),(prior.REOPEN,'11-13 恢复通知',97)]:
+    p.append(_text(300,53,'数字为已核件数；空白格表示覆盖未核'))
+    for d,label,y in [(START,'09-21 暂停',93),(ELECTION,'11-03 中选',93),
+                       (prior.REOPEN,'11-13 恢复通知',72)]:
         x=day_x(d)
-        p += [segment(x,t-7,x,b,'ADB9C7',' stroke-dasharray="4 4"'),_text(x+3,y,label,anchor='start')]
-    p += [_text(29,102,'件／处')]
-    p += grid(l,r,t,b,10,range(0,11,2))
-    for i,row in enumerate(rows):
-        x=l+(i+.5)*(r-l)/11
-        h=0
-        for v,c in zip(row[1:5],[NAVY,PURPLE,TEAL,RED]):
+        p.extend([segment(x,t-8,x,355,'ADB9C7',' stroke-dasharray="4 4"'),
+                  _text(x+3,y,label,anchor='start')])
+    for j,label in enumerate([*WEEK,'认证（独立）']):
+        y=116+j*27+(11 if j==7 else 0)
+        p.extend([_text(l-8,y+4,label,anchor='end'),segment(l,y+11,r,y+11,'E3EAF0')])
+        for i,row in enumerate(rows):
+            v=row[j+1] if j<7 else row[10]
             if v:
-                p.append(fill(x-11,b-(h+v)*(b-t)/10,22,v*(b-t)/10,c))
-                h+=v
-        if h:
-            p += [_text(x,b-h*(b-t)/10-9,h),dot(x+16,b-row[5]*(b-t)/10,GRAY,str(row[5])+'处',True)]
-        else:
-            p.append(_text(x,b-7,'×'))
-        p.append(_text(x,b+24,row[0]))
-    p.append(_text(300,374,'2026年周起（周一）｜仅统计可核决定或认证'))
+                x=l+(i+.5)*dx
+                c=WEEK_COLORS[j] if j<7 else GRAY
+                p.extend([fill(x-12,y-11,24,19,c),
+                          f'<text x="{x:.2f}" y="{y+3:.2f}" text-anchor="middle" style="fill:white">{v}</text>'])
+    for i,row in enumerate(rows):
+        p.append(_text(l+(i+.5)*dx,365,row[0]))
+    p.append(_text(300,390,'2026年周起｜直接或交叉关联场址：11-16周8处，11-23周1处'))
     return prior.wrap_svg(title,p)
 
 
 def duration_svg(title,rows):
     p=chart_title(title)
-    p+=key(55,53,NAVY,'前原件')+key(143,53,GRAY,'前二手')+key(231,53,TEAL,'后标准')
-    p+=key(319,53,PURPLE,'个案新源')+key(432,53,RED,'后PBR')
-    l,r,t,b=52,566,93,237
-    group_colors={'前原件':NAVY,'前二手':GRAY,'后标准':TEAL,'个案新源':PURPLE,'后PBR':RED}
+    labels=['前原件','前二手','标准案卷','标准交叉','先进计算','候选','个案','PBR']
+    for i,(group,label) in enumerate(zip(DURATION_COLORS,labels)):
+        p+=key(38+(i%4)*137,50+(i//4)*20,DURATION_COLORS[group],label)
+    l,r,t,b=52,566,105,237
+    group_colors=DURATION_COLORS
     start=date(2025,3,1)
     def x(d,a,z,left=l,right=r):
         return left+(right-left)*(d-a).days/(z-a).days
     p += grid(l,r,t,b,360,[0,90,180,270,360])
-    p.append(_text(58,81,'收件至决定（日）｜横轴为决定日',anchor='start'))
+    p.append(_text(58,91,'收件至决定（日）｜横轴为决定日',anchor='start'))
     for raw in rows:
         d=date.fromisoformat(raw[3]); y=b-raw[4]*(b-t)/360
-        p.append(dot(x(d,start,END),y,group_colors[raw[6]],f'{raw[0]} {d} {raw[4]}天',raw[6]=='前二手'))
+        p.append(dot(x(d,start,END),y,group_colors[raw[6]],f'{raw[0]} {d} {raw[4]}天',raw[6] in ('前二手','后候选')))
     for d,label in [(start,'25-03'),(date(2025,7,1),'25-07'),(date(2025,11,1),'25-11'),
                     (date(2026,3,1),'26-03'),(date(2026,7,1),'26-07'),(END,'26-12')]:
         p.append(_text(x(d,start,END),255,label))
@@ -212,11 +249,11 @@ def duration_svg(title,rows):
     for delta,observed in on_day.items():
         for j,row in enumerate(observed):
             px=x(date.fromisoformat(row[3]),a,z)+(j-(len(observed)-1)/2)*10
-            p.append(dot(px,bot-delta*(bot-top)/12,group_colors[row[6]],row[0]+f' {delta}天'))
+            p.append(dot(px,bot-delta*(bot-top)/12,group_colors[row[6]],row[0]+f' {delta}天',row[6]=='后候选'))
     for i in (0,3,6,10,13):
         d=a+timedelta(days=i)
         p.append(_text(x(d,a,z),374,d.strftime('%m-%d')))
-    p.append(_text(300,394,'后标准 n=6，中位77天；各组仅描述样本'))
+    p.append(_text(300,394,'标准许可直证＋交叉 n=4，中位89天｜扩展 n=6，中位77天'))
     return prior.wrap_svg(title,p)
 
 
@@ -224,7 +261,7 @@ def clearance_svg(title,rows):
     p=chart_title(title)
     p+=key(54,56,NAVY,'核实签发／登记')+key(214,56,RED,'核实撤回／作废')+key(337,56,GRAY,'结果待核')
     l,r,t,b=60,540,113,302
-    p += [_text(56,92,'固定21件｜10月已见在审或收件',anchor='start')]
+    p += [_text(56,92,'固定21件候选案卷｜10月已见在审或收件',anchor='start')]
     p+=grid(l,r,t,b,21,[0,3,6,9,12,15,18,21])
     def x(i):
         return l+(r-l)*i/(len(rows)-1)
@@ -247,15 +284,15 @@ def clearance_svg(title,rows):
 def specs(data):
     shared=[('TCEQ案卷','https://records.tceq.texas.gov/'),('10月选前索引',OCT)]
     definitions = [
-        ('weekly','得州空气许可周度动作｜已核记录',weekly_svg,
-         '11月16–22日核实9次签发或登记，23–29日再核实2次。',
-         '周内按档案号与动作计数，场址表内去重。9–10月的排放上限认证单列，不计为发电许可。空白周缺可用记录。11月3日为中选，11月13日为州长办公室通知监管方；11月16日为第一批已核签发。'),
-        ('duration','得州空气许可办理时间｜已核决定',duration_svg,
-         '恢复后6件标准许可全程45–106天，中位77天，距恢复通知3–10天。选前分组样本太小且用途不同。',
-         '从收件而非材料完整日起算，包含暂停期。同一天相邻点为避重叠横移。灰色为空心二手转录。历史原件与二手各2件，历时中位数分别20.5和3.5天。ABI-1单列。Kilby为PBR；SMS的加急付款未独立核实。'),
-        ('clearance','得州选前在审队列｜已核结局',clearance_svg,
-         '选前筛出21件。已核3件发证或登记、2件撤回或作废、16件结局待核。',
-         '按10月19/21日两张索引表当时记录的在审、审查动作或新收件纳入，排除非数据中心的Pecos加密电源。以文件日期累计已核动作。结果待核组包括可能已办结但尚未查到文书的案件。该图展示已证实下限，不可推断实际待审存量与整体结案率。'),
+        ('weekly','得州空气许可周度动作｜按关联分层',weekly_svg,
+         '11月16日当周记录9件许可动作，其中8件有直接或交叉关联。次周核实1件施工PBR及1件关联候选。',
+         '标准许可按案卷直证、外部交叉、仅证实先进计算及候选分列；个案新源与PBR另列。排放上限认证独立展示。每周逐案去重，空白标示未核覆盖。'),
+        ('duration','得州空气许可办理时间｜按关联分层',duration_svg,
+         '后标准许可直证2件为93和106天；加交叉证据后4件，中位89天。再加先进计算与候选后6件，中位77天。',
+         '收件至决定为日历天，可能含暂停及补件。距11月13日通知3–10天是另一观察。选前原件与二手资料分列；组别小且用途不同，无法确认等待缩短。'),
+        ('clearance','得州选前候选档案｜已核结局',clearance_svg,
+         '21件中核实3件签发或登记、2件撤回或作废、16件结局待核。',
+         '固定组含关联未证实案、施工营地或混凝土等配套设施。已核结果为下限；待核结局不能当作在审存量，也无法据此计算实际完成率。'),
     ]
     for name,title,svg,finding,note in definitions:
         rows=data[name]
@@ -280,7 +317,7 @@ def native(book, data, items):
            'cohort':'固定组成员与检索','texas_actions':'得州逐件动作','october_rows':'十月索引原始行'}
     ordered = [(s['id'],data[s['id']]) for s in items]
     ordered += [(name,table) for name,table in data.items() if name not in {s['id'] for s in items}]
-    for i,(name,table) in enumerate(ordered):
+    for sheet_index,(name,table) in enumerate(ordered):
         sh=prior.book_tab(book,names[name],table)
         if name not in ('weekly','duration','clearance'):
             continue
@@ -290,25 +327,27 @@ def native(book, data, items):
         if name == 'weekly':
             chart=BarChart()
             chart.grouping='clustered'
-            chart.add_data(Reference(sh,min_col=2,max_col=6,min_row=1,max_row=count),titles_from_data=True)
+            chart.add_data(Reference(sh,min_col=2,max_col=8,min_row=1,max_row=count),titles_from_data=True)
             chart.set_categories(Reference(sh,min_col=1,min_row=2,max_row=count))
-            for s,c in zip(chart.series,[NAVY,PURPLE,TEAL,RED,GRAY]):
+            for s,c in zip(chart.series,WEEK_COLORS):
                 s.graphicalProperties.solidFill=c
-            chart.y_axis.scaling.max=10
+            chart.y_axis.scaling.max=3
+            chart.y_axis.majorUnit=1
+            xcol=18
         elif name == 'duration':
             chart=ScatterChart()
             chart.scatterStyle='marker'
-            colors={'前原件':NAVY,'前二手':GRAY,'后标准':TEAL,'个案新源':PURPLE,'后PBR':RED,'距通知':RED}
-            xcol=23
-            sh.cell(1,12,'决定日（Excel日期）')
-            for j, group in enumerate(colors,13):
+            colors={**DURATION_COLORS,'距通知':RED}
+            xcol=29
+            sh.cell(1,17,'决定日（Excel日期）')
+            for j, group in enumerate(colors,18):
                 sh.cell(1,j,group)
                 for row,r in enumerate(table[1:],2):
-                    sh.cell(row,12,date.fromisoformat(r[3])).number_format='yy-mm'
+                    sh.cell(row,17,date.fromisoformat(r[3])).number_format='yy-mm'
                     v=r[5] if group=='距通知' else r[4] if r[6]==group else None
                     sh.cell(row,j,v if v is not None else prior.NA)
                 s=Series(Reference(sh,min_col=j,min_row=1,max_row=count),
-                         Reference(sh,min_col=12,min_row=2,max_row=count),title_from_data=True)
+                         Reference(sh,min_col=17,min_row=2,max_row=count),title_from_data=True)
                 s.marker.symbol='diamond' if group=='距通知' else 'circle'
                 s.marker.size=5
                 s.marker.graphicalProperties.solidFill=colors[group]
@@ -355,7 +394,7 @@ def native(book, data, items):
         col=prior.get_column_letter(xcol)
         end=prior.get_column_letter(xcol+8)
         for row,note in enumerate([item['finding'], '09-21 暂停指令 · 11-03 中选 · 11-13 恢复通知',
-                                   '未核周保留 #N/A。' if name=='weekly' else
+                                   '未核周保留 #N/A。排放认证单列于同页底稿。' if name=='weekly' else
                                    '菱形标记距恢复通知；HTML另有放大窗。' if name=='duration' else
                                    '21件固定组取自10月索引。待核包含可能已办结的案件。'],1):
             sh.merge_cells(f'{col}{row}:{end}{row}')
@@ -366,11 +405,11 @@ def native(book, data, items):
         sh.add_chart(chart,f'{col}5')
         sh.print_area=f'{col}1:{end}22'
         book._sheets.remove(sh)
-        book._sheets.insert(i+1,sh)
-    for file,title in [('verified_additions','新增原件核查'),('coverage','R4检索覆盖'),('pa_decisions','宾州决定与公告')]:
+        book._sheets.insert(sheet_index+1,sh)
+    for file,title in [('coverage','R4.1检索覆盖'),('pa_decisions','宾州决定与公告')]:
         rows=prior.read(file,DATA)
         prior.book_tab(book,title,[list(rows[0]),*[list(r.values()) for r in rows]])
-    book.active.title='R4说明'
+    book.active.title='R4.1说明'
     for i,s in enumerate(items,book.active.max_row+1):
         book.active.append([s['title'],s['finding']+s['note']])
         book.active.row_dimensions[i].height=58
@@ -389,19 +428,56 @@ def main():
         write(name,table)
     items=list(specs(data))
     aux=prior.figures()
-    water,air=prior.supporting()
+    water,_=prior.supporting()
+    actions=data['texas_actions']
+    air=[actions[0],*[r for r in actions[1:] if r[0]>='2026-11-04']]
+    evidence={r[1]:r[11:] for r in data['duration'][1:]}
+    projects=aux[0]
+    projects['custom_svg']=projects['custom_svg'].replace('恢复后5项标准许可于通知后3-7天作出决定','历史子集｜后标准5件，排除11-23新增案')
+    projects['finding']='R3历史子集：原先五项标准许可含案卷直证、外部交叉及先进计算三档，排除后续新收录的SMS与Kilby。'
+    projects['note']+=' R4.1主图按关联另分层，本图85天仅描述历史混合子集。'
+    projects['html_table'][0].extend(META)
+    for row in projects['html_table'][1:]:
+        row.extend(evidence[row[1]])
+    stage=aux[1]
+    by_permit={r[3]:r[8:] for r in actions[1:]}
+    capacity=prior.read('capacity')
+    stage['note']+=' Atlas、AUS02有案卷关联；Boca、Evolve经外部交叉；Midas案卷仅证实先进计算。'
+    stage['html_table']=[stage['headers']+META,
+                         *[r+by_permit[c['许可号']] for r,c in zip(stage['rows'],capacity)]]
+    def extend(book):
+        native(book,data,items)
+        for spec in (projects,stage):
+            sh=book[spec['sheet']]
+            column=sh.max_column+2
+            for i,row in enumerate(spec['html_table'],1):
+                for j,value in enumerate(row[-len(META):],column):
+                    cell=sh.cell(i,j,value)
+                    cell.font=prior.Font(name='微软雅黑',size=10,color='003296')
+                    cell.alignment=prior.Alignment(wrap_text=True,vertical='center')
+                    if isinstance(value,str) and value.startswith('https://'):
+                        cell.hyperlink=value.split(' | ')[0]
+                    sh.column_dimensions[cell.column_letter].width=32
+        prior.book_tab(book,'R4.1新增原件核查',added)
+
+
     states=as_table('state_comparison')
     pa=as_table('pa_tracker_summary',prior.DATA)
     for row in pa[1:]:
         row[3:8]=map(int,row[3:8])
-    # Support assets stay contextual and original workbooks stay archived.
-    prior.build_workbook(aux,water,air,states,pa,output=prior.OUT/f'{prior.STEM}_R4.xlsx',
-                         extend=lambda book:native(book,data,items))
-    added=as_table('verified_additions')
-    for row in added[1:]:
+    raw=as_table('verified_additions',R4)
+    aindex={r['档案主号']:r for r in prior.read('association',DATA)}
+    added=[raw[0]+META]
+    for row in raw[1:]:
         row[-2:]=[source(v) for v in row[-2:]]
-    pa_note='DEP于11月10日签发Falls二期09-0261A；11月28日公报是同一决定。12月4日协议为另一个阶段。地方解除暂停未查到同口径办理序列。'
-    prior.make_html(items+aux,water,air,states,pa,version='R4',tables=write,main_count=len(items),
+        record=aindex.get(row[0].split(' / ')[0])
+        fallback=next((r[11:16] for r in data['cohort'][1:] if r[1]==row[0]),None)
+        added.append(row+([links(record[k]) for k in META] if record else fallback))
+    prior.build_workbook(aux,water,air,states,pa,output=prior.OUT/f'{prior.STEM}_{VERSION}.xlsx',extend=extend)
+    write('verified_additions',added)
+    write('air_decisions',air)
+    pa_note='DEP于11月10日签发Falls二期09-0261A；11月28日公报是同一决定。12月4日协议为另一个阶段。本轮对宾州及所列地方样本尚未取得州级连续可比系列。'
+    prior.make_html(items+aux,water,air,states,pa,version=VERSION,tables=write,main_count=len(items),
                     aux_extra=[('得州固定组逐案追踪','10月19/21日索引；按档案号追踪；未核到的结果不填零。',data['cohort'],()),
                                ('得州新增原件与排除项','两件已核发证或登记及撤回、在审与排除项。',added,()),
                                ('宾州决定、公告与GRID签约',pa_note,as_table('pa_decisions'),()),
