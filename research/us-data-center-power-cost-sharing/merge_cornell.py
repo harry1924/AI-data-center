@@ -82,14 +82,18 @@ for group_key, name in zip(groups, labels):
     series.append({"name": name, "values": values, "formulas": formulas})
 model["charts"].append({
     "id": "P05",
-    "title": "在建项目预期收益与成熟资产现金回报分化",
+    "title": "数据中心公司的披露现金收益率",
+    "definitions": ["DLR 公司预计稳定NOI／预计总开发投资",
+                    "EQIX 同店近四季现金毛利／未折旧PP&E",
+                    "Colliers 北美超大规模按需开发稳定期收益参照 7%-10%"],
+    "x_tick_interval": 2,
     "unit": "%",
-    "labels": periods,
+    "labels": [period[2:] for period in periods],
     "type": "line" if all(None not in item["values"] for item in series) else "bar",
     "x_title": "共同披露季度 2024Q1-2026Q3",
     "series": series,
-    "source": "Digital Realty 季度补充资料及 Equinix 季度演示，申万宏源研究",
-    "note": "Digital Realty 披露预计稳定现金净营业收入相对预计投资。Equinix 披露过去四季现金毛利相对物业设备原值。公司间资产阶段和现金指标存在差异，数据作为各自项目口径的参照。公司共同披露期绘图，Equinix 2016Q1-2026Q3 的全段披露留在 ReturnDisclosures 工作表。"
+    "source": "Digital Realty 季度补充资料、Equinix 季度演示及 Colliers 2026 市场报告第13页，申万宏源研究",
+    "note": "Digital Realty 披露预计稳定现金净营业收入相对预计投资。Equinix 披露过去四季现金毛利相对物业设备原值。公司间资产阶段和现金指标存在差异，数据作为各自项目口径的参照。DLR 10-Q 对预计稳定NOI注明扣除折旧及摊销，未提供与补充表现金收益率的桥接。Colliers 为市场承保区间，指标是首个稳定年度NOI除以总投入。公司共同披露期绘图，Equinix 2016Q1-2026Q3 的全段披露留在 ReturnDisclosures 工作表。"
 })
 ohio = next(sheet["rows"] for sheet in model["sheets"] if sheet["name"] == "AEP_Ohio")
 contract_mw, floor_ratio, demand_rate, energy_rate, fixed_rate = [
@@ -151,5 +155,58 @@ with csv_path.with_name("region-r2-transfer.csv").open(encoding="utf-8") as file
         ])
 transfer_rows.append(["EIA-861 2025 电力销售和收入统计。每户按公开公用事业账户，工商业可能含历史数据中心。转移金额为条件，分配权重未由监管机构核准。"])
 model["sheets"].append({"name": "RegionTransfer", "rows": transfer_rows})
+yield_evidence = json.loads(csv_path.with_name("development_yields_r3.json").read_text(encoding="utf-8"))
+market_rows = [["类型", "机构或项目", "范围或区域", "下值 %", "上值 %", "公布口径", "原始链接", "原始定位"]]
+for report in yield_evidence["market_benchmarks"]:
+    market_rows.append(["市场资料", report["institution"], report["label"] + "；" + report["scope"],
+                        report["pct_low"], report["pct_high"], report["metric"], report["source_url"], report["location"]])
+for project in yield_evidence["project_benchmarks"]:
+    market_rows.append(["公司项目", project["label"], project.get("territory", project.get("scope", "按公司披露")), project["pct_low"],
+                        project["pct_high"], project["metric"] + (f'（{project["stated"]}）' if project.get("stated") else ""),
+                        project["source_url"], project["location"]])
+model["sheets"].append({"name": "MarketReturns", "rows": market_rows})
+
+galaxy = yield_evidence["galaxy_helios_phase_ii"]
+galaxy_rows = [["年", "预计租金 百万美元", "预计NOI 百万美元", "预计施工成本 百万美元",
+                "预计NOI／施工成本 %", "期内说明", "租赁现金资料", "施工成本资料"],
+               ["施工成本", None, None, galaxy["construction_cost_usd_m"], None, galaxy["cost_location"],
+                galaxy["cashflow_url"], galaxy["cost_url"]]]
+for row, item in enumerate(galaxy["annual_projections"], 3):
+    galaxy_rows.append([item["year"], item["rent_usd_m"], item["noi_usd_m"],
+                        {"formula": "=$D$2", "value": galaxy["construction_cost_usd_m"]},
+                        {"formula": f"=C{row}/D{row}*100", "value": item["noi_usd_m"] / galaxy["construction_cost_usd_m"] * 100},
+                        item["period_note"], galaxy["cashflow_url"], galaxy["cost_url"]])
+model["sheets"].append({"name": "GalaxyForecast", "rows": galaxy_rows})
+applied = yield_evidence["applied_digital_signed_campuses"]
+applied_rows = [["园区", "地区", "租户", "关键IT MW", "租期 年", "合同价值 百万美元", "NOI利润率 %", "预算低 百万美元",
+                 "预算高 百万美元", "年均固定租金 百万美元", "估算年NOI 百万美元", "收益下限 %", "收益上限 %",
+                 "交付时段", "原始链接", "页码"],
+                ["每MW施工预算 百万美元", None, None, None, None, None, None, 11, 13,
+                 None, None, None, None, applied["source_date"], applied["source_url"], applied["location"]]]
+for row, item in enumerate(applied["rows"], 3):
+    applied_rows.append([
+        item["campus"], item["region"], item["tenant"], item["critical_it_mw"], item["base_term_years"],
+        item["base_lease_value_usd_m"], item["noi_margin_mid_pct"],
+        {"formula": f"=D{row}*$H$2", "value": item["capex_low_usd_m"]},
+        {"formula": f"=D{row}*$I$2", "value": item["capex_high_usd_m"]},
+        {"formula": f"=F{row}/E{row}", "value": item["rent_yearly_usd_m"]},
+        {"formula": f"=J{row}*G{row}/100", "value": item["noi_yearly_usd_m"]},
+        {"formula": f"=K{row}/I{row}*100", "value": item["yield_low_pct"]},
+        {"formula": f"=K{row}/H{row}*100", "value": item["yield_high_pct"]},
+        item["delivery_window"], applied["source_url"], item["source_page"],
+    ])
+a = applied["aggregate"]
+last = len(applied_rows)
+subtotal = last + 1
+applied_rows.append(["六园区施工预算与收益", None, None,
+    {"formula": f"=SUM(D3:D{last})", "value": a["critical_it_mw"]}, None, None, None,
+    {"formula": f"=SUM(H3:H{last})", "value": a["capex_low_usd_m"]},
+    {"formula": f"=SUM(I3:I{last})", "value": a["capex_high_usd_m"]},
+    {"formula": f"=SUM(J3:J{last})", "value": a["rent_yearly_usd_m"]},
+    {"formula": f"=SUM(K3:K{last})", "value": a["noi_yearly_usd_m"]},
+    {"formula": f"=K{subtotal}/I{subtotal}*100", "value": a["yield_low_pct"]},
+    {"formula": f"=K{subtotal}/H{subtotal}*100", "value": a["yield_high_pct"]}])
+applied_rows.append([applied["scope"]])
+model["sheets"].append({"name": "AppliedSignedCampuses", "rows": applied_rows})
 model["charts"].sort(key=lambda spec: spec["id"])
 output_path.write_text(json.dumps(model, ensure_ascii=False, indent=2), encoding="utf-8")

@@ -1,4 +1,4 @@
-"""Audit a generated baseline or build a temporary non-default R2 clone."""
+"""Audit a generated baseline or build a temporary non-default R3 clone."""
 import argparse
 import json
 import math
@@ -76,10 +76,37 @@ def audit(root, directory, variant):
     assert_close(0, ledger["G13"].value)
     assert_close(ledger["D10"].value - annual_extra - captured["Bridge"]["B13"].value, ledger["G10"].value)
     assert_close(ledger["F12"].value, captured["GPU"]["D6"].value)
-    assert_close(annual_extra, captured["P03"]["B3"].value)
+    assert_close(annual_extra, captured["Power_Bridge"]["G3"].value)
+    quarters = captured["Quarter"]
+    live = {}
+    for row in list(quarters.values)[1:]:
+        if row[20] > 0:
+            live.setdefault(row[0], {})[round(row[20]*100)] = row
+    for case, stages in live.items():
+        assert set(stages) == {25, 50, 75, 100}, case
+        for stage, load in ((25,.375),(50,.5),(75,.625),(100,.75)):
+            row = stages[stage]
+            assert_close(stage/100*inputs["B27"].value, row[31])
+            assert_close(load, row[32])
+            assert_close(load*120*8760*50/4/1e6, row[33])
+            assert_close(rent/4, row[26])
+            assert_close(120, row[11])
+            assert_close(inputs["B24"].value, row[38])
+        steady = stages[100]
+        old = case in {"基准", "仅提速"}
+        assert_close(ledger["D10" if old else "G10"].value, steady[23]*4)
+        assert_close(ledger["B10" if old else "E10"].value, steady[10]*4)
+        assert_close(ledger["C10" if old else "F10"].value, steady[22]*4)
+    gpu = captured["GPU"]
+    assert_close(gpu["C8"].value-gpu["G8"].value, gpu["D8"].value-gpu["F8"].value)
+    assert_close(transfer, (gpu["G8"].value-gpu["F8"].value)*inputs["B24"].value/100)
     model = json.loads((directory/"model.json").read_text())
     chart = next(c for c in model["charts"] if c["id"]=="P03")
-    assert_close(annual_extra, chart["series"][0]["values"][1])
+    assert_close(annual_extra, chart["series"][3]["values"][1])
+    gpu_spec = next(c for c in model["charts"] if c["id"]=="P07")
+    assert f'{inputs["B32"].value:g}年' in gpu_spec["title"]
+    assert f'残值{inputs["B33"].value:.0%}' in gpu_spec["title"]
+    assert f'降价{inputs["B34"].value:.0%}' in gpu_spec["series"][2]["name"]
     subprocess.run([sys.executable, "check_charts.py", ".", "model.json"], cwd=directory, check=True)
     deck = Presentation(directory / "presentation.pptx")
     charts = {shape.name: shape.chart for slide in deck.slides for shape in slide.shapes if shape.has_chart}
@@ -121,7 +148,7 @@ def run():
             shutil.copytree(source, directory, ignore=shutil.ignore_patterns("*.pptx", "*.xlsx", "图集.html", "model.json", "__pycache__", "*.pdf"))
             parameters = directory/"parameters.json"
             specs = json.loads(parameters.read_text())
-            for row, value in {"12":9, "8":1250, "23":.65}.items():
+            for row, value in {"12":9, "8":1250, "23":.65, "32":5, "33":.15, "34":.12}.items():
                 specs[row]["value"] = value
             parameters.write_text(json.dumps(specs, ensure_ascii=False))
             for script in [

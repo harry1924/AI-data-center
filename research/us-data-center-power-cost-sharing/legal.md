@@ -44,7 +44,7 @@
 
 ### 俄亥俄100MW IT项目的既有输电与固定账单
 
-以100MW IT、PUE 1.25、园区合同125MW、实际月峰100MW、年负荷率75%为例，稳态用电8.2125亿kWh，DCT需量底线106.25MW。以2026年12月费率册计算，输电级用户基本输电附加费为6.63美元/kW月、0.03716美分/kWh，全年已付875.84万美元；新DCT输电级客户固定费（6,800+20,000美元/月）另计32.16万美元，合计可识别既有收费908.00万美元。此为已公布费率代入模型条件所得，未含其他适用附加费、无功、税、专用工程出资、能源和容量。按附件223-5，新DCT用户若选默认服务须提前180天通知并由公用事业单独采购、由客户承担采购成本，通用默认GS发电费率不能视为该项目实际合同。全年用电量、峰值与计费需量分别建模。 [AEP Ohio 费率册第113-117页](https://www.aepohio.com/lib/docs/ratesandtariffs/Ohio/December_2026_Ohio_Power_Tariff_Book.pdf#page=113) · [基本输电附加费第155页](https://www.aepohio.com/lib/docs/ratesandtariffs/Ohio/December_2026_Ohio_Power_Tariff_Book.pdf#page=155)
+以100MW IT、PUE 1.25、园区合同125MW、实际月峰100MW、年负荷率75%为例，稳态用电8.2125亿kWh，DCT需量底线106.25MW。以2026年12月费率册计算，输电级用户基本输电附加费为6.63美元/kW月、0.03716美分/kWh，按上述代表项目条件折算，年度基本输电附加费为875.84万美元。新DCT输电级客户固定费（6,800+20,000美元/月）折合每年32.16万美元，两个已公布费率项目的年度测算合计908.00万美元。实际项目付款需由账单或付款记录核实。该金额未含其他适用附加费、无功、税、专用工程出资、能源和容量。按附件223-5，新DCT用户若选默认服务须提前180天通知并由公用事业单独采购、由客户承担采购成本，通用默认GS发电费率不能视为该项目实际合同。全年用电量、峰值与计费需量分别建模。 [AEP Ohio 费率册第113-117页](https://www.aepohio.com/lib/docs/ratesandtariffs/Ohio/December_2026_Ohio_Power_Tariff_Book.pdf#page=113) · [基本输电附加费第155页](https://www.aepohio.com/lib/docs/ratesandtariffs/Ohio/December_2026_Ohio_Power_Tariff_Book.pdf#page=155)
 
 AEP三季报披露，Piketon园区拟建三条主输电线路的协议预算约50亿美元。客户按协议承担可回收项目成本和适用回报，投运后支付期20年；在所需监管批准前已约定对设备采购全额提供担保。工程累计付款和担保本金未披露。进一步核对见[实际地区项目与收回范围](region-r2.md)。AEP在2026年2月披露既有30GW项目申请降至5.642GW签约，二者统计节点及口径有差别，提供既有制度下对严肃项目筛选的观察参考。 [Piketon项目披露](https://www.aepohio.com/company/news/view?releaseID=11922) · [AEP Ohio签约更新](https://www.aepohio.com/company/news/view?releaseID=10753)
 

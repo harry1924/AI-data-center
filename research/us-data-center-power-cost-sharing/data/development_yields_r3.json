@@ -1,0 +1,357 @@
+{
+  "research_cutoff": "2026-12-06",
+  "market_benchmarks": [
+    {
+      "institution": "Colliers",
+      "label": "超大规模按需开发首个稳定年度",
+      "pct_low": 7,
+      "pct_high": 10,
+      "metric": "稳定NOI/总投入",
+      "scope": "北美市场承保；未披露逐笔样本",
+      "source_url": "https://www.colliers.com/-/media/files/unitedstates/national/2026/colliers-data-center-marketplace-report-2026.ashx?sc_lang=en#page=13",
+      "location": "第13页"
+    },
+    {
+      "institution": "CBRE IM / Green Street",
+      "label": "美国核心及下一梯队",
+      "pct_low": 9,
+      "pct_high": 12,
+      "metric": "稳定NOI/开发成本",
+      "scope": "两个地区层级估值点",
+      "source_url": "https://mediaassets.cbre.com/-/media/project/cbre/bussectors/cbreim/insights/real-estate-house-views/2026/real-estate-and-infrastructure-house-views-h2-2026/infrastructure-house-view-h2-2026.pdf#page=11",
+      "location": "第11页"
+    },
+    {
+      "institution": "datacenterHawk",
+      "label": "收益率定价租约目标",
+      "pct_low": 7,
+      "pct_high": 14,
+      "metric": "投资目标；收益分子未定义",
+      "scope": "北美租赁结构；样本数未披露",
+      "source_url": "https://datacenterhawk.com/resources/market-insights/2026-data-center-deal-trends",
+      "location": "第3节"
+    }
+  ],
+  "project_benchmarks": [
+    {
+      "label": "Galaxy Helios II 2029",
+      "pct_low": 12.9,
+      "pct_high": 12.9,
+      "metric": "2029预计NOI/预计施工成本",
+      "territory": "德州ERCOT",
+      "capacity_it_mw": 260,
+      "development_cost_usd_m": 4000,
+      "noi_usd_m": 516,
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1859392/000185939226000068/launch8-kexhibit99172226.htm",
+      "location": "第27页；施工成本见下文"
+    },
+    {
+      "label": "Realty Income–DLR 北弗州J/V",
+      "pct_low": 6.9,
+      "pct_high": 6.9,
+      "metric": "初始现金租赁收益率",
+      "territory": "弗吉尼亚PJM",
+      "capacity_it_mw": 16,
+      "full_build_out_it_mw": 48,
+      "full_development_cost_usd_m": 800,
+      "source_url": "https://www.realtyincome.com/sites/realty-income/files/2024-08/investor-presentation-q2-2024-v2.pdf#page=17",
+      "location": "第17页"
+    },
+    {
+      "label": "TeraWulf HPC 开发",
+      "pct_low": null,
+      "pct_high": null,
+      "stated": "low-teens",
+      "metric": "开发收益目标",
+      "scope": "长期合同经营模型；目标NOI利润率85%",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1083301/000162828026071306/terawulfq32026investorpr.htm",
+      "location": "第17页"
+    },
+    {
+      "label": "Applied Digital 6园区",
+      "pct_low": 11.36,
+      "pct_high": 13.43,
+      "metric": "六个已签基地租期年均稳定NOI/预计开发成本，容量加总",
+      "scope": "北达科他、路易斯安那等；预计资本与收益",
+      "capacity_it_mw": 1560,
+      "development_cost_low_usd_m": 17160,
+      "development_cost_high_usd_m": 20280,
+      "projected_annual_noi_usd_m": 2304.3333333333335,
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1144879/000114487926000069/apldpresentation11232026.htm",
+      "location": "第19–21、27、30–34、41页"
+    }
+  ],
+  "galaxy_helios_phase_ii": {
+    "construction_cost_usd_m": 4000,
+    "cost_url": "https://www.sec.gov/Archives/edgar/data/1859392/000185939226000108/exhibit992-glxyq32026ove.htm",
+    "cost_location": "第16页",
+    "cashflow_url": "https://www.sec.gov/Archives/edgar/data/1859392/000185939226000068/launch8-kexhibit99172226.htm",
+    "cashflow_location": "第27页",
+    "capacity_it_mw": 260,
+    "capacity_grid_mw": 400,
+    "start_rent": "2027Q2",
+    "lease_years": 15,
+    "rent_escalation_pct_low": 3,
+    "rent_escalation_pct_high": 5,
+    "annual_projections": [
+      {
+        "year": 2027,
+        "rent_usd_m": 155,
+        "noi_usd_m": 120,
+        "noi_div_construction_cost_pct": 3.0,
+        "period_note": "含分期起租及合同递增"
+      },
+      {
+        "year": 2028,
+        "rent_usd_m": 472,
+        "noi_usd_m": 424,
+        "noi_div_construction_cost_pct": 10.6,
+        "period_note": "含分期起租及合同递增"
+      },
+      {
+        "year": 2029,
+        "rent_usd_m": 565,
+        "noi_usd_m": 516,
+        "noi_div_construction_cost_pct": 12.9,
+        "period_note": "含分期起租及合同递增"
+      },
+      {
+        "year": 2030,
+        "rent_usd_m": 582,
+        "noi_usd_m": 531,
+        "noi_div_construction_cost_pct": 13.275,
+        "period_note": "含分期起租及合同递增"
+      },
+      {
+        "year": 2031,
+        "rent_usd_m": 599,
+        "noi_usd_m": 547,
+        "noi_div_construction_cost_pct": 13.675,
+        "period_note": "含分期起租及合同递增"
+      },
+      {
+        "year": 2032,
+        "rent_usd_m": 617,
+        "noi_usd_m": 564,
+        "noi_div_construction_cost_pct": 14.1,
+        "period_note": "含分期起租及合同递增"
+      },
+      {
+        "year": 2033,
+        "rent_usd_m": 636,
+        "noi_usd_m": 580,
+        "noi_div_construction_cost_pct": 14.5,
+        "period_note": "含分期起租及合同递增"
+      },
+      {
+        "year": 2034,
+        "rent_usd_m": 655,
+        "noi_usd_m": 598,
+        "noi_div_construction_cost_pct": 14.95,
+        "period_note": "含分期起租及合同递增"
+      },
+      {
+        "year": 2035,
+        "rent_usd_m": 675,
+        "noi_usd_m": 616,
+        "noi_div_construction_cost_pct": 15.4,
+        "period_note": "含分期起租及合同递增"
+      },
+      {
+        "year": 2036,
+        "rent_usd_m": 695,
+        "noi_usd_m": 634,
+        "noi_div_construction_cost_pct": 15.85,
+        "period_note": "含分期起租及合同递增"
+      },
+      {
+        "year": 2037,
+        "rent_usd_m": 716,
+        "noi_usd_m": 653,
+        "noi_div_construction_cost_pct": 16.325,
+        "period_note": "含分期起租及合同递增"
+      },
+      {
+        "year": 2038,
+        "rent_usd_m": 737,
+        "noi_usd_m": 673,
+        "noi_div_construction_cost_pct": 16.825,
+        "period_note": "含分期起租及合同递增"
+      },
+      {
+        "year": 2039,
+        "rent_usd_m": 759,
+        "noi_usd_m": 693,
+        "noi_div_construction_cost_pct": 17.325,
+        "period_note": "含分期起租及合同递增"
+      },
+      {
+        "year": 2040,
+        "rent_usd_m": 782,
+        "noi_usd_m": 714,
+        "noi_div_construction_cost_pct": 17.85,
+        "period_note": "含分期起租及合同递增"
+      },
+      {
+        "year": 2041,
+        "rent_usd_m": 806,
+        "noi_usd_m": 735,
+        "noi_div_construction_cost_pct": 18.375,
+        "period_note": "含分期起租及合同递增"
+      },
+      {
+        "year": 2042,
+        "rent_usd_m": 830,
+        "noi_usd_m": 757,
+        "noi_div_construction_cost_pct": 18.925,
+        "period_note": "含分期起租及合同递增"
+      },
+      {
+        "year": 2043,
+        "rent_usd_m": 70,
+        "noi_usd_m": 64,
+        "noi_div_construction_cost_pct": 1.6,
+        "period_note": "公司仅列示一个月"
+      }
+    ]
+  },
+  "blockfusion_niagara": {
+    "pre_lease_usd_m": 50,
+    "installment_usd_m": 25,
+    "installment_days_after_signing": [
+      30,
+      60
+    ],
+    "source_url": "https://www.sec.gov/Archives/edgar/data/2097508/000118518526004814/bldcs4a5101326.htm",
+    "location": "第202-204页",
+    "phases": [
+      {
+        "capacity_it_mw": 25,
+        "target_date": "2028-02"
+      },
+      {
+        "capacity_it_mw": 10,
+        "target_date": "2028-08"
+      }
+    ]
+  },
+  "applied_digital_signed_campuses": {
+    "source_url": "https://www.sec.gov/Archives/edgar/data/1144879/000114487926000069/apldpresentation11232026.htm",
+    "location": "第19–21、27、30–34、41页",
+    "source_date": "2026-11-23",
+    "rows": [
+      {
+        "campus": "Polaris Forge 1",
+        "region": "北达科他",
+        "tenant": "CoreWeave",
+        "critical_it_mw": 400,
+        "base_term_years": 15,
+        "base_lease_value_usd_m": 10710,
+        "noi_margin_mid_pct": 88,
+        "source_page": 27,
+        "delivery_window": "2025H2–2027H1",
+        "rent_yearly_usd_m": 714.0,
+        "noi_yearly_usd_m": 628.32,
+        "capex_low_usd_m": 4400,
+        "capex_high_usd_m": 5200,
+        "yield_low_pct": 12.083076923076923,
+        "yield_high_pct": 14.280000000000001
+      },
+      {
+        "campus": "Polaris Forge 2",
+        "region": "北达科他",
+        "tenant": "投资级云厂商",
+        "critical_it_mw": 200,
+        "base_term_years": 15,
+        "base_lease_value_usd_m": 4820,
+        "noi_margin_mid_pct": 86,
+        "source_page": 30,
+        "delivery_window": "2026H2–2027H1",
+        "rent_yearly_usd_m": 321.3333333333333,
+        "noi_yearly_usd_m": 276.34666666666664,
+        "capex_low_usd_m": 2200,
+        "capex_high_usd_m": 2600,
+        "yield_low_pct": 10.628717948717947,
+        "yield_high_pct": 12.56121212121212
+      },
+      {
+        "campus": "Polaris Forge 3",
+        "region": "北达科他",
+        "tenant": "高投资级云厂商",
+        "critical_it_mw": 300,
+        "base_term_years": 15,
+        "base_lease_value_usd_m": 7500,
+        "noi_margin_mid_pct": 85,
+        "source_page": 31,
+        "delivery_window": "2027H2–2028H2",
+        "rent_yearly_usd_m": 500.0,
+        "noi_yearly_usd_m": 425.0,
+        "capex_low_usd_m": 3300,
+        "capex_high_usd_m": 3900,
+        "yield_low_pct": 10.897435897435898,
+        "yield_high_pct": 12.878787878787879
+      },
+      {
+        "campus": "Delta Forge 1",
+        "region": "路易斯安那",
+        "tenant": "高投资级云厂商",
+        "critical_it_mw": 300,
+        "base_term_years": 15,
+        "base_lease_value_usd_m": 7500,
+        "noi_margin_mid_pct": 85,
+        "source_page": 32,
+        "delivery_window": "2027年中–2028H1",
+        "rent_yearly_usd_m": 500.0,
+        "noi_yearly_usd_m": 425.0,
+        "capex_low_usd_m": 3300,
+        "capex_high_usd_m": 3900,
+        "yield_low_pct": 10.897435897435898,
+        "yield_high_pct": 12.878787878787879
+      },
+      {
+        "campus": "Delta Forge 2",
+        "region": "美国南部",
+        "tenant": "高投资级云厂商",
+        "critical_it_mw": 210,
+        "base_term_years": 15,
+        "base_lease_value_usd_m": 5200,
+        "noi_margin_mid_pct": 85,
+        "source_page": 33,
+        "delivery_window": "2028H1",
+        "rent_yearly_usd_m": 346.6666666666667,
+        "noi_yearly_usd_m": 294.6666666666667,
+        "capex_low_usd_m": 2310,
+        "capex_high_usd_m": 2730,
+        "yield_low_pct": 10.793650793650794,
+        "yield_high_pct": 12.756132756132757
+      },
+      {
+        "campus": "New 150 MW",
+        "region": "未披露",
+        "tenant": "高投资级云厂商",
+        "critical_it_mw": 150,
+        "base_term_years": 18,
+        "base_lease_value_usd_m": 5400,
+        "noi_margin_mid_pct": 85,
+        "source_page": 34,
+        "delivery_window": "2028H1–2028H2",
+        "rent_yearly_usd_m": 300.0,
+        "noi_yearly_usd_m": 255.0,
+        "capex_low_usd_m": 1650,
+        "capex_high_usd_m": 1950,
+        "yield_low_pct": 13.076923076923078,
+        "yield_high_pct": 15.454545454545453
+      }
+    ],
+    "aggregate": {
+      "critical_it_mw": 1560,
+      "rent_yearly_usd_m": 2682.0,
+      "noi_yearly_usd_m": 2304.3333333333335,
+      "capex_low_usd_m": 17160,
+      "capex_high_usd_m": 20280,
+      "yield_low_pct": 11.362590401051941,
+      "yield_high_pct": 13.42851592851593
+    },
+    "scope": "六个已签核心IT机房。NOI按合同基础租期年均固定租金、不含转付电费、及预期场址NOI利润率中点计算。施工资本均为公司预测。未减维持资本。"
+  }
+}

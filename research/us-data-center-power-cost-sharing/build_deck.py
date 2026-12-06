@@ -8,7 +8,9 @@ from pathlib import Path
 from pptx import Presentation
 from pptx.chart.data import CategoryChartData
 from pptx.dml.color import RGBColor
-from pptx.enum.chart import XL_CHART_TYPE, XL_LEGEND_POSITION, XL_TICK_LABEL_POSITION, XL_TICK_MARK
+from pptx.enum.chart import (XL_CHART_TYPE, XL_LEGEND_POSITION,
+                             XL_TICK_LABEL_POSITION, XL_TICK_MARK)
+from pptx.enum.shapes import MSO_CONNECTOR
 from pptx.enum.text import MSO_ANCHOR, MSO_AUTO_SIZE, PP_ALIGN
 from pptx.oxml.xmlchemy import OxmlElement
 from pptx.util import Inches, Pt
@@ -91,66 +93,123 @@ def table(slide, headings, rows):
                      RGBColor(255, 255, 255) if index == 0 else BLUE)
 
 
+def set_plot_layout(chart, left, top, width, height):
+    manual = element("c:manualLayout")
+    for tag, val in (
+        ("layoutTarget", "inner"), ("xMode", "edge"), ("yMode", "edge"),
+        ("wMode", "factor"), ("hMode", "factor"), ("x", str(left)),
+        ("y", str(top)), ("w", str(width)), ("h", str(height)),
+    ):
+        manual.append(element(f"c:{tag}", val=val))
+    layout = element("c:layout")
+    layout.append(manual)
+    chart._chartSpace.chart.plotArea.insert(0, layout)
+
+
+def chart_text(slide, name, center, y, width, text, size, bold=False):
+    shape = slide.shapes.add_textbox(
+        Inches(center - width / 2), Inches(y), Inches(width), Inches(.24)
+    )
+    shape.name = name
+    frame = shape.text_frame
+    frame.margin_left = frame.margin_right = frame.margin_top = 0
+    paragraph = frame.paragraphs[0]
+    paragraph.alignment = PP_ALIGN.CENTER
+    text_run(paragraph, text, size, bold)
+
+
 def native_chart(slide, spec, compact, right=False):
     data = CategoryChartData()
     data.categories = spec["labels"]
     for series in spec["series"]:
         data.add_series(series["name"], series["values"])
     chart_type = spec.get("type")
-    is_stacked = chart_type in {"stacked", "bridge"}
+    is_waterfall = chart_type == "waterfall"
+    is_stacked = is_waterfall or chart_type in {"stacked", "bridge"}
     is_column = chart_type in {"bar", "column"} or is_stacked
     if is_stacked:
         kind = XL_CHART_TYPE.COLUMN_STACKED
     else:
         kind = XL_CHART_TYPE.COLUMN_CLUSTERED if is_column else XL_CHART_TYPE.LINE_MARKERS
+    x = 6.83 if right else .79
+    width = 5.85 if compact else 11.94
     chart_shape = slide.shapes.add_chart(
-        kind, Inches(6.83 if right else .79), Inches(2.78),
-        Inches(5.85 if compact else 11.94), Inches(4.18), data
+        kind, Inches(x), Inches(2.78), Inches(width), Inches(4.18), data
     )
     chart_shape.name = spec["id"]
     chart = chart_shape.chart
     chart.has_title = True
     compact_titles = {
-        "P05": "在建与成熟资产的公司披露回报",
-        "P08": "较基准的累计投资差额",
+        "P05": "机房公司披露的现金回报",
+        "P08": "累计投资较基准差额",
         "P09": "园区累计经营现金",
         "P10": "需量保底支撑俄亥俄既有收费",
     }
     identity, separator, _ = spec["title"].partition("：")
     title = compact_titles.get(spec["id"], spec["title"])
-    if spec["id"] in {"P08", "P09"} and separator:
-        title = f"{identity}：{title}"
-    if spec["id"] in {"P04", "P06", "P07"}:
-        short_title = {"P04": "单位电量电费", "P06": "机房年度现金投资回报率",
-                       "P07": "GPU年度现金收益占投入"}[spec["id"]]
+    if spec["id"] in {"P04", "P06"}:
+        short_title = {"P04": "单位电量电费", "P06": "机房年度现金投资回报率"}[spec["id"]]
         title = f"{identity}：{short_title}"
     unit = spec["unit"]
     if "（" in unit:
         unit = unit.split("（", 1)[1].removesuffix("）")
     text_run(chart.chart_title.text_frame.paragraphs[0],
              title + "（" + unit + "）", 15, True)
+    if spec.get("definitions") or spec.get("definition"):
+        definition = spec.get("definitions", spec.get("definition"))
+        definition = definition if isinstance(definition, list) else definition.split("\n")
+        title_frame = chart.chart_title.text_frame
+        for line in definition:
+            paragraph = title_frame.add_paragraph()
+            paragraph.alignment = PP_ALIGN.LEFT
+            text_run(paragraph, line, 10)
     chart.has_legend = len(spec["series"]) > 1
     if chart.has_legend:
         chart.legend.position = XL_LEGEND_POSITION.BOTTOM
         chart.legend.font.name = FONT
         chart.legend.font.size = Pt(12)
         chart.legend.include_in_layout = False
+        if is_waterfall:
+            for index, series_spec in enumerate(spec["series"]):
+                if series_spec.get("hidden"):
+                    entry = element("c:legendEntry")
+                    entry.append(element("c:idx", val=str(index)))
+                    entry.append(element("c:delete", val="1"))
+                    chart.legend._element.insert_element_before(
+                        entry, "c:layout", "c:overlay", "c:spPr", "c:txPr", "c:extLst"
+                    )
     for axis in [chart.category_axis, chart.value_axis]:
         axis.major_tick_mark = XL_TICK_MARK.OUTSIDE
         axis.tick_labels.font.name = FONT
         axis.tick_labels.font.size = Pt(12)
         axis.format.line.color.rgb = RGBColor.from_string("5B9BD5")
     chart.category_axis.tick_label_position = XL_TICK_LABEL_POSITION.LOW
-    if spec.get("x_title"):
+    tick_interval = spec.get("tick_step", spec.get("x_tick_interval", 1))
+    if spec.get("x_title") and tick_interval == 1:
         chart.category_axis.has_title = True
         text_run(chart.category_axis.axis_title.text_frame.paragraphs[0],
                  spec["x_title"], 11)
-    if len(spec["labels"]) > 9:
+    if tick_interval > 1:
+        chart.category_axis.tick_label_position = XL_TICK_LABEL_POSITION.NONE
+        definition_top = .23 if spec.get("definitions") or spec.get("definition") else .16
+        set_plot_layout(chart, .13, definition_top, .83, .73 - definition_top)
+        last = len(spec["labels"]) - 1
+        ticks = sorted(set(range(0, last + 1, tick_interval)) | {last})
+        for tick in ticks:
+            center = x + width * (.13 + .83 * (tick + .5) / (last + 1))
+            chart_text(slide, f"{spec['id']} 横轴 {tick}", center, 5.89, .6,
+                       str(spec["labels"][tick]), 10)
+    elif len(spec["labels"]) > 9:
         chart.category_axis.tick_labels.font.size = Pt(9)
         axis_xml = chart.category_axis._element
         tx_properties = axis_xml.find("{http://schemas.openxmlformats.org/drawingml/2006/chart}txPr")
         tx_properties[0].set("rot", "-2700000")
     values = [value for group in spec["series"] for value in group["values"] if value is not None]
+    if is_stacked:
+        values.extend(
+            sum(value for value in column if value is not None)
+            for column in zip(*(series["values"] for series in spec["series"]), strict=True)
+        )
     if is_column:
         values.append(0)
     low, high = min(values), max(values)
@@ -162,15 +221,17 @@ def native_chart(slide, spec, compact, right=False):
     chart.value_axis.major_unit = step
     chart.value_axis.tick_labels.number_format = "0.##"
     for index, series in enumerate(chart.series):
-        color = PALETTE[index % len(PALETTE)]
+        series_spec = spec["series"][index]
+        color = series_spec.get("color", PALETTE[index % len(PALETTE)]).lstrip("#")
         rgb = RGBColor.from_string(color)
         if is_column:
-            if spec["series"][index].get("hidden"):
+            if series_spec.get("hidden"):
                 series.format.fill.background()
                 series.format.line.fill.background()
                 continue
             series.format.fill.solid()
             series.format.fill.fore_color.rgb = rgb
+            series.format.line.fill.background()
         else:
             series.format.line.color.rgb = rgb
             series.format.line.width = Pt(2)
@@ -178,6 +239,28 @@ def native_chart(slide, spec, compact, right=False):
             series.marker.format.fill.solid()
             series.marker.format.fill.fore_color.rgb = rgb
             series.marker.format.line.color.rgb = rgb
+
+    if is_waterfall:
+        set_plot_layout(chart, .08, .16, .90, .59)
+        y_low = chart.value_axis.minimum_scale
+        y_high = chart.value_axis.maximum_scale
+        annotations = spec.get("annotations", [])
+        column_step = width * .90 / len(spec["labels"])
+        for annotation in annotations:
+            index = annotation["index"]
+            level = (annotation["value"] - y_low) / (y_high - y_low)
+            line_y = 2.78 + 4.18 * (.16 + .59 * (1 - level))
+            center = x + width * .08 + column_step * (index + .5)
+            if index < len(annotations) - 1:
+                connector = slide.shapes.add_connector(
+                    MSO_CONNECTOR.STRAIGHT, Inches(center + column_step * .20), Inches(line_y),
+                    Inches(center + column_step * .80), Inches(line_y)
+                )
+                connector.name = f"{spec['id']} 成本桥连接 {index}"
+                connector.line.color.rgb = RGBColor.from_string("878F99")
+                connector.line.width = Pt(.65)
+            chart_text(slide, f"{spec['id']} 金额 {index}", center, line_y - .28, 1.15,
+                       annotation["text"], 14, True)
 
 
 def build(template_path, model_path, output):
@@ -213,10 +296,11 @@ def build(template_path, model_path, output):
     gpu_series = charts["P07"]["series"]
     gpu_labels = [str(label).removesuffix("%") + "%" for label in charts["P07"]["labels"]]
     gpu_index = gpu_labels.index(gpu_pct) if gpu_pct in gpu_labels else None
+    price_cut = value("Inputs", 34) if len(tables["Inputs"]) >= 34 else .1
     if gpu_index is not None:
         gpu_text = (f"自持GPU情景下，{gpu_pct}出租率时原年度现金回报为"
                     f"{gpu_series[0]['values'][gpu_index]:.2f}%，分摊后为"
-                    f"{gpu_series[1]['values'][gpu_index]:.2f}%。若租价再回落{value('Inputs', 34) if len(tables['Inputs']) >= 34 else .1:.0%}，回报降至"
+                    f"{gpu_series[1]['values'][gpu_index]:.2f}%。若租价再回落{price_cut:.0%}，回报降至"
                     f"{gpu_series[2]['values'][gpu_index]:.2f}%。")
     else:
         gpu_text = "自持GPU项目的收入随出租率和租价变化，固定需量费用受低用量影响较小。租价下降会进一步压低现金回报。"
@@ -240,7 +324,7 @@ def build(template_path, model_path, output):
     ]
     presentation = Presentation(template_path)
     properties = presentation.core_properties
-    properties.title = "美国数据中心电力成本分摊研究 R2 待审稿"
+    properties.title = "美国数据中心电力成本分摊研究 R3 待审稿"
     properties.author = ""
     properties.last_modified_by = ""
     properties.revision = 1
@@ -260,11 +344,11 @@ def build(template_path, model_path, output):
         ], "AEP Ohio、Digital Realty、", ["P04", "P10"] if "P10" in charts else ["P04"]),
         ("能否转付电费决定运营商回报降幅", [
             ("年度现金回报取决于合同。", f"以{baseline_capital:g}亿美元投入的机房为例，税前无杠杆年度现金回报原为{baseline_yield:.2f}%，转付{pass_through:g}%增量电费后降至{adjusted_yield:.2f}%，下降{yield_penalty:.2f}个百分点。"),
-            ("电费转付改变最终承担方。", f"不能转付时回报约{pass_after[0]:.2f}%，完全转付时约{pass_after[-1]:.2f}%。全额转付后业主仍承担新增接网投入及保函费。公司披露涵盖实际和预计收益口径。"),
-        ], "Digital Realty、Equinix、", ["P05", "P06"] if "P05" in charts else ["P06"]),
+            ("电费转付改变最终承担方。", f"不能转付时回报约{pass_after[0]:.2f}%，完全转付时约{pass_after[-1]:.2f}%。全额转付后仍有工程出资与保函费。Colliers首年稳定NOI／成本为7%-10%，和公司披露口径分列。"),
+        ], "DLR、Equinix、Colliers、", ["P05", "P06"] if "P05" in charts else ["P06"]),
         ("低利用率放大自持算力项目的现金压力", [
             ("租价与利用率共同决定现金回报。", gpu_text),
-            ("长约可稳定硬件收益。", "IREN微软项目按预计年项目EBITDA与硬件投入折算约28.4%，计入机房投资后约18.3%-19.2%。预留硬件更新资金后约5.4%-5.7%。"),
+            ("长约可稳定硬件收益。", "IREN微软项目按预计年项目EBITDA与硬件投入折算约28.4%，计入机房投资后约18.3%-19.2%。预留硬件更新资金后约5.4%-5.7%，属于项目测算。"),
         ], "IREN、Digital Realty、", ["P07"]),
         ("供电提速可提前形成现金流", [
             ("四种情景沿用同一项目基准。", f"基准、仅分摊、仅提速及联合情景的接电季度分别为{service_base}、{service_share}、{service_speed}、{service_joint}。提速与融资延后均为条件假设。"),

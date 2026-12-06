@@ -7,6 +7,7 @@ body{background:#f1f3f5;color:#15263b;font:16px "Microsoft YaHei","Noto Sans CJK
 main{max-width:1300px;margin:auto;padding:24px} h1{font-size:25px} nav{display:flex;gap:12px;flex-wrap:wrap;margin:14px 0}
 a{color:#005b95} button{background:white;border:1px solid #9ab0c1;border-radius:4px;color:#18364f;padding:7px 12px;cursor:pointer}
 #grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.card{background:white;border:1px solid #dde4eb;border-radius:6px;padding:6px;min-width:0}
+.card.wide{grid-column:1/-1;width:min(100%,960px);justify-self:center;box-sizing:border-box}
 #grid.single{grid-template-columns:minmax(0,680px);justify-content:center}.chart{width:100%;height:auto;display:block}
 .meta{padding:3px 10px 10px}.source,.note{font-size:13px;line-height:1.6}.status{display:block;color:#315f7b;font-size:13px;margin-top:7px}
 @media(max-width:850px){#grid{grid-template-columns:minmax(0,1fr)}main{padding:12px}}
@@ -45,23 +46,37 @@ function draw(card,c){
  const plot=svg("svg",card,{class:"chart",viewBox:"0 0 600 400",width:600,height:400,role:"img","aria-label":c.title,
    "font-family":"Microsoft YaHei, Noto Sans CJK SC, sans-serif",fill:"#15263b"});
  svg("rect",plot,{width:600,height:400,fill:"#fff"});
- const line=c.type!=="column" && c.type!=="bar";
- const dense=c.labels.length>=10;
- const X=60,Y=105,E=584,B=dense?307:c.x_title?327:355;
+ const waterfall=c.type==="waterfall";
+ const line=!waterfall && c.type!=="column" && c.type!=="bar";
+ const interval=c.x_tick_interval||(c.labels.length>=10?3:1);
+ const X=60,E=584,B=c.x_title?333:355;
  const pos=i=>line?X+10+(E-X-20)*i/Math.max(1,c.labels.length-1):X+(E-X)*(i+.5)/c.labels.length;
- const sc=scale(c.series.flatMap(s=>s.values).filter(Number.isFinite),line);
- const y=n=>B-(n-sc.min)/(sc.max-sc.min)*(B-Y);
+ const colorOf=(series,i)=>series.color||colors[i%colors.length];
+ const visible=c.series.filter(s=>!s.hidden);
+ const values=waterfall
+  ? [0,1.13*Math.max(...c.labels.map((_,i)=>c.series.reduce((sum,s)=>sum+(s.values[i]||0),0)))]
+  : c.series.flatMap(s=>s.values).filter(Number.isFinite);
+ const sc=scale(values,line);
  svg("text",plot,{x:7,y:27,"font-size":"17pt","font-weight":700},c.title);
- svg("text",plot,{x:7,y:95,"font-size":"14pt"},c.unit);
- if(c.series.length>1){
-  let x=12, row=54;
+ let row=54;
+ if(visible.length>1){
+  let x=12;
   c.series.forEach((s,i)=>{
-   if(x+s.name.length*18>588){x=12;row+=24;}
-   svg("line",plot,{x1:x,x2:x+18,y1:row-4,y2:row-4,stroke:colors[i%colors.length],"stroke-width":4});
+   if(s.hidden)return;
    const label=svg("text",plot,{x:x+24,y:row,"font-size":"14pt"},s.name);
-   x+=label.getComputedTextLength()+42;
+   const width=label.getComputedTextLength();
+   if(x+width+24>588 && x>12){x=12;row+=24;label.setAttribute("x",x+24);label.setAttribute("y",row);}
+   svg("line",plot,{x1:x,x2:x+18,y1:row-4,y2:row-4,stroke:colorOf(s,i),"stroke-width":4});
+   x+=width+42;
   });
  }
+ (c.definitions||[]).forEach(definition=>{
+  row+=22;
+  svg("text",plot,{x:7,y:row,"font-size":"12pt"},definition);
+ });
+ const Y=Math.max(105,row+31);
+ const y=n=>B-(n-sc.min)/(sc.max-sc.min)*(B-Y);
+ svg("text",plot,{x:7,y:Y-11,"font-size":"14pt"},c.unit);
  for(let n=sc.min;n<=sc.max+sc.step/100;n+=sc.step){
   const yy=y(n);
   svg("line",plot,{x1:X-5,x2:E,y1:yy,y2:yy,stroke:Math.abs(n)<1e-9?axis:"#E6EDF5"});
@@ -70,14 +85,21 @@ function draw(card,c){
  svg("path",plot,{d:`M${X} ${Y}V${B}H${E}`,stroke:axis,fill:"none"});
  c.labels.forEach((t,i)=>{
   svg("line",plot,{x1:pos(i),x2:pos(i),y1:B,y2:B+5,stroke:axis});
-  const px=pos(i), py=B+(dense?17:26);
-  const label=svg("text",plot,{x:px,y:py,"text-anchor":dense?"end":line&&i===0?"start":line&&i===c.labels.length-1?"end":"middle","font-size":dense?"11pt":"14pt"},t);
-  if(dense) label.setAttribute("transform",`rotate(-45 ${px} ${py})`);
+  if(i%interval!==0 && !(["P08","P09"].includes(c.id)&&i===c.labels.length-1))return;
+  svg("text",plot,{x:pos(i),y:B+26,"text-anchor":line&&i===0?"start":line&&i===c.labels.length-1?"end":"middle","font-size":"14pt"},t);
  });
  if(c.x_title) svg("text",plot,{x:(X+E)/2,y:392,"text-anchor":"middle","font-size":"14pt"},c.x_title);
+ const cumulative=c.labels.map(()=>0);
  c.series.forEach((s,j)=>{
-  const color=colors[j%colors.length];
-  if(line){
+  const color=colorOf(s,j);
+  if(waterfall){
+   const width=(E-X)/c.labels.length*.58;
+   s.values.forEach((value,i)=>{
+    const before=cumulative[i], next=before+(value||0);
+    cumulative[i]=next;
+    if(!s.hidden&&value) svg("rect",plot,{x:pos(i)-width/2,y:Math.min(y(before),y(next)),width,height:Math.abs(y(before)-y(next)),fill:color});
+   });
+  }else if(line){
    let path="", continuous=false;
    s.values.forEach((value,i)=>{
     if(!Number.isFinite(value)){continuous=false;return;}
@@ -89,6 +111,9 @@ function draw(card,c){
    const span=(E-X)/c.labels.length*.76, w=span/c.series.length;
    s.values.forEach((v,i)=>{if(Number.isFinite(v))svg("rect",plot,{x:pos(i)-span/2+j*w+1,y:Math.min(y(v),y(0)),width:Math.max(1,w-2),height:Math.abs(y(v)-y(0)),fill:color});});
   }
+ });
+ (c.annotations||[]).forEach(a=>{
+  svg("text",plot,{x:pos(a.index),y:y(a.value)-8,"text-anchor":"middle","font-size":"13pt","font-weight":700},a.text);
  });
  return plot;
 }
@@ -163,7 +188,7 @@ function zip(files){
  return new Blob([...chunks,...central,end],{type:"application/zip"});
 }
 charts.forEach((chart,i)=>{
- const card=html("article",grid);card.className="card";card.id=chart.id;
+ const card=html("article",grid);card.className=["P05","P08","P09"].includes(chart.id)?"card wide":"card";card.id=chart.id;
  const nav=html("a",document.querySelector("#nav"),chart.id+" "+chart.title);nav.href="#"+chart.id;
  const image=draw(card,chart), name=String(i+1).padStart(2,"0")+"-"+chart.id+".png";
  figures.push({image,name});

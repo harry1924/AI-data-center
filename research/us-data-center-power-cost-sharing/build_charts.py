@@ -31,7 +31,11 @@ def cell(ws, row, col, value, fmt=None):
 
 
 def vertical_bounds(spec):
-    values = [n for series in spec["series"] for n in series["values"] if n is not None]
+    if spec.get("type") == "waterfall":
+        values = [sum(n or 0 for n in category) for category in zip(*(s["values"] for s in spec["series"]))]
+        values = [0, max(values) * 1.13]
+    else:
+        values = [n for series in spec["series"] for n in series["values"] if n is not None]
     if spec.get("type", "line") != "line":
         values.append(0)
     low, high = min(values), max(values)
@@ -83,9 +87,29 @@ def workbook():
             ws.merge_range(last + 2, 0, last + 3, 4, "资料来源 " + spec.get("source", ""), wrapped)
             ws.merge_range(last + 5, 0, last + 7, 4, spec.get("note", ""), wrapped)
             chart_type = "line" if spec.get("type", "line") == "line" else "column"
-            chart = book.add_chart({"type": chart_type})
+            waterfall = spec.get("type") == "waterfall"
+            chart = book.add_chart({"type": chart_type, **({"subtype": "stacked"} if waterfall else {})})
+            labels_by_series = {}
+            if waterfall:
+                label_column = len(spec["series"]) + 1
+                label_letter = xlsxwriter.utility.xl_col_to_name(label_column)
+                ws.write(0, label_column, "图内金额", header)
+                for annotation in spec["annotations"]:
+                    index = annotation["index"]
+                    col = max((c for c, series in enumerate(spec["series"], 1)
+                              if series["values"][index] and not series.get("hidden")), default=len(spec["series"]))
+                    formula = f'="{annotation.get("prefix", "")}"&TEXT({annotation["label_formula"][1:]},"0.00")'
+                    ws.write_formula(index + 1, label_column, formula, body, annotation["text"])
+                    custom = labels_by_series.setdefault(col, [{"delete": True} for _ in spec["labels"]])
+                    custom[index] = {"formula": f"={ws.name}!${label_letter}${index + 2}",
+                                     "data": [annotation["text"]]}
+                bridge_text = " ".join(annotation["text"] for annotation in spec["annotations"])
+                old, uplift, total = bridge_text.split()
+                ws.merge_range("H1:L1", "", header)
+                ws.write_formula("H1", f'={label_letter}2&" "&{label_letter}3&" = "&{label_letter}4',
+                                 header, f"{old} {uplift} = {total}")
             for col, series in enumerate(spec["series"], 1):
-                color = COLORS[(col - 1) % len(COLORS)]
+                color = series.get("color", COLORS[(col - 1) % len(COLORS)])
                 opts = {"name": [ws.name, 0, col], "categories": [ws.name, 1, 0, last, 0],
                         "values": [ws.name, 1, col, last, col]}
                 if chart_type == "line":
@@ -93,18 +117,27 @@ def workbook():
                                 marker={"type": "circle", "size": 3, "border": {"color": color},
                                         "fill": {"color": color}})
                 else:
-                    opts.update(fill={"color": color}, border={"none": True})
+                    fill = {"none": True} if series.get("hidden") else {"color": color}
+                    opts.update(fill=fill, border={"none": True})
+                    if col in labels_by_series:
+                        opts["data_labels"] = {"custom": labels_by_series[col], "position": "inside_end",
+                                               "font": {"name": FONT, "color": "#FFFFFF", "size": 9}}
                 chart.add_series(opts)
-            chart.set_title({"name": spec["title"], "name_font": {"name": FONT, "size": 12}})
-            chart.set_legend({"position": "top", "font": {"name": FONT, "size": 9}} if len(spec["series"]) > 1
-                             else {"none": True})
+            definitions = spec.get("definitions", [])
+            chart.set_title({"name": "\n".join([spec["title"], *definitions]),
+                             "name_font": {"name": FONT, "size": 9 if definitions else 12}})
+            hidden_series = [i for i, series in enumerate(spec["series"]) if series.get("hidden")]
+            chart.set_legend({"position": "top", "font": {"name": FONT, "size": 8 if waterfall else 9},
+                              "delete_series": hidden_series}
+                             if len(spec["series"]) - len(hidden_series) > 1 else {"none": True})
             axis = {"major_tick_mark": "outside", "line": {"color": AXIS},
                     "num_font": {"name": FONT, "size": 9}}
             x_axis = {**axis, "label_position": "low"}
             if spec.get("x_title"):
                 x_axis.update(name=spec["x_title"], name_font={"name": FONT, "size": 9})
-            if len(spec["labels"]) >= 10:
-                x_axis["num_font"] = {**axis["num_font"], "rotation": -45}
+            tick_interval = spec.get("x_tick_interval", 3 if len(spec["labels"]) >= 10 else 1)
+            if tick_interval > 1:
+                x_axis["interval_unit"] = tick_interval
             chart.set_x_axis(x_axis)
             chart.set_y_axis({**axis, **vertical_bounds(spec), "name": spec["unit"], "name_font": {"name": FONT, "size": 9},
                               "num_format": "0.##", "major_gridlines": {"visible": True, "line": {"color": "#E6EDF5"}}})
