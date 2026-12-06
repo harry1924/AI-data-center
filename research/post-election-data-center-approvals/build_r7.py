@@ -30,8 +30,20 @@ def stage():
     return gallery(r6.evidence(),'已核17件是案例数，全年总量补全中。49周中42周无可核正值且覆盖待核，其余7周的全量同样未知。月、周案例数量不能用于比较选前后办理速度。')
 
 
+def annual_evidence():
+    records=r6.evidence()
+    verified_rn={'182467':'RN112247101','185023':'RN112510524'}
+    for row in records:
+        rn=verified_rn.get(row['档案号'].split(' / ')[0])
+        if rn:
+            row['RN']=rn
+            action=row['项目号'] or row['档案号']
+            row['去重键']=' / '.join((rn,action,row['决定动作'],row['决定日']))
+    return records
+
+
 def final():
-    records=sorted(r6.evidence()+p.read('additional_actions',DATA),key=lambda row:(row['决定日'],row['档案号']))
+    records=sorted(annual_evidence()+p.read('additional_actions',DATA),key=lambda row:(row['决定日'],row['档案号']))
     assert len({r['去重键'] for r in records})==len(records)
     count=sum(r6.selected(r,'all') for r in records)
     active=sum(row[5] is not None for row in r6.summarize(records,'weekly','all')[1:])
