@@ -3,22 +3,21 @@
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>美国电力成本分摊新法图集</title>
 <style>
-body{background:#f1f3f5;color:#15263b;font:16px "Microsoft YaHei","Noto Sans CJK SC",sans-serif;margin:0}
-main{max-width:1300px;margin:auto;padding:24px} h1{font-size:25px} nav{display:flex;gap:12px;flex-wrap:wrap;margin:14px 0}
+body{background:#f4f6fa;color:#003296;font:14px Arial,"Microsoft YaHei","Noto Sans CJK SC","PingFang SC",sans-serif;margin:0}
+main{max-width:1100px;margin:auto;padding:24px} h1{font-size:28px;font-weight:500} nav{display:flex;gap:12px;flex-wrap:wrap;margin:14px 0;padding:8px 0;position:sticky;top:0;z-index:2;background:#f4f6fa}
 a{color:#005b95} button{background:white;border:1px solid #9ab0c1;border-radius:4px;color:#18364f;padding:7px 12px;cursor:pointer}
-#grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.card{background:white;border:1px solid #dde4eb;border-radius:6px;padding:6px;min-width:0}
-.card.wide{grid-column:1/-1;width:min(100%,960px);justify-self:center;box-sizing:border-box}
+#grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.card{background:white;border:1px solid #dde4eb;border-radius:4px;padding:5px;min-width:0}
+.chapter{grid-column:1/-1;border-left:3px solid #00AAEB;padding-left:8px;font-weight:500;margin:8px 0 0;scroll-margin-top:60px}
 #grid.single{grid-template-columns:minmax(0,680px);justify-content:center}.chart{width:100%;height:auto;display:block}
-.meta{padding:3px 10px 10px}.source,.note{font-size:13px;line-height:1.6}.status{display:block;color:#315f7b;font-size:13px;margin-top:7px}
+.meta{padding:3px 10px 10px}.source,.note{font-size:13px;line-height:1.6;color:#666666}.status{display:block;color:#315f7b;font-size:13px;margin-top:7px}
 @media(max-width:850px){#grid{grid-template-columns:minmax(0,1fr)}main{padding:12px}}
 </style></head>
-<body><main><h1>美国电力成本分摊新法图集</h1><nav id="nav"></nav>
+<body><main><h1>美国电力成本分摊新法图集</h1><p class="source">R4 · 图稿待审</p><nav id="nav"></nav>
 <p><button id="layout">切换单列</button> <button id="all">打包下载全部 PNG</button> <span id="batch-status" aria-live="polite"></span></p>
 <div id="grid"></div></main>
 <script type="application/json" id="data">__MODEL_JSON__</script>
 <script>
 "use strict";
-const colors=["#0070C0","#C00000","#21A38C","#7030A0","#E38B12"], axis="#5B9BD5";
 const charts=JSON.parse(document.querySelector("#data").textContent), grid=document.querySelector("#grid");
 const figures=[];
 function html(tag,parent,txt){
@@ -42,58 +41,119 @@ function scale(values, isLine){
  const min=Math.floor(lo/step)*step, max=Math.ceil(hi/step)*step;
  return {min,max:max===min?min+step:max,step};
 }
+const reportStyle=`
+[data-report-chart]{font-family:Arial,"Microsoft YaHei","Noto Sans CJK SC","PingFang SC",sans-serif;
+  color:#003296;font-variant-numeric:tabular-nums}
+[data-report-chart] text{fill:#003296;font-size:14.11px;font-weight:400}
+[data-report-chart] [data-chart-role="title"]{font-size:16.93px;font-weight:400;text-anchor:middle}
+[data-report-chart] [data-chart-role="axis"],[data-report-chart] [data-chart-role="tick"]{
+  stroke:#5B9BD5;stroke-width:1.32px;fill:none}
+`;
+document.head.appendChild(document.createElement("style")).textContent=reportStyle;
+const measurer=document.createElement("canvas").getContext("2d");
+const fontStack='Arial,"Microsoft YaHei","Noto Sans CJK SC","PingFang SC",sans-serif';
+function metrics(value,size=14.11,align="left"){
+ measurer.font=`${size}px ${fontStack}`;measurer.textAlign=align;
+ return measurer.measureText(value);
+}
+function decadeDigits(step){
+ for(let d=0;d<8;d++){
+  const n=step*10**d;
+  if(Math.abs(n-Math.round(n))<1e-8)return d;
+ }
+ return 8;
+}
 function draw(card,c){
- const plot=svg("svg",card,{class:"chart",viewBox:"0 0 600 400",width:600,height:400,role:"img","aria-label":c.title,
-   "font-family":"Microsoft YaHei, Noto Sans CJK SC, sans-serif",fill:"#15263b"});
+ const plot=svg("svg",card,{class:"chart","data-report-chart":"",viewBox:"0 0 600 400",width:600,height:400,
+   role:"img","aria-label":c.title});
  svg("rect",plot,{width:600,height:400,fill:"#fff"});
  const waterfall=c.type==="waterfall";
  const line=!waterfall && c.type!=="column" && c.type!=="bar";
- const interval=c.x_tick_interval||(c.labels.length>=10?3:1);
- const X=60,E=584,B=c.x_title?333:355;
- const pos=i=>line?X+10+(E-X-20)*i/Math.max(1,c.labels.length-1):X+(E-X)*(i+.5)/c.labels.length;
+ const interval=c.tick_step||c.x_tick_interval||(c.labels.length>=10?3:1);
+ const colors=["#003296","#E65F5F","#64D7FF","#FAD5D5","#00AAEB","#9E0000"];
  const colorOf=(series,i)=>series.color||colors[i%colors.length];
+ const dashOf=s=>s.dash?"9 5":"";
+ function marker(series,x,y,color){
+  const radius=3.2;
+  if(series.marker==="circle")svg("circle",plot,{cx:x,cy:y,r:radius,fill:color,stroke:color});
+  if(series.marker==="square")svg("rect",plot,{x:x-radius,y:y-radius,width:2*radius,height:2*radius,fill:color,stroke:"#003296","stroke-width":.6});
+  if(series.marker==="triangle")svg("path",plot,{d:`M${x},${y-radius-1}l${radius+1},${2*radius+1}h${-2*radius-2}Z`,fill:color,stroke:"#003296","stroke-width":.6});
+  if(series.marker==="diamond")svg("path",plot,{d:`M${x},${y-radius-1}l${radius+1},${radius+1}l${-radius-1},${radius+1}l${-radius-1},${-radius-1}Z`,fill:color,stroke:"#003296","stroke-width":.6});
+ }
  const visible=c.series.filter(s=>!s.hidden);
  const values=waterfall
   ? [0,1.13*Math.max(...c.labels.map((_,i)=>c.series.reduce((sum,s)=>sum+(s.values[i]||0),0)))]
   : c.series.flatMap(s=>s.values).filter(Number.isFinite);
  const sc=scale(values,line);
- svg("text",plot,{x:7,y:27,"font-size":"17pt","font-weight":700},c.title);
- let row=54;
- if(visible.length>1){
-  let x=12;
-  c.series.forEach((s,i)=>{
-   if(s.hidden)return;
-   const label=svg("text",plot,{x:x+24,y:row,"font-size":"14pt"},s.name);
-   const width=label.getComputedTextLength();
-   if(x+width+24>588 && x>12){x=12;row+=24;label.setAttribute("x",x+24);label.setAttribute("y",row);}
-   svg("line",plot,{x1:x,x2:x+18,y1:row-4,y2:row-4,stroke:colorOf(s,i),"stroke-width":4});
-   x+=width+42;
-  });
- }
- (c.definitions||[]).forEach(definition=>{
-  row+=22;
-  svg("text",plot,{x:7,y:row,"font-size":"12pt"},definition);
- });
- const Y=Math.max(105,row+31);
- const y=n=>B-(n-sc.min)/(sc.max-sc.min)*(B-Y);
- svg("text",plot,{x:7,y:Y-11,"font-size":"14pt"},c.unit);
+ const precision=decadeDigits(sc.step);
+ const ticks=[];
  for(let n=sc.min;n<=sc.max+sc.step/100;n+=sc.step){
-  const yy=y(n);
-  svg("line",plot,{x1:X-5,x2:E,y1:yy,y2:yy,stroke:Math.abs(n)<1e-9?axis:"#E6EDF5"});
-  svg("text",plot,{x:X-9,y:yy+6,"text-anchor":"end","font-size":"14pt"},String(Number(n.toFixed(6))));
+  ticks.push({value:n,label:(Math.abs(n)<sc.step/100?0:n).toFixed(precision)});
  }
- svg("path",plot,{d:`M${X} ${Y}V${B}H${E}`,stroke:axis,fill:"none"});
- c.labels.forEach((t,i)=>{
-  svg("line",plot,{x1:pos(i),x2:pos(i),y1:B,y2:B+5,stroke:axis});
-  if(i%interval!==0 && !(["P08","P09"].includes(c.id)&&i===c.labels.length-1))return;
-  svg("text",plot,{x:pos(i),y:B+26,"text-anchor":line&&i===0?"start":line&&i===c.labels.length-1?"end":"middle","font-size":"14pt"},t);
- });
- if(c.x_title) svg("text",plot,{x:(X+E)/2,y:392,"text-anchor":"middle","font-size":"14pt"},c.x_title);
+ const caption=c.title;
+ const titleY=3.7+metrics(caption,16.93,"center").actualBoundingBoxAscent;
+ svg("text",plot,{x:300,y:titleY,"data-chart-role":"title"},caption);
+
+ let bottomOfHeading=titleY+metrics(caption,16.93).actualBoundingBoxDescent;
+ if(visible.length>1){
+  const rows=[[]];
+  let rowWidth=0;
+  c.series.forEach((series,index)=>{
+   if(series.hidden)return;
+   const labelWidth=metrics(series.name).width;
+   const entry={series,index,width:24+labelWidth};
+   if(rowWidth+entry.width>570 && rows.at(-1).length){rows.push([]);rowWidth=0;}
+   rows.at(-1).push(entry);rowWidth+=entry.width+18;
+  });
+  let baseline=bottomOfHeading+19;
+  for(const row of rows){
+   const total=row.reduce((sum,entry)=>sum+entry.width,0)+18*(row.length-1);
+   let x=(600-total)/2;
+   for(const entry of row){
+    const {series,index,width}=entry;
+    svg("line",plot,{x1:x,x2:x+17,y1:baseline-4.5,y2:baseline-4.5,stroke:colorOf(series,index),
+     "stroke-width":line?2.65:4,"stroke-dasharray":dashOf(series)});
+    marker(series,x+8.5,baseline-4.5,colorOf(series,index));
+    svg("text",plot,{x:x+24,y:baseline,"data-chart-role":"legend"},series.name);
+    x+=width+18;
+   }
+   bottomOfHeading=baseline+3;
+   baseline+=20;
+  }
+ }
+ const unitLabel=c.display_unit||c.unit;
+ const unitInk=metrics(unitLabel,14.11,"center");
+ const tickInk=ticks.map(t=>metrics(t.label,14.11,"right"));
+ const tickLeft=Math.max(...tickInk.map(m=>m.actualBoundingBoxLeft));
+ const tickRight=Math.max(...tickInk.map(m=>m.actualBoundingBoxRight));
+ const unitCenterFromTickAnchor=(tickRight-tickLeft)/2;
+ const tickAnchor=3.7+Math.max(tickLeft,unitInk.actualBoundingBoxLeft-unitCenterFromTickAnchor);
+ const X=tickAnchor+9,E=596.2;
+ const unitY=bottomOfHeading+19;
+ const Y=unitY+14;
+ svg("text",plot,{x:tickAnchor+unitCenterFromTickAnchor,y:unitY,"text-anchor":"middle","data-chart-role":"unit"},unitLabel);
+ const shown=(c.tick_labels||c.labels).map((label,i)=>({label,i})).filter(({i})=>i%interval===0 || i===c.labels.length-1);
+ const xBottom=(waterfall?397.05:396.5)-Math.max(...shown.map(({label})=>metrics(label).actualBoundingBoxDescent));
+ const B=xBottom-21;
+ const pos=i=>line?X+5+(E-X-10)*i/Math.max(1,c.labels.length-1):X+(E-X)*(i+.5)/c.labels.length;
+ const y=n=>B-(n-sc.min)/(sc.max-sc.min)*(B-Y);
+ for(const tick of ticks){
+  const yy=y(tick.value);
+  svg("line",plot,{x1:X-5,x2:X,y1:yy,y2:yy,"data-chart-role":"tick"});
+  svg("text",plot,{x:tickAnchor,y:yy+4.7,"text-anchor":"end","data-chart-role":"y-label"},tick.label);
+ }
+ svg("path",plot,{d:`M${X} ${Y}V${B}H${E}`,"data-chart-role":"axis"});
+ c.labels.forEach((label,i)=>{svg("line",plot,{x1:pos(i),x2:pos(i),y1:B,y2:B+5,"data-chart-role":"tick"});});
+ for(const {label,i} of shown){
+  const px=pos(i), ink=metrics(label,14.11,"center");
+  const anchor=px+ink.actualBoundingBoxRight>597?"end":"middle";
+  svg("text",plot,{x:px,y:xBottom,"text-anchor":anchor,"data-chart-role":"x-label"},label);
+ }
  const cumulative=c.labels.map(()=>0);
  c.series.forEach((s,j)=>{
   const color=colorOf(s,j);
   if(waterfall){
-   const width=(E-X)/c.labels.length*.58;
+   const width=(E-X)/c.labels.length*.68;
    s.values.forEach((value,i)=>{
     const before=cumulative[i], next=before+(value||0);
     cumulative[i]=next;
@@ -105,15 +165,23 @@ function draw(card,c){
     if(!Number.isFinite(value)){continuous=false;return;}
     path+=(continuous?"L":"M")+pos(i)+" "+y(value);continuous=true;
    });
-   svg("path",plot,{d:path,stroke:color,"stroke-width":2.5,fill:"none"});
-   s.values.forEach((v,i)=>{if(Number.isFinite(v))svg("circle",plot,{cx:pos(i),cy:y(v),r:3,fill:color});});
+   svg("path",plot,{d:path,stroke:color,"stroke-width":2.65,"stroke-dasharray":dashOf(s),fill:"none","data-chart-role":"series"});
+   s.values.forEach((value,i)=>{if(Number.isFinite(value))marker(s,pos(i),y(value),color);});
   }else{
-   const span=(E-X)/c.labels.length*.76, w=span/c.series.length;
-   s.values.forEach((v,i)=>{if(Number.isFinite(v))svg("rect",plot,{x:pos(i)-span/2+j*w+1,y:Math.min(y(v),y(0)),width:Math.max(1,w-2),height:Math.abs(y(v)-y(0)),fill:color});});
+   const span=(E-X)/c.labels.length*.83, w=span/c.series.length;
+   s.values.forEach((v,i)=>{if(Number.isFinite(v))svg("rect",plot,{x:pos(i)-span/2+j*w+.45,y:Math.min(y(v),y(0)),width:Math.max(1,w-.9),height:Math.abs(y(v)-y(0)),fill:color});});
   }
  });
+ if(waterfall){
+  const halfWidth=(E-X)/c.labels.length*.34;
+  (c.annotations||[]).slice(0,-1).forEach(a=>{
+   const height=y(a.value);
+   svg("line",plot,{x1:pos(a.index)+halfWidth,x2:pos(a.index+1)-halfWidth,y1:height,y2:height,
+    stroke:"#B8BEC6","stroke-width":1.32,"stroke-dasharray":"5 4","data-chart-role":"waterfall-connector"});
+  });
+ }
  (c.annotations||[]).forEach(a=>{
-  svg("text",plot,{x:pos(a.index),y:y(a.value)-8,"text-anchor":"middle","font-size":"13pt","font-weight":700},a.text);
+  svg("text",plot,{x:pos(a.index),y:y(a.value)-8,"text-anchor":"middle","data-chart-role":"data-label"},a.text);
  });
  return plot;
 }
@@ -134,40 +202,17 @@ function dpiPng(buf) {
  view.setUint32(0,9);chunk.set([112,72,89,115],4);chunk.set(payload,8);view.setUint32(17,crc(chunk.slice(4,17)));
  return new Blob([src.slice(0,33),chunk,src.slice(33)],{type:"image/png"});
 }
-function fitPrintMargins(source){
- const {width,height}=source, input=source.getContext("2d");
- const rgba=input.getImageData(0,0,width,height).data;
- let left=width, top=height, right=-1, bottom=-1;
- for(let y=0;y<height;y++){
-  for(let x=0;x<width;x++){
-   const offset=(y*width+x)*4;
-   if(rgba[offset]<255||rgba[offset+1]<255||rgba[offset+2]<255){
-    left=Math.min(left,x);right=Math.max(right,x);
-    top=Math.min(top,y);bottom=Math.max(bottom,y);
-   }
-  }
- }
- if(right<left) return source;
- const output=document.createElement("canvas"), pad=8;
- output.width=width;output.height=height;
- const context=output.getContext("2d");
- context.fillStyle="#fff";context.fillRect(0,0,width,height);
- context.imageSmoothingQuality="high";
- context.drawImage(source,left,top,right-left+1,bottom-top+1,
-                   pad,pad,width-2*pad,height-2*pad);
- return output;
-}
 async function png(plot){
  await document.fonts.ready;
- const copy=plot.cloneNode(true);copy.setAttribute("font-family",getComputedStyle(plot).fontFamily);
+ const copy=plot.cloneNode(true);
+ const inline=svg("style",copy,{},reportStyle);copy.prepend(inline);
  const blob=new Blob([new XMLSerializer().serializeToString(copy)],{type:"image/svg+xml;charset=utf-8"});
  const url=URL.createObjectURL(blob);
  try{
   const picture=new Image();picture.src=url;await picture.decode();
   const canvas=document.createElement("canvas");canvas.width=1417;canvas.height=945;
   canvas.getContext("2d").drawImage(picture,0,0,1417,945);
-  const fitted=fitPrintMargins(canvas);
-  const raster=await new Promise((resolve,reject)=>fitted.toBlob(b=>b?resolve(b):reject(Error("PNG 导出失败")),"image/png"));
+  const raster=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(Error("PNG 导出失败")),"image/png"));
   return dpiPng(await raster.arrayBuffer());
  }finally{URL.revokeObjectURL(url);}
 }
@@ -187,14 +232,24 @@ function zip(files){
  mark.setUint32(12,clen,true);mark.setUint32(16,pos,true);
  return new Blob([...chunks,...central,end],{type:"application/zip"});
 }
+let chapter;
 charts.forEach((chart,i)=>{
- const card=html("article",grid);card.className=["P05","P08","P09"].includes(chart.id)?"card wide":"card";card.id=chart.id;
- const nav=html("a",document.querySelector("#nav"),chart.id+" "+chart.title);nav.href="#"+chart.id;
+ if(chart.chapter!==chapter){
+  chapter=chart.chapter;
+  const heading=html("h2",grid,chapter);heading.className="chapter";heading.id="chapter-"+i;
+  const jump=html("a",document.querySelector("#nav"),chapter);jump.href="#"+heading.id;
+ }
+ const card=html("article",grid);card.className="card";card.id=chart.id;card.dataset.chartSpacing="compact";
  const image=draw(card,chart), name=String(i+1).padStart(2,"0")+"-"+chart.id+".png";
  figures.push({image,name});
  const meta=html("div",card);meta.className="meta";
  const source=html("div",meta,"资料来源 "+(chart.source||"情景模型"));source.className="source";
- const note=html("details",meta);html("summary",note,"口径说明");html("p",note,chart.note||"");note.className="note";
+ const note=html("details",meta);html("summary",note,"口径说明");html("p",note,chart.note||"");
+ if(chart.axis_context)html("p",note,chart.axis_context);
+ if(chart.device_basis)html("p",note,chart.device_basis);
+ (chart.definitions||[]).forEach(text=>html("p",note,text));note.className="note";
+ if(chart.conclusion)html("p",note,chart.conclusion);
+ (chart.links||[]).forEach((url,index)=>{const link=html("a",html("p",note),"原始资料 "+(index+1));link.href=url;});
  const download=html("button",meta,"下载 PNG"), copy=html("button",meta,"复制图片");
  const status=html("span",meta,"");status.className="status";status.setAttribute("aria-live","polite");
  download.onclick=async()=>{try{save(await png(image),name);status.textContent="PNG 已生成。";}catch(e){status.textContent=e.message;}};

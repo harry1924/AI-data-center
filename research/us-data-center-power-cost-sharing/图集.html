@@ -3,22 +3,21 @@
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>美国电力成本分摊新法图集</title>
 <style>
-body{background:#f1f3f5;color:#15263b;font:16px "Microsoft YaHei","Noto Sans CJK SC",sans-serif;margin:0}
-main{max-width:1300px;margin:auto;padding:24px} h1{font-size:25px} nav{display:flex;gap:12px;flex-wrap:wrap;margin:14px 0}
+body{background:#f4f6fa;color:#003296;font:14px Arial,"Microsoft YaHei","Noto Sans CJK SC","PingFang SC",sans-serif;margin:0}
+main{max-width:1100px;margin:auto;padding:24px} h1{font-size:28px;font-weight:500} nav{display:flex;gap:12px;flex-wrap:wrap;margin:14px 0;padding:8px 0;position:sticky;top:0;z-index:2;background:#f4f6fa}
 a{color:#005b95} button{background:white;border:1px solid #9ab0c1;border-radius:4px;color:#18364f;padding:7px 12px;cursor:pointer}
-#grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.card{background:white;border:1px solid #dde4eb;border-radius:6px;padding:6px;min-width:0}
-.card.wide{grid-column:1/-1;width:min(100%,960px);justify-self:center;box-sizing:border-box}
+#grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.card{background:white;border:1px solid #dde4eb;border-radius:4px;padding:5px;min-width:0}
+.chapter{grid-column:1/-1;border-left:3px solid #00AAEB;padding-left:8px;font-weight:500;margin:8px 0 0;scroll-margin-top:60px}
 #grid.single{grid-template-columns:minmax(0,680px);justify-content:center}.chart{width:100%;height:auto;display:block}
-.meta{padding:3px 10px 10px}.source,.note{font-size:13px;line-height:1.6}.status{display:block;color:#315f7b;font-size:13px;margin-top:7px}
+.meta{padding:3px 10px 10px}.source,.note{font-size:13px;line-height:1.6;color:#666666}.status{display:block;color:#315f7b;font-size:13px;margin-top:7px}
 @media(max-width:850px){#grid{grid-template-columns:minmax(0,1fr)}main{padding:12px}}
 </style></head>
-<body><main><h1>美国电力成本分摊新法图集</h1><nav id="nav"></nav>
+<body><main><h1>美国电力成本分摊新法图集</h1><p class="source">R4 · 图稿待审</p><nav id="nav"></nav>
 <p><button id="layout">切换单列</button> <button id="all">打包下载全部 PNG</button> <span id="batch-status" aria-live="polite"></span></p>
 <div id="grid"></div></main>
-<script type="application/json" id="data">[{"id": "P02", "title": "四电网数据中心负荷归因成本高于费率承担", "unit": "十亿美元", "labels": ["2020", "2021缺值", "2022", "2023", "2024", "2025"], "type": "bar", "x_title": "批准年（2021年缺CAISO）", "series": [{"name": "数据中心负荷归因", "values": [0.6878349855900001, null, 1.93206306197, 4.61243624701, 2.00337777618, 8.24958657513], "formulas": ["=Cornell!B2", "=Cornell!B3", "=Cornell!B4", "=Cornell!B5", "=Cornell!B6", "=Cornell!B7"]}, {"name": "数据中心费率承担", "values": [0.10892756266, null, 0.29077072257000003, 1.01210363966, 0.51326492793, 3.1163131703], "formulas": ["=Cornell!C2", "=Cornell!C3", "=Cornell!C4", "=Cornell!C5", "=Cornell!C6", "=Cornell!C7"]}], "source": "Nature Energy（doi:10.1038/s41560-026-02163-x）；Zenodo 23019736；申万宏源研究", "note": "PJM、MISO、CAISO 和 ERCOT。成本对应论文公共基础设施样本和模型归因，分摊沿用作者流向图归一口径。2021年缺CAISO，四区合计留空。两组序列差额是历史归因与分摊的差额。"}, {"id": "P03", "title": "100MW IT条件：年度电费成本桥", "unit": "年度电费（百万美元）", "x_title": "", "labels": ["原电费", "抵扣后净增", "新电费"], "series": [{"name": "桥接起点", "formulas": ["=Power_Bridge!B2", "=Power_Bridge!B3", "=Power_Bridge!B4"], "hidden": true, "values": [0, 53.82, 0]}, {"name": "原能源费", "formulas": ["=Power_Bridge!C2", "=Power_Bridge!C3", "=Power_Bridge!C4"], "color": "#0070C0", "values": [39.42, 0, 39.42]}, {"name": "原固定与需量费", "formulas": ["=Power_Bridge!D2", "=Power_Bridge!D3", "=Power_Bridge!D4"], "color": "#62A7D3", "values": [14.4, 0, 14.4]}, {"name": "净增固定与需量费", "formulas": ["=Power_Bridge!E2", "=Power_Bridge!E3", "=Power_Bridge!E4"], "color": "#C00000", "values": [0, 11.52, 11.52]}], "source": "联邦公法119-155；AEP Ohio；Digital Realty；本研究条件测算", "note": "净增为已扣除旧责任后的条件费率。图中净增从原电费起点向上叠加，工程出资和担保另计。", "type": "waterfall", "annotations": [{"index": 0, "height_formula": "=Power_Bridge!F2", "label_formula": "=Power_Bridge!G2", "prefix": "", "value": 53.82, "text": "53.82"}, {"index": 1, "height_formula": "=Power_Bridge!F3", "label_formula": "=Power_Bridge!G3", "prefix": "+", "value": 65.34, "text": "+11.52"}, {"index": 2, "height_formula": "=Power_Bridge!F4", "label_formula": "=Power_Bridge!G4", "prefix": "", "value": 65.34, "text": "65.34"}]}, {"id": "P04", "title": "100MW IT条件：低负荷抬高单位电费", "unit": "单位电量电费（美元/MWh）", "x_title": "电量负荷率（%）", "labels": ["25", "35", "45", "55", "65", "75", "85"], "series": [{"name": "原制度", "formulas": ["=Load!D2", "=Load!D3", "=Load!D4", "=Load!D5", "=Load!D6", "=Load!D7", "=Load!D8"], "values": [96.5753424657534, 83.2681017612525, 75.8751902587519, 71.1706102117061, 68.9673340358272, 68.2648401826484, 66.116035455278]}, {"name": "分摊后", "formulas": ["=Load!E2", "=Load!E3", "=Load!E4", "=Load!E5", "=Load!E6", "=Load!E7", "=Load!E8"], "values": [133.835616438356, 109.882583170254, 96.5753424657534, 88.107098381071, 84.1412012644889, 82.8767123287671, 79.0088638195004]}], "source": "联邦公法119-155；AEP Ohio；Digital Realty；本研究条件测算", "note": "月峰率比年电量负荷率高25个百分点且不超过100%；两组均有既有需量保底。", "type": "line"}, {"id": "P05", "title": "数据中心公司的披露现金收益率", "definitions": ["DLR 公司预计稳定NOI／预计总开发投资", "EQIX 同店近四季现金毛利／未折旧PP&E", "Colliers 北美超大规模按需开发稳定期收益参照 7%-10%"], "x_tick_interval": 2, "unit": "%", "labels": ["24Q1", "24Q2", "24Q3", "24Q4", "25Q1", "25Q2", "25Q3", "25Q4", "26Q1", "26Q2", "26Q3"], "type": "line", "x_title": "共同披露季度 2024Q1-2026Q3", "series": [{"name": "DLR 全球开发预计", "values": [10.6, 10.4, 12.0, 12.1, 12.5, 12.2, 11.6, 11.9, 11.4, 11.5, 11.6], "formulas": ["=ReturnDisclosures!D2", "=ReturnDisclosures!D4", "=ReturnDisclosures!D6", "=ReturnDisclosures!D8", "=ReturnDisclosures!D10", "=ReturnDisclosures!D12", "=ReturnDisclosures!D14", "=ReturnDisclosures!D16", "=ReturnDisclosures!D18", "=ReturnDisclosures!D20", "=ReturnDisclosures!D22"]}, {"name": "DLR 美洲开发预计", "values": [12.3, 11.7, 13.6, 13.7, 13.9, 13.5, 13.2, 12.7, 11.5, 11.8, 11.7], "formulas": ["=ReturnDisclosures!D3", "=ReturnDisclosures!D5", "=ReturnDisclosures!D7", "=ReturnDisclosures!D9", "=ReturnDisclosures!D11", "=ReturnDisclosures!D13", "=ReturnDisclosures!D15", "=ReturnDisclosures!D17", "=ReturnDisclosures!D19", "=ReturnDisclosures!D21", "=ReturnDisclosures!D23"]}, {"name": "EQIX 成熟同店已实现", "values": [26.0, 26.0, 26.0, 27.0, 26.0, 25.0, 26.0, 26.0, 26.0, 27.0, 27.0], "formulas": ["=ReturnDisclosures!D88", "=ReturnDisclosures!D90", "=ReturnDisclosures!D92", "=ReturnDisclosures!D94", "=ReturnDisclosures!D96", "=ReturnDisclosures!D98", "=ReturnDisclosures!D100", "=ReturnDisclosures!D102", "=ReturnDisclosures!D104", "=ReturnDisclosures!D106", "=ReturnDisclosures!D108"]}, {"name": "EQIX 扩张同店已实现", "values": [14.0, 13.0, 13.0, 14.0, 13.0, 12.0, 13.0, 13.0, 13.0, 13.0, 13.0], "formulas": ["=ReturnDisclosures!D89", "=ReturnDisclosures!D91", "=ReturnDisclosures!D93", "=ReturnDisclosures!D95", "=ReturnDisclosures!D97", "=ReturnDisclosures!D99", "=ReturnDisclosures!D101", "=ReturnDisclosures!D103", "=ReturnDisclosures!D105", "=ReturnDisclosures!D107", "=ReturnDisclosures!D109"]}], "source": "Digital Realty 季度补充资料、Equinix 季度演示及 Colliers 2026 市场报告第13页，申万宏源研究", "note": "Digital Realty 披露预计稳定现金净营业收入相对预计投资。Equinix 披露过去四季现金毛利相对物业设备原值。公司间资产阶段和现金指标存在差异，数据作为各自项目口径的参照。DLR 10-Q 对预计稳定NOI注明扣除折旧及摊销，未提供与补充表现金收益率的桥接。Colliers 为市场承保区间，指标是首个稳定年度NOI除以总投入。公司共同披露期绘图，Equinix 2016Q1-2026Q3 的全段披露留在 ReturnDisclosures 工作表。"}, {"id": "P06", "title": "100MW IT条件：转付缓释机房回报降幅", "unit": "机房年度现金投资回报率（%）", "x_title": "新增电费转付率（%）", "labels": ["0", "20", "40", "60", "80", "100"], "series": [{"name": "原现金回报", "formulas": ["=Yield!B2", "=Yield!B3", "=Yield!B4", "=Yield!B5", "=Yield!B6", "=Yield!B7"], "values": [11.7, 11.7, 11.7, 11.7, 11.7, 11.7]}, {"name": "新现金回报", "formulas": ["=Yield!C2", "=Yield!C3", "=Yield!C4", "=Yield!C5", "=Yield!C6", "=Yield!C7"], "values": [10.5362704918033, 10.7251229508197, 10.9139754098361, 11.1028278688525, 11.2916803278689, 11.4805327868852]}], "source": "联邦公法119-155；AEP Ohio；Digital Realty；本研究条件测算", "note": "税前无杠杆的稳定年度。新增工程出资进入分母，现金保函费及留存电费进入分子。", "type": "line"}, {"id": "P07", "title": "100MW IT条件：GPU现金回报（6年·残值10%）", "unit": "GPU年度现金收益占投入（%）", "x_title": "GPU出租率（%）", "labels": ["40", "50", "60", "70", "80", "90", "100"], "series": [{"name": "原经营", "formulas": ["=GPU!C2", "=GPU!C3", "=GPU!C4", "=GPU!C5", "=GPU!C6", "=GPU!C7", "=GPU!C8"], "color": "#0070C0", "values": [-9.508, -6.8365, -4.165, -1.4935, 1.178, 3.8495, 6.521]}, {"name": "新经营", "formulas": ["=GPU!D2", "=GPU!D3", "=GPU!D4", "=GPU!D5", "=GPU!D6", "=GPU!D7", "=GPU!D8"], "color": "#C00000", "values": [-10.084, -7.4125, -4.741, -2.0695, 0.601999999999999, 3.2735, 5.945]}, {"name": "新经营·降价10%", "formulas": ["=GPU!E2", "=GPU!E3", "=GPU!E4", "=GPU!E5", "=GPU!E6", "=GPU!E7", "=GPU!E8"], "color": "#21A38C", "values": [-11.284, -8.9125, -6.541, -4.1695, -1.798, 0.573499999999998, 2.945]}, {"name": "原扣回收准备", "formulas": ["=GPU!G2", "=GPU!G3", "=GPU!G4", "=GPU!G5", "=GPU!G6", "=GPU!G7", "=GPU!G8"], "color": "#7030A0", "values": [-24.508, -21.8365, -19.165, -16.4935, -13.822, -11.1505, -8.479]}, {"name": "新扣回收准备", "formulas": ["=GPU!F2", "=GPU!F3", "=GPU!F4", "=GPU!F5", "=GPU!F6", "=GPU!F7", "=GPU!F8"], "color": "#E38B12", "values": [-25.084, -22.4125, -19.741, -17.0695, -14.398, -11.7265, -9.055]}], "source": "联邦公法119-155；AEP Ohio；Digital Realty；本研究条件测算", "note": "机房合同租金固定。两条扣准备线使用同一设备寿命和残值，未贴现，不重复扣会计折旧。", "type": "line"}, {"id": "P08", "title": "100MW IT条件：累计投资差额", "unit": "累计投资较基准差额（百万美元）", "x_title": "项目季度", "labels": ["27Q1", "27Q2", "27Q3", "27Q4", "28Q1", "28Q2", "28Q3", "28Q4", "29Q1", "29Q2", "29Q3", "29Q4"], "series": [{"name": "仅分摊", "formulas": ["=Quarter_Charts!C2", "=Quarter_Charts!C3", "=Quarter_Charts!C4", "=Quarter_Charts!C5", "=Quarter_Charts!C6", "=Quarter_Charts!C7", "=Quarter_Charts!C8", "=Quarter_Charts!C9", "=Quarter_Charts!C10", "=Quarter_Charts!C11", "=Quarter_Charts!C12", "=Quarter_Charts!C13"], "color": "#C00000", "values": [0, -180, -420, -460, -460, -400, -280, -300, -780, -780, -180, 20]}, {"name": "仅提速", "formulas": ["=Quarter_Charts!D2", "=Quarter_Charts!D3", "=Quarter_Charts!D4", "=Quarter_Charts!D5", "=Quarter_Charts!D6", "=Quarter_Charts!D7", "=Quarter_Charts!D8", "=Quarter_Charts!D9", "=Quarter_Charts!D10", "=Quarter_Charts!D11", "=Quarter_Charts!D12", "=Quarter_Charts!D13"], "color": "#21A38C", "values": [0, 0, 0, 0, 0, 200, 800, 800, 200, 0, 0, 0]}, {"name": "联合", "formulas": ["=Quarter_Charts!E2", "=Quarter_Charts!E3", "=Quarter_Charts!E4", "=Quarter_Charts!E5", "=Quarter_Charts!E6", "=Quarter_Charts!E7", "=Quarter_Charts!E8", "=Quarter_Charts!E9", "=Quarter_Charts!E10", "=Quarter_Charts!E11", "=Quarter_Charts!E12", "=Quarter_Charts!E13"], "color": "#7030A0", "values": [0, -180, -420, -460, -460, -400, -280, -100, 20, 20, 20, 20]}], "source": "联邦公法119-155；AEP Ohio；Digital Realty；本研究条件测算", "note": "融资延后、供电提前和分期设备付款是时点敏感性设置。Quarter工作表显示每季开工、接电、验收和付款。", "type": "line", "tick_step": 3}, {"id": "P09", "title": "100MW IT条件：园区经营现金爬坡", "unit": "累计园区经营现金（百万美元）", "x_title": "项目季度", "labels": ["27Q1", "27Q2", "27Q3", "27Q4", "28Q1", "28Q2", "28Q3", "28Q4", "29Q1", "29Q2", "29Q3", "29Q4"], "series": [{"name": "基准", "formulas": ["=Quarter_Charts!F2", "=Quarter_Charts!F3", "=Quarter_Charts!F4", "=Quarter_Charts!F5", "=Quarter_Charts!F6", "=Quarter_Charts!F7", "=Quarter_Charts!F8", "=Quarter_Charts!F9", "=Quarter_Charts!F10", "=Quarter_Charts!F11", "=Quarter_Charts!F12", "=Quarter_Charts!F13"], "color": "#0070C0", "values": [0, 0, 0, 0, 0, 0, 0, 0, 0, -2.0275, 9.3025, 33.99]}, {"name": "仅分摊", "formulas": ["=Quarter_Charts!G2", "=Quarter_Charts!G3", "=Quarter_Charts!G4", "=Quarter_Charts!G5", "=Quarter_Charts!G6", "=Quarter_Charts!G7", "=Quarter_Charts!G8", "=Quarter_Charts!G9", "=Quarter_Charts!G10", "=Quarter_Charts!G11", "=Quarter_Charts!G12", "=Quarter_Charts!G13"], "color": "#C00000", "values": [0, 0, 0, -0.084375, -0.16875, -0.253125, -0.3375, -0.421875, -0.50625, -0.590625, -0.675, -5.66687500000001]}, {"name": "仅提速", "formulas": ["=Quarter_Charts!H2", "=Quarter_Charts!H3", "=Quarter_Charts!H4", "=Quarter_Charts!H5", "=Quarter_Charts!H6", "=Quarter_Charts!H7", "=Quarter_Charts!H8", "=Quarter_Charts!H9", "=Quarter_Charts!H10", "=Quarter_Charts!H11", "=Quarter_Charts!H12", "=Quarter_Charts!H13"], "color": "#21A38C", "values": [0, 0, 0, 0, 0, 0, 0, -2.0275, 9.3025, 33.99, 72.035, 110.08]}, {"name": "联合", "formulas": ["=Quarter_Charts!I2", "=Quarter_Charts!I3", "=Quarter_Charts!I4", "=Quarter_Charts!I5", "=Quarter_Charts!I6", "=Quarter_Charts!I7", "=Quarter_Charts!I8", "=Quarter_Charts!I9", "=Quarter_Charts!I10", "=Quarter_Charts!I11", "=Quarter_Charts!I12", "=Quarter_Charts!I13"], "color": "#7030A0", "values": [0, 0, 0, -0.084375, -0.16875, -0.253125, -0.3375, -0.421875, -0.50625, -5.49812500000001, 2.86749999999999, 24.590625]}], "source": "联邦公法119-155；AEP Ohio；Digital Realty；本研究条件测算", "note": "融资延后、供电提前和分期设备付款是时点敏感性设置。Quarter工作表显示每季开工、接电、验收和付款。", "type": "line", "tick_step": 3}, {"id": "P10", "title": "俄亥俄输电及固定旧费受需量保底支撑", "unit": "百万美元/年", "labels": ["95", "100", "105", "110", "115", "120", "125"], "type": "line", "x_title": "月峰值 MW（125 MW 合同）", "series": [{"name": "原费率且保底", "values": [9.0800265, 9.0800265, 9.0800265, 9.3783765, 9.7761765, 10.1739765, 10.5717765], "formulas": ["=OhioCalibration!C2", "=OhioCalibration!C3", "=OhioCalibration!C4", "=OhioCalibration!C5", "=OhioCalibration!C6", "=OhioCalibration!C7", "=OhioCalibration!C8"]}, {"name": "仅按月峰值反事实", "values": [8.1849765, 8.5827765, 8.9805765, 9.3783765, 9.7761765, 10.1739765, 10.5717765], "formulas": ["=OhioCalibration!D2", "=OhioCalibration!D3", "=OhioCalibration!D4", "=OhioCalibration!D5", "=OhioCalibration!D6", "=OhioCalibration!D7", "=OhioCalibration!D8"]}], "source": "AEP Ohio 2026年12月费率册第113-117及155页，申万宏源研究", "note": "100 MW IT、PUE 1.25、75%年负荷率和每月相同峰值的校准计算。包含 BTCR 需量与电量及两项客户固定费，月峰100 MW时约908万美元。假设无保底曲线仅用于衡量既有费率机制，未加入任何新法收费。专线、实际能源容量合同和其他附加费另计。"}]</script>
+<script type="application/json" id="data">[{"id": "P02", "title": "数据中心归因输电成本与承担额", "unit": "十亿美元", "labels": ["2020", "2021缺值", "2022", "2023", "2024", "2025"], "type": "bar", "x_title": "", "series": [{"name": "数据中心负荷归因", "values": [0.6878349855900001, null, 1.93206306197, 4.61243624701, 2.00337777618, 8.24958657513], "formulas": ["=Cornell!B2", "=Cornell!B3", "=Cornell!B4", "=Cornell!B5", "=Cornell!B6", "=Cornell!B7"], "raw_name": "数据中心负荷归因", "color": "#003296", "dash": false}, {"name": "数据中心费率承担", "values": [0.10892756266, null, 0.29077072257000003, 1.01210363966, 0.51326492793, 3.1163131703], "formulas": ["=Cornell!C2", "=Cornell!C3", "=Cornell!C4", "=Cornell!C5", "=Cornell!C6", "=Cornell!C7"], "raw_name": "数据中心费率承担", "color": "#E65F5F", "dash": false}], "source": "Nature Energy（doi:10.1038/s41560-026-02163-x）；Zenodo 23019736；申万宏源研究", "note": "PJM、MISO、CAISO 和 ERCOT。成本对应论文公共基础设施样本和模型归因，分摊沿用作者流向图归一口径。2021年缺CAISO，四区合计留空。两组序列差额是历史归因与分摊的差额。", "axis_context": "批准年（2021年缺CAISO）", "display_unit": "十亿美元", "chapter": "归因与成本", "conclusion": "2025 年四个样本电网的归因输电成本高于数据中心承担额。2021 年缺 CAISO 记录，合计留空。", "links": ["https://www.nature.com/articles/s41560-026-02163-x", "https://doi.org/10.5281/zenodo.23019736"], "tick_labels": ["2020", "2021缺样本", "2022", "2023", "2024", "2025"]}, {"id": "P03", "title": "年度电费成本桥（100MW IT条件测算）", "unit": "年度电费（百万美元）", "x_title": "", "labels": ["原电费", "抵扣后净增", "新电费"], "series": [{"name": "桥接起点", "formulas": ["=Power_Bridge!B2", "=Power_Bridge!B3", "=Power_Bridge!B4"], "hidden": true, "values": [0, 53.82, 0], "raw_name": "桥接起点", "color": "#B8BEC6", "dash": false}, {"name": "原能源费", "formulas": ["=Power_Bridge!C2", "=Power_Bridge!C3", "=Power_Bridge!C4"], "color": "#003296", "values": [39.42, 0, 39.42], "raw_name": "原能源费", "dash": false}, {"name": "原固定与需量费", "formulas": ["=Power_Bridge!D2", "=Power_Bridge!D3", "=Power_Bridge!D4"], "color": "#64D7FF", "values": [14.4, 0, 14.4], "raw_name": "原固定与需量费", "dash": false}, {"name": "净增固定与需量费", "formulas": ["=Power_Bridge!E2", "=Power_Bridge!E3", "=Power_Bridge!E4"], "color": "#E65F5F", "values": [0, 11.52, 11.52], "raw_name": "净增固定与需量费", "dash": false}], "source": "联邦公法119-155；AEP Ohio；Digital Realty；本研究条件测算", "note": "净增为已扣除旧责任后的条件费率。图中净增从原电费起点向上叠加，工程出资和担保另计。", "type": "waterfall", "annotations": [{"index": 0, "height_formula": "=Power_Bridge!F2", "label_formula": "=Power_Bridge!G2", "prefix": "", "value": 53.82, "text": "53.82"}, {"index": 1, "height_formula": "=Power_Bridge!F3", "label_formula": "=Power_Bridge!G3", "prefix": "+", "value": 65.34, "text": "+11.52"}, {"index": 2, "height_formula": "=Power_Bridge!F4", "label_formula": "=Power_Bridge!G4", "prefix": "", "value": 65.34, "text": "65.34"}], "axis_context": "", "display_unit": "百万美元", "chapter": "归因与成本", "conclusion": "同项目同服务口径下，原年度电费加抵扣后净增等于新年度电费。", "links": ["https://www.govinfo.gov/content/pkg/BILLS-119hr2347enr/pdf/BILLS-119hr2347enr.pdf", "https://www.aepohio.com/lib/docs/ratesandtariffs/Ohio/December_2026_Ohio_Power_Tariff_Book.pdf#page=155"]}, {"id": "P04", "title": "用电负荷率与单位电费（100MW IT条件测算）", "unit": "单位电量电费（美元/MWh）", "x_title": "", "labels": ["25", "35", "45", "55", "65", "75", "85"], "series": [{"name": "原制度", "formulas": ["=Load!D2", "=Load!D3", "=Load!D4", "=Load!D5", "=Load!D6", "=Load!D7", "=Load!D8"], "values": [96.5753424657534, 83.2681017612525, 75.8751902587519, 71.1706102117061, 68.9673340358272, 68.2648401826484, 66.116035455278], "raw_name": "原制度", "color": "#003296", "dash": false}, {"name": "分摊后", "formulas": ["=Load!E2", "=Load!E3", "=Load!E4", "=Load!E5", "=Load!E6", "=Load!E7", "=Load!E8"], "values": [133.835616438356, 109.882583170254, 96.5753424657534, 88.107098381071, 84.1412012644889, 82.8767123287671, 79.0088638195004], "raw_name": "分摊后", "color": "#E65F5F", "dash": false}], "source": "联邦公法119-155；AEP Ohio；Digital Realty；本研究条件测算", "note": "月峰率比年电量负荷率高25个百分点且不超过100%；两组均有既有需量保底。", "type": "line", "axis_context": "电量负荷率（%）", "display_unit": "美元/MWh", "chapter": "归因与成本", "conclusion": "既有需量保底使低电量负荷率下的单位电费更高。", "links": ["https://www.aepohio.com/lib/docs/ratesandtariffs/Ohio/December_2026_Ohio_Power_Tariff_Book.pdf#page=155"]}, {"id": "P05", "title": "数据中心公司的披露收益率", "definitions": ["DLR 公司预计稳定NOI／预计总开发投资", "EQIX 同店近四季现金毛利／未折旧PP&E", "Colliers 北美超大规模按需开发稳定期收益参照 7%-10%"], "x_tick_interval": 2, "unit": "%", "labels": ["24Q1", "24Q2", "24Q3", "24Q4", "25Q1", "25Q2", "25Q3", "25Q4", "26Q1", "26Q2", "26Q3"], "type": "line", "x_title": "", "series": [{"name": "DLR全球预计NOI/投入", "values": [10.6, 10.4, 12.0, 12.1, 12.5, 12.2, 11.6, 11.9, 11.4, 11.5, 11.6], "formulas": ["=ReturnDisclosures!D2", "=ReturnDisclosures!D4", "=ReturnDisclosures!D6", "=ReturnDisclosures!D8", "=ReturnDisclosures!D10", "=ReturnDisclosures!D12", "=ReturnDisclosures!D14", "=ReturnDisclosures!D16", "=ReturnDisclosures!D18", "=ReturnDisclosures!D20", "=ReturnDisclosures!D22"], "raw_name": "DLR 全球开发预计", "color": "#003296", "dash": true}, {"name": "DLR美洲预计NOI/投入", "values": [12.3, 11.7, 13.6, 13.7, 13.9, 13.5, 13.2, 12.7, 11.5, 11.8, 11.7], "formulas": ["=ReturnDisclosures!D3", "=ReturnDisclosures!D5", "=ReturnDisclosures!D7", "=ReturnDisclosures!D9", "=ReturnDisclosures!D11", "=ReturnDisclosures!D13", "=ReturnDisclosures!D15", "=ReturnDisclosures!D17", "=ReturnDisclosures!D19", "=ReturnDisclosures!D21", "=ReturnDisclosures!D23"], "raw_name": "DLR 美洲开发预计", "color": "#00AAEB", "dash": true}, {"name": "EQIX成熟现金毛利/原值", "values": [26.0, 26.0, 26.0, 27.0, 26.0, 25.0, 26.0, 26.0, 26.0, 27.0, 27.0], "formulas": ["=ReturnDisclosures!D88", "=ReturnDisclosures!D90", "=ReturnDisclosures!D92", "=ReturnDisclosures!D94", "=ReturnDisclosures!D96", "=ReturnDisclosures!D98", "=ReturnDisclosures!D100", "=ReturnDisclosures!D102", "=ReturnDisclosures!D104", "=ReturnDisclosures!D106", "=ReturnDisclosures!D108"], "raw_name": "EQIX 成熟同店已实现", "color": "#E65F5F", "dash": false}, {"name": "EQIX扩张现金毛利/原值", "values": [14.0, 13.0, 13.0, 14.0, 13.0, 12.0, 13.0, 13.0, 13.0, 13.0, 13.0], "formulas": ["=ReturnDisclosures!D89", "=ReturnDisclosures!D91", "=ReturnDisclosures!D93", "=ReturnDisclosures!D95", "=ReturnDisclosures!D97", "=ReturnDisclosures!D99", "=ReturnDisclosures!D101", "=ReturnDisclosures!D103", "=ReturnDisclosures!D105", "=ReturnDisclosures!D107", "=ReturnDisclosures!D109"], "raw_name": "EQIX 扩张同店已实现", "color": "#9E0000", "dash": false}], "source": "Digital Realty 季度补充资料、Equinix 季度演示及 Colliers 2026 市场报告第13页，申万宏源研究", "note": "Digital Realty 披露预计稳定现金净营业收入相对预计投资。Equinix 披露过去四季现金毛利相对物业设备原值。公司间资产阶段和现金指标存在差异，数据作为各自项目口径的参照。DLR 10-Q 对预计稳定NOI注明扣除折旧及摊销，未提供与补充表现金收益率的桥接。Colliers 为市场承保区间，指标是首个稳定年度NOI除以总投入。公司共同披露期绘图，Equinix 2016Q1-2026Q3 的全段披露留在 ReturnDisclosures 工作表。", "axis_context": "共同披露季度 2024Q1-2026Q3", "display_unit": "%", "chapter": "收益与转付", "conclusion": "开发预测、成熟资产与扩张资产使用各自披露的分子和分母。", "links": ["https://investor.digitalrealty.com/financials/quarterly-results", "https://investor.equinix.com/financial-information/financial-results"], "tick_step": 2}, {"id": "P06", "title": "电费转付率与机房现金回报（100MW IT条件测算）", "unit": "机房年度现金投资回报率（%）", "x_title": "", "labels": ["0", "20", "40", "60", "80", "100"], "series": [{"name": "原现金回报", "formulas": ["=Yield!B2", "=Yield!B3", "=Yield!B4", "=Yield!B5", "=Yield!B6", "=Yield!B7"], "values": [11.7, 11.7, 11.7, 11.7, 11.7, 11.7], "raw_name": "原现金回报", "color": "#003296", "dash": false}, {"name": "新现金回报", "formulas": ["=Yield!C2", "=Yield!C3", "=Yield!C4", "=Yield!C5", "=Yield!C6", "=Yield!C7"], "values": [10.5362704918033, 10.7251229508197, 10.9139754098361, 11.1028278688525, 11.2916803278689, 11.4805327868852], "raw_name": "新现金回报", "color": "#E65F5F", "dash": false}], "source": "联邦公法119-155；AEP Ohio；Digital Realty；本研究条件测算", "note": "税前无杠杆的稳定年度。新增工程出资进入分母，现金保函费及留存电费进入分子。", "type": "line", "axis_context": "新增电费转付率（%）", "display_unit": "%", "chapter": "收益与转付", "conclusion": "电费转付率越高，开发商的现金收益降幅越小。", "links": ["https://www.sec.gov/Archives/edgar/data/1494877/000110465926120710/dlr-20260930x10q.htm", "https://www.govinfo.gov/content/pkg/BILLS-119hr2347enr/pdf/BILLS-119hr2347enr.pdf"]}, {"id": "P07", "title": "GPU出租率与现金回报（100MW IT条件测算）", "unit": "GPU年度现金收益占投入（%）", "x_title": "", "labels": ["40", "50", "60", "70", "80", "90", "100"], "series": [{"name": "原经营", "formulas": ["=GPU!C2", "=GPU!C3", "=GPU!C4", "=GPU!C5", "=GPU!C6", "=GPU!C7", "=GPU!C8"], "color": "#003296", "values": [-9.508, -6.8365, -4.165, -1.4935, 1.178, 3.8495, 6.521], "raw_name": "原经营", "dash": false}, {"name": "新经营", "formulas": ["=GPU!D2", "=GPU!D3", "=GPU!D4", "=GPU!D5", "=GPU!D6", "=GPU!D7", "=GPU!D8"], "color": "#E65F5F", "values": [-10.084, -7.4125, -4.741, -2.0695, 0.601999999999999, 3.2735, 5.945], "raw_name": "新经营", "dash": false}, {"name": "新经营·降价10%", "formulas": ["=GPU!E2", "=GPU!E3", "=GPU!E4", "=GPU!E5", "=GPU!E6", "=GPU!E7", "=GPU!E8"], "color": "#9E0000", "values": [-11.284, -8.9125, -6.541, -4.1695, -1.798, 0.573499999999998, 2.945], "raw_name": "新经营·降价10%", "dash": false}, {"name": "原扣设备回收准备", "formulas": ["=GPU!G2", "=GPU!G3", "=GPU!G4", "=GPU!G5", "=GPU!G6", "=GPU!G7", "=GPU!G8"], "color": "#00AAEB", "values": [-24.508, -21.8365, -19.165, -16.4935, -13.822, -11.1505, -8.479], "raw_name": "原扣回收准备", "dash": true, "marker": "square"}, {"name": "新扣准备（6年·残值10%）", "formulas": ["=GPU!F2", "=GPU!F3", "=GPU!F4", "=GPU!F5", "=GPU!F6", "=GPU!F7", "=GPU!F8"], "color": "#FAD5D5", "values": [-25.084, -22.4125, -19.741, -17.0695, -14.398, -11.7265, -9.055], "raw_name": "新扣回收准备", "dash": true, "marker": "diamond"}], "source": "联邦公法119-155；AEP Ohio；Digital Realty；本研究条件测算", "note": "机房合同租金固定。两条扣准备线使用同一设备寿命和残值，未贴现，不重复扣会计折旧。", "type": "line", "axis_context": "GPU出租率（%）", "display_unit": "%", "chapter": "收益与转付", "conclusion": "年度设备回收缺口在法前已存在，电费转付扩大了缺口。", "links": ["https://www.sec.gov/Archives/edgar/data/1769628/000176962826000104/crwv-20251231.htm"], "device_basis": "6年·残值10%"}, {"id": "P08", "title": "较基准的累计投资差额（100MW IT条件测算）", "unit": "累计投资较基准差额（百万美元）", "x_title": "", "labels": ["27Q1", "27Q2", "27Q3", "27Q4", "28Q1", "28Q2", "28Q3", "28Q4", "29Q1", "29Q2", "29Q3", "29Q4"], "series": [{"name": "仅分摊", "formulas": ["=Quarter_Charts!C2", "=Quarter_Charts!C3", "=Quarter_Charts!C4", "=Quarter_Charts!C5", "=Quarter_Charts!C6", "=Quarter_Charts!C7", "=Quarter_Charts!C8", "=Quarter_Charts!C9", "=Quarter_Charts!C10", "=Quarter_Charts!C11", "=Quarter_Charts!C12", "=Quarter_Charts!C13"], "color": "#E65F5F", "values": [0, -180, -420, -460, -460, -400, -280, -300, -780, -780, -180, 20], "raw_name": "仅分摊", "marker": "square", "dash": true}, {"name": "仅提速", "formulas": ["=Quarter_Charts!D2", "=Quarter_Charts!D3", "=Quarter_Charts!D4", "=Quarter_Charts!D5", "=Quarter_Charts!D6", "=Quarter_Charts!D7", "=Quarter_Charts!D8", "=Quarter_Charts!D9", "=Quarter_Charts!D10", "=Quarter_Charts!D11", "=Quarter_Charts!D12", "=Quarter_Charts!D13"], "color": "#64D7FF", "values": [0, 0, 0, 0, 0, 200, 800, 800, 200, 0, 0, 0], "raw_name": "仅提速", "marker": "triangle", "dash": true}, {"name": "联合", "formulas": ["=Quarter_Charts!E2", "=Quarter_Charts!E3", "=Quarter_Charts!E4", "=Quarter_Charts!E5", "=Quarter_Charts!E6", "=Quarter_Charts!E7", "=Quarter_Charts!E8", "=Quarter_Charts!E9", "=Quarter_Charts!E10", "=Quarter_Charts!E11", "=Quarter_Charts!E12", "=Quarter_Charts!E13"], "color": "#FAD5D5", "values": [0, -180, -420, -460, -460, -400, -280, -100, 20, 20, 20, 20], "raw_name": "联合", "marker": "diamond", "dash": true}], "source": "联邦公法119-155；AEP Ohio；Digital Realty；本研究条件测算", "note": "融资延后、供电提前和分期设备付款是时点敏感性设置。Quarter工作表显示每季开工、接电、验收和付款。", "type": "line", "tick_step": 3, "axis_context": "项目季度", "display_unit": "百万美元", "chapter": "投资与现金流", "conclusion": "融资和通电时点改变项目分季度支出，图示为相对基准的累计差额。", "links": ["https://www.govinfo.gov/content/pkg/BILLS-119hr2347enr/pdf/BILLS-119hr2347enr.pdf", "https://www.sec.gov/Archives/edgar/data/1878848/000187884826000066/iren-20260930.htm"]}, {"id": "P09", "title": "园区累计经营现金（100MW IT条件测算）", "unit": "累计园区经营现金（百万美元）", "x_title": "", "labels": ["27Q1", "27Q2", "27Q3", "27Q4", "28Q1", "28Q2", "28Q3", "28Q4", "29Q1", "29Q2", "29Q3", "29Q4"], "series": [{"name": "基准", "formulas": ["=Quarter_Charts!F2", "=Quarter_Charts!F3", "=Quarter_Charts!F4", "=Quarter_Charts!F5", "=Quarter_Charts!F6", "=Quarter_Charts!F7", "=Quarter_Charts!F8", "=Quarter_Charts!F9", "=Quarter_Charts!F10", "=Quarter_Charts!F11", "=Quarter_Charts!F12", "=Quarter_Charts!F13"], "color": "#003296", "values": [0, 0, 0, 0, 0, 0, 0, 0, 0, -2.0275, 9.3025, 33.99], "raw_name": "基准", "marker": "circle", "dash": true}, {"name": "仅分摊", "formulas": ["=Quarter_Charts!G2", "=Quarter_Charts!G3", "=Quarter_Charts!G4", "=Quarter_Charts!G5", "=Quarter_Charts!G6", "=Quarter_Charts!G7", "=Quarter_Charts!G8", "=Quarter_Charts!G9", "=Quarter_Charts!G10", "=Quarter_Charts!G11", "=Quarter_Charts!G12", "=Quarter_Charts!G13"], "color": "#E65F5F", "values": [0, 0, 0, -0.084375, -0.16875, -0.253125, -0.3375, -0.421875, -0.50625, -0.590625, -0.675, -5.66687500000001], "raw_name": "仅分摊", "marker": "square", "dash": true}, {"name": "仅提速", "formulas": ["=Quarter_Charts!H2", "=Quarter_Charts!H3", "=Quarter_Charts!H4", "=Quarter_Charts!H5", "=Quarter_Charts!H6", "=Quarter_Charts!H7", "=Quarter_Charts!H8", "=Quarter_Charts!H9", "=Quarter_Charts!H10", "=Quarter_Charts!H11", "=Quarter_Charts!H12", "=Quarter_Charts!H13"], "color": "#64D7FF", "values": [0, 0, 0, 0, 0, 0, 0, -2.0275, 9.3025, 33.99, 72.035, 110.08], "raw_name": "仅提速", "marker": "triangle", "dash": true}, {"name": "联合", "formulas": ["=Quarter_Charts!I2", "=Quarter_Charts!I3", "=Quarter_Charts!I4", "=Quarter_Charts!I5", "=Quarter_Charts!I6", "=Quarter_Charts!I7", "=Quarter_Charts!I8", "=Quarter_Charts!I9", "=Quarter_Charts!I10", "=Quarter_Charts!I11", "=Quarter_Charts!I12", "=Quarter_Charts!I13"], "color": "#FAD5D5", "values": [0, 0, 0, -0.084375, -0.16875, -0.253125, -0.3375, -0.421875, -0.50625, -5.49812500000001, 2.86749999999999, 24.590625], "raw_name": "联合", "marker": "diamond", "dash": true}], "source": "联邦公法119-155；AEP Ohio；Digital Realty；本研究条件测算", "note": "融资延后、供电提前和分期设备付款是时点敏感性设置。Quarter工作表显示每季开工、接电、验收和付款。", "type": "line", "tick_step": 3, "axis_context": "项目季度", "display_unit": "百万美元", "chapter": "投资与现金流", "conclusion": "通电验收后出租率爬坡改变现金积累。", "links": ["https://www.sec.gov/Archives/edgar/data/1494877/000110465926120710/dlr-20260930x10q.htm", "https://www.sec.gov/Archives/edgar/data/2097508/000118518526004814/bldcs4a5101326.htm"]}, {"id": "P10", "title": "俄亥俄旧费率与月峰值", "unit": "百万美元/年", "labels": ["95", "100", "105", "110", "115", "120", "125"], "type": "line", "x_title": "", "series": [{"name": "含需量保底", "values": [9.0800265, 9.0800265, 9.0800265, 9.3783765, 9.7761765, 10.1739765, 10.5717765], "formulas": ["=OhioCalibration!C2", "=OhioCalibration!C3", "=OhioCalibration!C4", "=OhioCalibration!C5", "=OhioCalibration!C6", "=OhioCalibration!C7", "=OhioCalibration!C8"], "raw_name": "原费率且保底", "color": "#003296", "dash": false}, {"name": "仅按月峰值反事实", "values": [8.1849765, 8.5827765, 8.9805765, 9.3783765, 9.7761765, 10.1739765, 10.5717765], "formulas": ["=OhioCalibration!D2", "=OhioCalibration!D3", "=OhioCalibration!D4", "=OhioCalibration!D5", "=OhioCalibration!D6", "=OhioCalibration!D7", "=OhioCalibration!D8"], "raw_name": "仅按月峰值反事实", "color": "#E65F5F", "dash": true}], "source": "AEP Ohio 2026年12月费率册第113-117及155页，申万宏源研究", "note": "100 MW IT、PUE 1.25、75%年负荷率和每月相同峰值的校准计算。包含 BTCR 需量与电量及两项客户固定费，月峰100 MW时约908万美元。假设无保底曲线仅用于衡量既有费率机制，未加入任何新法收费。专线、实际能源容量合同和其他附加费另计。", "axis_context": "月峰值 MW（125 MW 合同）", "display_unit": "百万美元/年", "chapter": "投资与现金流", "conclusion": "在合同 125 MW 的既有费率算例中，需量保底使低月峰区间的应付分项保持平缓。", "links": ["https://www.aepohio.com/lib/docs/ratesandtariffs/Ohio/December_2026_Ohio_Power_Tariff_Book.pdf#page=155"]}]</script>
 <script>
 "use strict";
-const colors=["#0070C0","#C00000","#21A38C","#7030A0","#E38B12"], axis="#5B9BD5";
 const charts=JSON.parse(document.querySelector("#data").textContent), grid=document.querySelector("#grid");
 const figures=[];
 function html(tag,parent,txt){
@@ -42,58 +41,119 @@ function scale(values, isLine){
  const min=Math.floor(lo/step)*step, max=Math.ceil(hi/step)*step;
  return {min,max:max===min?min+step:max,step};
 }
+const reportStyle=`
+[data-report-chart]{font-family:Arial,"Microsoft YaHei","Noto Sans CJK SC","PingFang SC",sans-serif;
+  color:#003296;font-variant-numeric:tabular-nums}
+[data-report-chart] text{fill:#003296;font-size:14.11px;font-weight:400}
+[data-report-chart] [data-chart-role="title"]{font-size:16.93px;font-weight:400;text-anchor:middle}
+[data-report-chart] [data-chart-role="axis"],[data-report-chart] [data-chart-role="tick"]{
+  stroke:#5B9BD5;stroke-width:1.32px;fill:none}
+`;
+document.head.appendChild(document.createElement("style")).textContent=reportStyle;
+const measurer=document.createElement("canvas").getContext("2d");
+const fontStack='Arial,"Microsoft YaHei","Noto Sans CJK SC","PingFang SC",sans-serif';
+function metrics(value,size=14.11,align="left"){
+ measurer.font=`${size}px ${fontStack}`;measurer.textAlign=align;
+ return measurer.measureText(value);
+}
+function decadeDigits(step){
+ for(let d=0;d<8;d++){
+  const n=step*10**d;
+  if(Math.abs(n-Math.round(n))<1e-8)return d;
+ }
+ return 8;
+}
 function draw(card,c){
- const plot=svg("svg",card,{class:"chart",viewBox:"0 0 600 400",width:600,height:400,role:"img","aria-label":c.title,
-   "font-family":"Microsoft YaHei, Noto Sans CJK SC, sans-serif",fill:"#15263b"});
+ const plot=svg("svg",card,{class:"chart","data-report-chart":"",viewBox:"0 0 600 400",width:600,height:400,
+   role:"img","aria-label":c.title});
  svg("rect",plot,{width:600,height:400,fill:"#fff"});
  const waterfall=c.type==="waterfall";
  const line=!waterfall && c.type!=="column" && c.type!=="bar";
- const interval=c.x_tick_interval||(c.labels.length>=10?3:1);
- const X=60,E=584,B=c.x_title?333:355;
- const pos=i=>line?X+10+(E-X-20)*i/Math.max(1,c.labels.length-1):X+(E-X)*(i+.5)/c.labels.length;
+ const interval=c.tick_step||c.x_tick_interval||(c.labels.length>=10?3:1);
+ const colors=["#003296","#E65F5F","#64D7FF","#FAD5D5","#00AAEB","#9E0000"];
  const colorOf=(series,i)=>series.color||colors[i%colors.length];
+ const dashOf=s=>s.dash?"9 5":"";
+ function marker(series,x,y,color){
+  const radius=3.2;
+  if(series.marker==="circle")svg("circle",plot,{cx:x,cy:y,r:radius,fill:color,stroke:color});
+  if(series.marker==="square")svg("rect",plot,{x:x-radius,y:y-radius,width:2*radius,height:2*radius,fill:color,stroke:"#003296","stroke-width":.6});
+  if(series.marker==="triangle")svg("path",plot,{d:`M${x},${y-radius-1}l${radius+1},${2*radius+1}h${-2*radius-2}Z`,fill:color,stroke:"#003296","stroke-width":.6});
+  if(series.marker==="diamond")svg("path",plot,{d:`M${x},${y-radius-1}l${radius+1},${radius+1}l${-radius-1},${radius+1}l${-radius-1},${-radius-1}Z`,fill:color,stroke:"#003296","stroke-width":.6});
+ }
  const visible=c.series.filter(s=>!s.hidden);
  const values=waterfall
   ? [0,1.13*Math.max(...c.labels.map((_,i)=>c.series.reduce((sum,s)=>sum+(s.values[i]||0),0)))]
   : c.series.flatMap(s=>s.values).filter(Number.isFinite);
  const sc=scale(values,line);
- svg("text",plot,{x:7,y:27,"font-size":"17pt","font-weight":700},c.title);
- let row=54;
- if(visible.length>1){
-  let x=12;
-  c.series.forEach((s,i)=>{
-   if(s.hidden)return;
-   const label=svg("text",plot,{x:x+24,y:row,"font-size":"14pt"},s.name);
-   const width=label.getComputedTextLength();
-   if(x+width+24>588 && x>12){x=12;row+=24;label.setAttribute("x",x+24);label.setAttribute("y",row);}
-   svg("line",plot,{x1:x,x2:x+18,y1:row-4,y2:row-4,stroke:colorOf(s,i),"stroke-width":4});
-   x+=width+42;
-  });
- }
- (c.definitions||[]).forEach(definition=>{
-  row+=22;
-  svg("text",plot,{x:7,y:row,"font-size":"12pt"},definition);
- });
- const Y=Math.max(105,row+31);
- const y=n=>B-(n-sc.min)/(sc.max-sc.min)*(B-Y);
- svg("text",plot,{x:7,y:Y-11,"font-size":"14pt"},c.unit);
+ const precision=decadeDigits(sc.step);
+ const ticks=[];
  for(let n=sc.min;n<=sc.max+sc.step/100;n+=sc.step){
-  const yy=y(n);
-  svg("line",plot,{x1:X-5,x2:E,y1:yy,y2:yy,stroke:Math.abs(n)<1e-9?axis:"#E6EDF5"});
-  svg("text",plot,{x:X-9,y:yy+6,"text-anchor":"end","font-size":"14pt"},String(Number(n.toFixed(6))));
+  ticks.push({value:n,label:(Math.abs(n)<sc.step/100?0:n).toFixed(precision)});
  }
- svg("path",plot,{d:`M${X} ${Y}V${B}H${E}`,stroke:axis,fill:"none"});
- c.labels.forEach((t,i)=>{
-  svg("line",plot,{x1:pos(i),x2:pos(i),y1:B,y2:B+5,stroke:axis});
-  if(i%interval!==0 && !(["P08","P09"].includes(c.id)&&i===c.labels.length-1))return;
-  svg("text",plot,{x:pos(i),y:B+26,"text-anchor":line&&i===0?"start":line&&i===c.labels.length-1?"end":"middle","font-size":"14pt"},t);
- });
- if(c.x_title) svg("text",plot,{x:(X+E)/2,y:392,"text-anchor":"middle","font-size":"14pt"},c.x_title);
+ const caption=c.title;
+ const titleY=3.7+metrics(caption,16.93,"center").actualBoundingBoxAscent;
+ svg("text",plot,{x:300,y:titleY,"data-chart-role":"title"},caption);
+
+ let bottomOfHeading=titleY+metrics(caption,16.93).actualBoundingBoxDescent;
+ if(visible.length>1){
+  const rows=[[]];
+  let rowWidth=0;
+  c.series.forEach((series,index)=>{
+   if(series.hidden)return;
+   const labelWidth=metrics(series.name).width;
+   const entry={series,index,width:24+labelWidth};
+   if(rowWidth+entry.width>570 && rows.at(-1).length){rows.push([]);rowWidth=0;}
+   rows.at(-1).push(entry);rowWidth+=entry.width+18;
+  });
+  let baseline=bottomOfHeading+19;
+  for(const row of rows){
+   const total=row.reduce((sum,entry)=>sum+entry.width,0)+18*(row.length-1);
+   let x=(600-total)/2;
+   for(const entry of row){
+    const {series,index,width}=entry;
+    svg("line",plot,{x1:x,x2:x+17,y1:baseline-4.5,y2:baseline-4.5,stroke:colorOf(series,index),
+     "stroke-width":line?2.65:4,"stroke-dasharray":dashOf(series)});
+    marker(series,x+8.5,baseline-4.5,colorOf(series,index));
+    svg("text",plot,{x:x+24,y:baseline,"data-chart-role":"legend"},series.name);
+    x+=width+18;
+   }
+   bottomOfHeading=baseline+3;
+   baseline+=20;
+  }
+ }
+ const unitLabel=c.display_unit||c.unit;
+ const unitInk=metrics(unitLabel,14.11,"center");
+ const tickInk=ticks.map(t=>metrics(t.label,14.11,"right"));
+ const tickLeft=Math.max(...tickInk.map(m=>m.actualBoundingBoxLeft));
+ const tickRight=Math.max(...tickInk.map(m=>m.actualBoundingBoxRight));
+ const unitCenterFromTickAnchor=(tickRight-tickLeft)/2;
+ const tickAnchor=3.7+Math.max(tickLeft,unitInk.actualBoundingBoxLeft-unitCenterFromTickAnchor);
+ const X=tickAnchor+9,E=596.2;
+ const unitY=bottomOfHeading+19;
+ const Y=unitY+14;
+ svg("text",plot,{x:tickAnchor+unitCenterFromTickAnchor,y:unitY,"text-anchor":"middle","data-chart-role":"unit"},unitLabel);
+ const shown=(c.tick_labels||c.labels).map((label,i)=>({label,i})).filter(({i})=>i%interval===0 || i===c.labels.length-1);
+ const xBottom=(waterfall?397.05:396.5)-Math.max(...shown.map(({label})=>metrics(label).actualBoundingBoxDescent));
+ const B=xBottom-21;
+ const pos=i=>line?X+5+(E-X-10)*i/Math.max(1,c.labels.length-1):X+(E-X)*(i+.5)/c.labels.length;
+ const y=n=>B-(n-sc.min)/(sc.max-sc.min)*(B-Y);
+ for(const tick of ticks){
+  const yy=y(tick.value);
+  svg("line",plot,{x1:X-5,x2:X,y1:yy,y2:yy,"data-chart-role":"tick"});
+  svg("text",plot,{x:tickAnchor,y:yy+4.7,"text-anchor":"end","data-chart-role":"y-label"},tick.label);
+ }
+ svg("path",plot,{d:`M${X} ${Y}V${B}H${E}`,"data-chart-role":"axis"});
+ c.labels.forEach((label,i)=>{svg("line",plot,{x1:pos(i),x2:pos(i),y1:B,y2:B+5,"data-chart-role":"tick"});});
+ for(const {label,i} of shown){
+  const px=pos(i), ink=metrics(label,14.11,"center");
+  const anchor=px+ink.actualBoundingBoxRight>597?"end":"middle";
+  svg("text",plot,{x:px,y:xBottom,"text-anchor":anchor,"data-chart-role":"x-label"},label);
+ }
  const cumulative=c.labels.map(()=>0);
  c.series.forEach((s,j)=>{
   const color=colorOf(s,j);
   if(waterfall){
-   const width=(E-X)/c.labels.length*.58;
+   const width=(E-X)/c.labels.length*.68;
    s.values.forEach((value,i)=>{
     const before=cumulative[i], next=before+(value||0);
     cumulative[i]=next;
@@ -105,15 +165,23 @@ function draw(card,c){
     if(!Number.isFinite(value)){continuous=false;return;}
     path+=(continuous?"L":"M")+pos(i)+" "+y(value);continuous=true;
    });
-   svg("path",plot,{d:path,stroke:color,"stroke-width":2.5,fill:"none"});
-   s.values.forEach((v,i)=>{if(Number.isFinite(v))svg("circle",plot,{cx:pos(i),cy:y(v),r:3,fill:color});});
+   svg("path",plot,{d:path,stroke:color,"stroke-width":2.65,"stroke-dasharray":dashOf(s),fill:"none","data-chart-role":"series"});
+   s.values.forEach((value,i)=>{if(Number.isFinite(value))marker(s,pos(i),y(value),color);});
   }else{
-   const span=(E-X)/c.labels.length*.76, w=span/c.series.length;
-   s.values.forEach((v,i)=>{if(Number.isFinite(v))svg("rect",plot,{x:pos(i)-span/2+j*w+1,y:Math.min(y(v),y(0)),width:Math.max(1,w-2),height:Math.abs(y(v)-y(0)),fill:color});});
+   const span=(E-X)/c.labels.length*.83, w=span/c.series.length;
+   s.values.forEach((v,i)=>{if(Number.isFinite(v))svg("rect",plot,{x:pos(i)-span/2+j*w+.45,y:Math.min(y(v),y(0)),width:Math.max(1,w-.9),height:Math.abs(y(v)-y(0)),fill:color});});
   }
  });
+ if(waterfall){
+  const halfWidth=(E-X)/c.labels.length*.34;
+  (c.annotations||[]).slice(0,-1).forEach(a=>{
+   const height=y(a.value);
+   svg("line",plot,{x1:pos(a.index)+halfWidth,x2:pos(a.index+1)-halfWidth,y1:height,y2:height,
+    stroke:"#B8BEC6","stroke-width":1.32,"stroke-dasharray":"5 4","data-chart-role":"waterfall-connector"});
+  });
+ }
  (c.annotations||[]).forEach(a=>{
-  svg("text",plot,{x:pos(a.index),y:y(a.value)-8,"text-anchor":"middle","font-size":"13pt","font-weight":700},a.text);
+  svg("text",plot,{x:pos(a.index),y:y(a.value)-8,"text-anchor":"middle","data-chart-role":"data-label"},a.text);
  });
  return plot;
 }
@@ -134,40 +202,17 @@ function dpiPng(buf) {
  view.setUint32(0,9);chunk.set([112,72,89,115],4);chunk.set(payload,8);view.setUint32(17,crc(chunk.slice(4,17)));
  return new Blob([src.slice(0,33),chunk,src.slice(33)],{type:"image/png"});
 }
-function fitPrintMargins(source){
- const {width,height}=source, input=source.getContext("2d");
- const rgba=input.getImageData(0,0,width,height).data;
- let left=width, top=height, right=-1, bottom=-1;
- for(let y=0;y<height;y++){
-  for(let x=0;x<width;x++){
-   const offset=(y*width+x)*4;
-   if(rgba[offset]<255||rgba[offset+1]<255||rgba[offset+2]<255){
-    left=Math.min(left,x);right=Math.max(right,x);
-    top=Math.min(top,y);bottom=Math.max(bottom,y);
-   }
-  }
- }
- if(right<left) return source;
- const output=document.createElement("canvas"), pad=8;
- output.width=width;output.height=height;
- const context=output.getContext("2d");
- context.fillStyle="#fff";context.fillRect(0,0,width,height);
- context.imageSmoothingQuality="high";
- context.drawImage(source,left,top,right-left+1,bottom-top+1,
-                   pad,pad,width-2*pad,height-2*pad);
- return output;
-}
 async function png(plot){
  await document.fonts.ready;
- const copy=plot.cloneNode(true);copy.setAttribute("font-family",getComputedStyle(plot).fontFamily);
+ const copy=plot.cloneNode(true);
+ const inline=svg("style",copy,{},reportStyle);copy.prepend(inline);
  const blob=new Blob([new XMLSerializer().serializeToString(copy)],{type:"image/svg+xml;charset=utf-8"});
  const url=URL.createObjectURL(blob);
  try{
   const picture=new Image();picture.src=url;await picture.decode();
   const canvas=document.createElement("canvas");canvas.width=1417;canvas.height=945;
   canvas.getContext("2d").drawImage(picture,0,0,1417,945);
-  const fitted=fitPrintMargins(canvas);
-  const raster=await new Promise((resolve,reject)=>fitted.toBlob(b=>b?resolve(b):reject(Error("PNG 导出失败")),"image/png"));
+  const raster=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(Error("PNG 导出失败")),"image/png"));
   return dpiPng(await raster.arrayBuffer());
  }finally{URL.revokeObjectURL(url);}
 }
@@ -187,14 +232,24 @@ function zip(files){
  mark.setUint32(12,clen,true);mark.setUint32(16,pos,true);
  return new Blob([...chunks,...central,end],{type:"application/zip"});
 }
+let chapter;
 charts.forEach((chart,i)=>{
- const card=html("article",grid);card.className=["P05","P08","P09"].includes(chart.id)?"card wide":"card";card.id=chart.id;
- const nav=html("a",document.querySelector("#nav"),chart.id+" "+chart.title);nav.href="#"+chart.id;
+ if(chart.chapter!==chapter){
+  chapter=chart.chapter;
+  const heading=html("h2",grid,chapter);heading.className="chapter";heading.id="chapter-"+i;
+  const jump=html("a",document.querySelector("#nav"),chapter);jump.href="#"+heading.id;
+ }
+ const card=html("article",grid);card.className="card";card.id=chart.id;card.dataset.chartSpacing="compact";
  const image=draw(card,chart), name=String(i+1).padStart(2,"0")+"-"+chart.id+".png";
  figures.push({image,name});
  const meta=html("div",card);meta.className="meta";
  const source=html("div",meta,"资料来源 "+(chart.source||"情景模型"));source.className="source";
- const note=html("details",meta);html("summary",note,"口径说明");html("p",note,chart.note||"");note.className="note";
+ const note=html("details",meta);html("summary",note,"口径说明");html("p",note,chart.note||"");
+ if(chart.axis_context)html("p",note,chart.axis_context);
+ if(chart.device_basis)html("p",note,chart.device_basis);
+ (chart.definitions||[]).forEach(text=>html("p",note,text));note.className="note";
+ if(chart.conclusion)html("p",note,chart.conclusion);
+ (chart.links||[]).forEach((url,index)=>{const link=html("a",html("p",note),"原始资料 "+(index+1));link.href=url;});
  const download=html("button",meta,"下载 PNG"), copy=html("button",meta,"复制图片");
  const status=html("span",meta,"");status.className="status";status.setAttribute("aria-live","polite");
  download.onclick=async()=>{try{save(await png(image),name);status.textContent="PNG 已生成。";}catch(e){status.textContent=e.message;}};
