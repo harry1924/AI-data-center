@@ -4,6 +4,7 @@ from datetime import date
 from html import escape
 from io import StringIO
 from pathlib import Path
+from statistics import median
 import csv
 
 from openpyxl import Workbook
@@ -152,7 +153,11 @@ def svg(spec):
     def xpos(i):return left+(i+.5)*dx
     def ypos(v):return bottom-(bottom-top)*v/limit
     def hpos(v):return left+(right-left)*v/limit
-    items=[_text(300,23,spec['title'],'title'),*legend(zip(spec['headers'][1:series+1],COLORS)),_text(left-7 if kind!='bar' else 588,83,spec['unit'],anchor='end')]
+    labels=spec['headers'][1:series+1]
+    if spec['id']=='duration':
+        labels=[f'{label} 中位{median(row[j] for row in rows if row[j] is not None):g}'
+                for j,label in enumerate(labels,1)]
+    items=[_text(300,23,spec['title'],'title'),*legend(zip(labels,COLORS)),_text(left-7 if kind!='bar' else 588,83,spec['unit'],anchor='end')]
     items += [_line(left,top,left,bottom,'axis'),_line(left,bottom,right,bottom,'axis')]
     if kind=='bar':
         for v in range(0,limit+1,step):
@@ -209,6 +214,7 @@ def svg(spec):
                 items += [_line(x,bottom,x,bottom+5),_text(x,bottom+24,label)]
         if spec['id']=='monthly':
             items.append(_text(587,393,'* 12月为部分月',anchor='end'))
+            items.append(_text(45,393,'空档为样本缺失',anchor='start'))
         if kind=='line':
             items.append(_text(588,393,'观测月',anchor='end'))
     return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" data-report-chart="" aria-label="'+escape(spec['title'],quote=True)+'">'+''.join(items)+'</svg>'
