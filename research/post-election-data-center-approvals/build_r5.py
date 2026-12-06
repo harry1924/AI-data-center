@@ -107,12 +107,17 @@ def svg(title,body):
             f'aria-label="{escape(title,quote=True)}">'+text(300,18,title,role='title')+''.join(body)+'</svg>')
 
 
-def legend(names,palette,kind='bar'):
+def legend(names,palette,kind='bar',coverage=False):
+    if coverage:
+        names=(*names,'覆盖待核')
+        palette=(*palette,None)
     spans=[24+sum(14.11 if ord(c)>127 else 7.8 for c in x) for x in names]
     x=(600-sum(spans)-10*(len(spans)-1))/2
     body=[]
     for name,c,w in zip(names,palette,spans):
-        if kind=='line':
+        if c is None:
+            body.append(text(x+8,50,'×'))
+        elif kind=='line':
             body.append(line(x,46,x+17,46,c,2.65,'series'))
         elif kind=='point':
             body.append(point(x+8,46,c,name))
@@ -134,10 +139,10 @@ def axes(l,r,t,b,ticks,upper,unit):
 
 
 def daily_svg(title,rows):
-    l,r,t,b=23,596,85,373
+    l,r,t,b=22.5,596,85,373
     step=(r-l)/len(rows)
     cx=lambda i:l+(i+.5)*step
-    body=legend(('已核供电空气许可','园区设备PBR登记','施工配套PBR登记'),COLORS)
+    body=legend(('已核供电空气许可','园区设备PBR登记','施工配套PBR登记'),COLORS,coverage=True)
     body+=axes(l,r,t,b,range(4),3.5,'件')
     px=cx(0)
     body.extend([line(px,t,px,b,GRAY,1.32,'event','stroke-dasharray="4 4"'),
@@ -176,7 +181,7 @@ def datetime_scale(start,end,left,right):
 
 
 def duration_svg(title,rows,series,palette):
-    l,r,t,b=35,580,86,373
+    l,r,t,b=35,579,86,373
     start=date(2025,3,1); end=date(2026,12,6)
     x=datetime_scale(start,end,l,r)
     y=lambda v:b-v*(b-t)/360
@@ -190,7 +195,7 @@ def duration_svg(title,rows,series,palette):
 
 
 def clearance_svg(title,rows,series,palette):
-    l,r,t,b=28,573,87,373
+    l,r,t,b=27.5,573,87,373
     x=datetime_scale(rows[0][0],rows[-1][0],l,r)
     y=lambda v:b-v*(b-t)/21
     body=legend(series,palette,'line')+axes(l,r,t,b,range(0,22,3),21,'件')
@@ -241,7 +246,7 @@ def capacity_svg(title,rows,series,palette):
 
 
 def projects_svg(title,rows,series,palette):
-    l,r,t,b=77,595,82,373
+    l,r,t,b=76,596,82,373
     start=date(2025,2,1); end=date(2026,12,6)
     x=datetime_scale(start,end,l,r)
     body=legend(series,palette)+[line(l,t,l,b),line(l,b,r,b)]
@@ -433,7 +438,7 @@ def set_range(chart,maximum,step):
 def add_native(book,f):
     if f.key=='daily':
         rows=[[date.fromisoformat(a),*r] for a,*r in f.data]
-        headers=['日期',*f.series,'已核合计','覆盖','恢复通知','覆盖未核标记']
+        headers=['日期',*f.series,'已核合计','覆盖','恢复通知','覆盖待核']
         rows=[[*row,3.34 if row[0]==RESTORE else None,.06 if row[4] is None else None] for row in rows]
     elif f.key=='duration':
         headers=['决定日',*f.series,'场址','总历时']
@@ -494,7 +499,7 @@ def add_native(book,f):
         missing.graphicalProperties.line.solidFill=BLUE
         chart+=over
         set_range(chart,3.5,1)
-        chart.legend.legendEntry=[LegendEntry(idx=3,delete=True),LegendEntry(idx=4,delete=True),LegendEntry(idx=5,delete=True)]
+        chart.legend.legendEntry=[LegendEntry(idx=3,delete=True),LegendEntry(idx=4,delete=True)]
     elif f.key in ('duration','clearance'):
         chart=scatter(sh,rows,(2,3,4),f.palette,f.key=='duration')
         if f.key=='duration':
