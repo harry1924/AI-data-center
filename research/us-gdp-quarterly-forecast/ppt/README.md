@@ -1,20 +1,24 @@
-# PPT-R1 路演制作
+# PPT-R1 路演交付
 
-本提交交付已核对的文字、图表映射与原生 Excel 底稿，模板制作和逐页验收待原始 PPTX 到位。
+沿用审核通过的 R9 研究结果。主件为 13 页 PowerPoint，包含封面及 12 页正文。24 个原生图表各自嵌入可编辑数据工作簿。
 
 | 文件 | 用途 |
 |---|---|
-| [完整执行指令](PPT_EXECUTION_BRIEF.md) | PR #9 确认的封面、12页正文、24图及验收标准 |
-| [文字与配图稿](AI投资与美国GDP_PPT文字与配图.md) | 逐页标题、两段正文、图位、方法 |
+| [PowerPoint](AI投资与美国GDP_研究路演.pptx) · [阅读 PDF](AI投资与美国GDP_研究路演.pdf) | 路演稿与定版阅读件 |
+| [逐页渲染](qa/slides/) · [总预览](qa/slide-overview.png) | 13 页实际成页 |
+| [完整执行指令](PPT_EXECUTION_BRIEF.md) · [文字与配图稿](AI投资与美国GDP_PPT文字与配图.md) | 封面、12 页正文、24 个图位和方法说明 |
 | [原生图表底稿](AI投资与美国GDP_PPT图表底稿.xlsx) | 24 张图和同页可见数据，包含三幅新派生图 |
-| [逐图映射](slide_chart_map.csv) · [来源](sources.md) | 页号、左右位置、范围、字段与公开数据入口 |
-| [工作簿核验](qa/workbook.log) · [独立数据复核](qa/INDEPENDENT_DATA_REVIEW.md) | 原生图、数值、冻结检查以及逐页文字复核 |
+| [逐图映射](slide_chart_map.csv) · [来源](sources.md) | 页号、位置、字段、单位、范围、嵌入关系和公开来源 |
+| [结构与缓存](qa/presentation-native.log) · [渲染记录](qa/presentation-render.log) · [独立数据复核](qa/INDEPENDENT_DATA_REVIEW.md) · [独立成页复核](qa/INDEPENDENT_PRESENTATION_REVIEW.md) | 分别记录成品结构、渲染与独立验收 |
 
-在项目根目录运行以下命令。使用 Python 3、XlsxWriter、openpyxl 和 lxml。
+在项目根目录运行，参数为用户提供的原模板。依赖 Python 3、python-pptx、XlsxWriter、openpyxl、lxml、PyMuPDF、Pillow 和 LibreOffice。模板源文件需要单独保存。制作脚本核对模板 SHA-256。
 
 ```sh
 python ppt/build_chart_workbook.py
+python ppt/build_presentation.py /path/to/sw-ppt-template-v2-footer-source.pptx
+python ppt/render_presentation.py
 python ppt/verify_chart_workbook.py
+python ppt/verify_presentation.py /path/to/sw-ppt-template-v2-footer-source.pptx
 ```
 
-原模板预期文件为 `sw-ppt-template-v2-footer-source.pptx`，备用为 `sw-ppt-template-v2.pptx`。两者在本运行环境指定目录、已挂载文件和仓库历史中均未找到。技能可读取模板版式说明，但二进制资产读取失败。已连接模板库也未返回所需模板。原封面、母版、品牌页脚及标题和正文占位符需从源文件继承。当前版本的底稿核验范围限 Excel。PPTX、PDF、13页成页渲染、PPT嵌入数据关系及整套独立视觉验收待完成。
+Microsoft PowerPoint 桌面版未实测。LibreOffice Impress 可打开 PPTX，但其图表导入对负堆叠和稀疏折线存在差异。阅读版 PDF 和 PNG 使用实际 Impress 封面、模板及文字，并以 Calc 实际渲染的同源原生图矢量区域呈现图表。PPTX 中保留全部原生对象和独立嵌入工作簿。PPTX 字体声明使用微软雅黑；渲染环境以 Noto Sans CJK SC 替代。

@@ -1,6 +1,10 @@
 """Build the editable presentation chart workbook from the reviewed CSV snapshot."""
 import csv
 import sys
+from zipfile import ZipFile
+
+from lxml import etree
+from copy import deepcopy
 from dataclasses import replace
 from datetime import datetime
 from pathlib import Path
@@ -95,7 +99,109 @@ def panel_set():
         panel, rows, spec = pairs[cid]
         pairs[cid] = (replace(panel, curves=panel.curves[1:]), rows,
                       {**spec, "series":spec["series"][1:]})
+    pairs[annual.id][2]["saturated_columns"] = True
+    pairs[cumulative.id][2]["title"] = "累计损失（2017价，十亿美元）"
     return pairs, tables
+
+
+C = "{http://schemas.openxmlformats.org/drawingml/2006/chart}"
+A = "{http://schemas.openxmlformats.org/drawingml/2006/main}"
+
+
+def label_series(series, index, text, above):
+    labels = etree.Element(C+"dLbls")
+    label = etree.SubElement(labels,C+"dLbl")
+    etree.SubElement(label,C+"idx",val=str(index))
+    tx = etree.SubElement(label,C+"tx")
+    rich = etree.SubElement(tx,C+"rich")
+    etree.SubElement(rich,A+"bodyPr")
+    etree.SubElement(rich,A+"lstStyle")
+    p = etree.SubElement(rich,A+"p")
+    run = etree.SubElement(p,A+"r")
+    props = etree.SubElement(run,A+"rPr",sz="1200",lang="zh-CN")
+    color = "E65F5F" if above else "003296"
+    etree.SubElement(etree.SubElement(props,A+"solidFill"),A+"srgbClr",val=color)
+    etree.SubElement(run,A+"t").text = text
+    etree.SubElement(label,C+"dLblPos",val="t" if above else "b")
+    etree.SubElement(label,C+"showVal",val="0")
+    etree.SubElement(labels,C+"showVal",val="0")
+    series.find(C+"xVal").addprevious(labels)
+
+
+def polish_charts(path, selected):
+    target = path.with_suffix(".partial")
+    with ZipFile(path) as source, ZipFile(target,"w") as result:
+        patches = {f"xl/charts/chart{i+1}.xml":spec
+                   for i, (_,_,spec) in enumerate(selected)
+                   if spec["id"] in {"P06R_US_GDP","G13c","G13d"}}
+        main_chart = etree.fromstring(source.read("xl/charts/chart1.xml"))
+        annotations = next(series for series in main_chart.findall(".//"+C+"ser")
+                           if "AI合计标注" in series.xpath("./*[local-name()='tx']//*[local-name()='v']/text()"))
+        cache = annotations.find(C+"val/"+C+"numRef/"+C+"numCache")
+        for point in cache.findall(C+"pt"):
+            if int(point.get("idx"))>4:
+                cache.remove(point)
+        value = selected[0][2]["annotation_ai_totals"][3]
+        point = etree.Element(C+"pt",idx="3")
+        etree.SubElement(point,C+"v").text = str(value)
+        cache.insert(2,point)
+        labels = annotations.find(C+"dLbls")
+        style = deepcopy(labels.findall(C+"dLbl")[4])
+        for label in list(labels.findall(C+"dLbl"))[3:]:
+            labels.remove(label)
+        for index in (3,4):
+            label = deepcopy(style)
+            label.find(C+"idx").set("val",str(index))
+            label.find(".//"+A+"t").text = f'{selected[0][2]["annotation_ai_totals"][index]:.2f}'
+            labels.insert(index,label)
+        for props in main_chart.xpath('//*[local-name()="dLbls"]//*[local-name()="rPr" or local-name()="defRPr"]'):
+            props.set("sz","1100")
+        sheet = etree.fromstring(source.read("xl/worksheets/sheet19.xml"))
+        ns = {"s":sheet.nsmap[None]}
+        row, = sheet.xpath('//s:row[@r="5"]',namespaces=ns)
+        previous, = row.xpath('./s:c[@r="U5"]',namespaces=ns)
+        cell = deepcopy(sheet.xpath('//s:c[@r="V6"]',namespaces=ns)[0])
+        cell.set("r","V5")
+        previous.addnext(cell)
+        for address, number in (("V5",value),("V7",None),("V8",None)):
+            cell, = sheet.xpath(f'//s:c[@r="{address}"]',namespaces=ns)
+            wrapper = "{"+ns["s"]+"}"
+            formula = cell.find(wrapper+"f")
+            if formula is None:
+                formula = etree.Element(wrapper+"f")
+                cell.insert(0, formula)
+            if number is None:
+                cell.set("t","e")
+                formula.text = "NA()"
+                cell.find(wrapper+"v").text = "#N/A"
+            else:
+                cell.attrib.pop("t",None)
+                formula.text = "SUM(B5:C5)"
+                cell.find(wrapper+"v").text = str(number)
+        for item in source.infolist():
+            contents = source.read(item)
+            if item.filename == "xl/charts/chart1.xml":
+                contents = etree.tostring(main_chart,encoding="utf-8",xml_declaration=True,standalone=True)
+            if item.filename == "xl/worksheets/sheet19.xml":
+                contents = etree.tostring(sheet,encoding="utf-8",xml_declaration=True,standalone=True)
+            if item.filename in patches:
+                spec = patches[item.filename]
+                chart = etree.fromstring(contents)
+                axis = chart.find(".//"+C+"valAx")
+                title = axis.find(C+"title")
+                if title is not None:
+                    axis.remove(title)
+                axis.find(C+"numFmt").set("formatCode",'0"%"')
+                index = spec["labels"].index("10")
+                for i, series in enumerate(chart.findall(".//"+C+"scatterChart/"+C+"ser")):
+                    value = spec["series"][i]["values"][index]
+                    if spec["id"] in {"G13c","G13d"}:
+                        for title_value in series.xpath("./*[local-name()='tx']//*[local-name()='v']"):
+                            title_value.text = f"{2027+i}年"
+                    label_series(series,index,f"{value:+.3f}",bool(i))
+                contents = etree.tostring(chart,encoding="utf-8",xml_declaration=True,standalone=True)
+            result.writestr(item,contents)
+    target.replace(path)
 
 
 def main():
@@ -113,6 +219,7 @@ def main():
         cols = charts.data_sheets(book, selected_tables, fmt, VERSION)
         charts.native_charts(book, selected, cols, fmt, VERSION)
         charts.sources_sheet(book, selected, fmt, VERSION, [{"file":name} for name in dict.fromkeys(CSV.values())])
+    polish_charts(path, selected)
     with (HERE / "slide_chart_map.csv").open("w", encoding="utf-8-sig", newline="") as stream:
         writer = csv.writer(stream, lineterminator="\n")
         writer.writerow(["slide","position","chart_id","reuse_or_new","source_csv","fields","filter",
@@ -126,7 +233,7 @@ def main():
                 writer.writerow([page,side,cid,"新增" if cid.startswith("P") else "复用",
                     CSV[cid],";".join(fields),FILTERS.get(cid,"沿用R9图表口径"),
                     f"{spec['labels'][0]} 至 {spec['labels'][-1]}",
-                    " / ".join(filter(None,[panel.unit,panel.secondary_unit])),cid,"待套原模板后嵌入",";".join(urls)])
+                    " / ".join(filter(None,[panel.unit,panel.secondary_unit])),cid,f"ppt/charts/chart{(page-2)*2+(1 if side=='left' else 2)}.xml → 嵌入表 {cid}",";".join(urls)])
     with (HERE / "sources.md").open("w", encoding="utf-8") as stream:
         stream.write("# 路演图表来源\n\n计算版本 GDP-20261206-r4。采用 R9 已复审输出，未重跑模型。")
         stream.write("预测依赖研究模型的条件输入。原始公开来源与模型输出的关系见项目 [README](../README.md) 与 [模型](../MODEL.md)。\n\n")
