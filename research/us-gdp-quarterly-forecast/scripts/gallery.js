@@ -80,6 +80,8 @@ function makeSVG(base, compact=false, measure='both') {
   element(svg,'rect',{width:600,height:400,fill:'#FFFFFF'});
   text(300,23,spec.title,'title','middle');
 
+  const capexQuarterly=spec.id==='G15b';
+  if(capexQuarterly) text(300,46,'图例：2027全年AI实际投资增速','legend','middle');
   const legend=[
     ...(spec.scopeCaption?[{label:spec.scopeCaption,kind:'scope',color:'#64788B'}]:[]),
     ...spec.series.filter(series=>!['hidden','mirror'].includes(series.kind)),
@@ -99,7 +101,7 @@ function makeSVG(base, compact=false, measure='both') {
   }
   legendRows.forEach((row,index)=>{
     let cursor=(600-row.width+13)/2;
-    const y=45+22*index;
+    const y=(capexQuarterly?66:45)+22*index;
     for(const {item:s,width} of row.items) {
       if (s.kind==='column'||s.kind==='band') {
         element(svg,'rect',{x:cursor,y:y-4,width:19,height:9,fill:s.color});
@@ -127,7 +129,7 @@ function makeSVG(base, compact=false, measure='both') {
   const wealthTimeline=spec.id.startsWith('G12');
   const left=wealthTimeline?83:dual?62:Math.max(12+maxTick,9+unitWidth/2+maxTick/2);
   const response=spec.mode==='response';
-  const top=(dual?110:90)+22*Math.max(0,legendRows.length-1), bottom=response?341:367;
+  const top=(capexQuarterly?114:dual?110:90)+22*Math.max(0,legendRows.length-1), bottom=response?341:capexQuarterly?346:367;
   const endpoint=spec.series.some(s=>s.kind==='point'&&s.values.at(-1)!==null);
   const right=dual?540:spec.id==='G13c'?589:endpoint?593:596;
   const padded=spec.mode==='stack'||waterfall||dual;
@@ -172,7 +174,8 @@ function makeSVG(base, compact=false, measure='both') {
     line(x,top,x,bottom,'capex-baseline',{stroke:'#64788B','stroke-width':1.2,'stroke-dasharray':'4 4'});
     text(x-5,top-8,`基准 ${pressure.at(-1).toFixed(1)}%`,'boundary-label','end');
   }
-  if (spec.id==='G15b') {
+  if (capexQuarterly) {
+    text(300,395,'2026Q4为共同即时估计起点','unit','middle');
     const x=xAt(spec.labels.indexOf('2028Q1'));
     line(x,top,x,bottom,'capex-handoff',{stroke:'#5B9BD5','stroke-width':1,'stroke-dasharray':'4 4'});
     text(x+5,top-8,'2028起维持相对投资缺口','boundary-label');
@@ -212,7 +215,7 @@ function makeSVG(base, compact=false, measure='both') {
       const label=period.includes('Q')?(period.endsWith('Q1')?period.slice(0,4):period.slice(2)):period;
       const x=xAt(i), half=ctxMeasure.measureText(label).width/2;
       line(x,bottom,x,bottom+5,'tick');
-      text(Math.min(596-half,Math.max(4+half,x)),spec.labels[0].includes('Q')?393:396,label,'tick-label','middle');
+      text(Math.min(596-half,Math.max(4+half,x)),capexQuarterly?369:spec.labels[0].includes('Q')?393:396,label,'tick-label','middle');
     }
   }
   if(waterfall) {

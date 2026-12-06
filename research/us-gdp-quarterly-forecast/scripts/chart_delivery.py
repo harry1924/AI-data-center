@@ -552,9 +552,9 @@ def native_charts(book,pairs,columns,fmt,version):
         chart.show_na_as_empty_cell()
         chart.set_chartarea({"border":{"none":True},"fill":{"color":"white"}})
         chart.set_plotarea({"border":{"none":True},"fill":{"color":"white"},
-                           "layout":{"x":.18,"y":.41 if config.id in ("G15a","G15b") else .40 if dual else .37 if count>=5 else .31,
-                                     "width":.785,"height":.49 if config.id in ("G15a","G15b") else .50 if dual else .53 if count>=5 else .59}})
-        titles={"G15a":"2027年AI投资增速与全年GDP","G15b":"AI投资情景与GDP环比折年","G13c":"AI8股价冲击与全年GDP增速","G13d":"全市场（含海外）与GDP增速"}
+                           "layout":{"x":.18,"y":.49 if config.id=="G15b" else .41 if config.id=="G15a" else .40 if dual else .37 if count>=5 else .31,
+                                     "width":.785,"height":.29 if config.id=="G15b" else .49 if config.id=="G15a" else .50 if dual else .53 if count>=5 else .59}})
+        titles={"G15a":"2027年AI投资增速与全年GDP","G15b":"季度GDP环比折年：条件预测\n图例为2027全年AI实际投资增速","G13c":"AI8股价冲击与全年GDP增速","G13d":"全市场（含海外）与GDP增速"}
         if config.id=="G15a":
             baseline_x=float(labels[-1])
             base_x_col=auxiliary("基准X（%）",[baseline_x]*2)
@@ -586,6 +586,8 @@ def native_charts(book,pairs,columns,fmt,version):
         if config.id in ("G13c","G13d","G15a"):
             x_axis.pop("name",None)
             x_axis.update({"num_format":'0"%"'})
+        if config.id=="G15b":
+            x_axis.update({"name":"2026Q4为共同即时估计起点","name_font":font})
         chart.set_x_axis(x_axis)
         chart.set_y_axis({
             "crossing":0 if stack else "min","major_tick_mark":"outside",
@@ -885,7 +887,7 @@ def make_panels(tables, pressure_note):
               "CAPEX年度六档","ai_growth_2027_pct",(
             l("gdp_2027","2027年",GDP_BLUE),l("gdp_2028","2028年",AI_WEALTH),
         ),"六档2027年美国境内AI实际投资增速，对应2027和2028全年实际GDP增速。股价及财富输入保持基准。",mode="response"),
-        Panel("G15b","AI投资增速敏感性","不同AI投资增速下的美国季度GDP","实际GDP环比折年（%）",
+        Panel("G15b","AI投资增速敏感性","美国季度GDP增速：条件预测","实际GDP环比折年（%）",
               "CAPEX季度四档","quarter",(
             l("gdp_base","基准 87.3%",GDP_BLUE),l("gdp_50","50%",AI_CAPEX),
             l("gdp_25","25%",AI_WEALTH),l("gdp_0","0%","#007D72"),
