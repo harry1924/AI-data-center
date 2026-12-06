@@ -148,7 +148,7 @@ def year_svg(title, rows, mode, grade, upper):
     return r5.svg(title,body)
 
 
-def views(records):
+def views(records, *, case_distribution=False):
     result={}
     for mode,desc in (('weekly','周度'),('monthly','月度'),('daily','11月日度')):
         maximum=max(row[5] or 0 for row in summarize(records,mode,'all')[1:])
@@ -157,6 +157,8 @@ def views(records):
             title=f'2026年得州已核数据中心许可及登记（{desc}）'
             # The local daily frame is the full underlying 11/13–23 slice.
             display='得州11月恢复后已核许可及登记' if mode=='daily' else title
+            if case_distribution and mode!='daily':
+                display=f'2026年得州已核许可案例时间分布（{desc}）'
             if grade!='all':
                 display+=f' · {grade}'
             data=summarize(records,mode,grade)
@@ -165,12 +167,13 @@ def views(records):
     return result
 
 
-def html(records, charts, figs, water, states, pa):
+def html(records, charts, figs, water, states, pa, *, version="R6", write_chart=write, summary="", coverage_extra=""):
     name,weekly,svg=charts['weekly','all']
     note='周一为周起。首周从1月1日截断，末周截至12月6日。计数口径为新增/修订授权及登记确认，纯文书更正另列。柱为已核下限，×代表无可核正值且覆盖待核。11月3日为选举；11月13日为恢复通知。各类与证据可切换，下载反映当前视图。11月日度仅涵盖11月13-23日；全年逐日底表为 annual_daily.csv。'
     total=sum(selected(r,'all') for r in records)
+    finding=summary or f'2026年截至12月6日核实{total}次签发或登记，其中原11月九件可单独对账。'
     first=r5.Figure('annual','得州全年周度',name,'件',SERIES,r5.COLORS,weekly[1:],svg,
-                   f'2026年截至12月6日核实{total}次签发或登记，其中原11月九件可单独对账。',note,
+                   finding,note,
                    (('TCEQ历史状态','https://www.tceq.texas.gov/permitting/air/air_status_permits.html'),
                     ('TCEQ案卷','https://records.tceq.texas.gov/'),('恢复审查',r5.TRIBUNE)))
     controls='<div class="annual-controls"><label>频率 <select id="annual-frequency"><option value="weekly">全年周度</option><option value="monthly">全年月度</option><option value="daily">11月日度</option></select></label> <label>关联证据 <select id="annual-grade"><option value="all">全部已核</option><option>案卷直证</option><option>外部交叉</option></select></label></div>'
@@ -184,14 +187,17 @@ def html(records, charts, figs, water, states, pa):
     extra='<details class="aux" id="annual-evidence"><summary>按周或月核对决定原件</summary>'+''.join(details)+'</details>'
     for title,file in [('年度检索日志','search_log'),('边界和待核案卷','excluded')]:
         extra+=f'<details class="aux"><summary>{title}</summary>'+p.html_table(table(file))+'</details>'
+    extra+=coverage_extra
     raw=[FIELDS,*[[r.get(k,'') for k in FIELDS] for r in records]]
-    r5.html_gallery([first,*figs],raw,water,states,pa,version='R6',first_table=weekly,
-                    write_chart=lambda key,rows:write(key,rows) if key=='chart_annual' else None,
+    r5.html_gallery([first,*figs],raw,water,states,pa,version=version,first_table=weekly,
+                    write_chart=lambda key,rows:write_chart(key,rows) if key=='chart_annual' else None,
                     evidence_title='逐日决定原件及R5原11件对账',extra=extra)
     path=p.OUT/f'{p.STEM}.html'
     payload={f'{mode}:{grade}':{'svg':sv,'csv':p.csv_text(rows),'table':p.html_table(rows)} for (mode,grade),(_,rows,sv) in charts.items()}
     src=path.read_text()
     src=src.replace('id="annual">','id="annual">'+controls,1)
+    if summary:
+        src=src.replace('</header>',f'<p class="case-coverage">{escape(summary)}</p></header>',1)
     src=src.replace('await figurePng(svg), card.dataset.filename','await figurePng(card.querySelector("svg")), card.dataset.filename')
     src=src.replace('"image/png":figurePng(svg)','"image/png":figurePng(card.querySelector("svg"))')
     src=src.replace('</style>','.annual-controls{display:flex;gap:12px;padding:4px 4px 2px;flex-wrap:wrap}.annual-controls select{font:inherit;color:#003296} .case-day{scroll-margin-top:75px}</style>')
