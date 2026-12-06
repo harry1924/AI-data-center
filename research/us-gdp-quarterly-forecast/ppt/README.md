@@ -5,7 +5,7 @@
 | 文件 | 用途 |
 |---|---|
 | [PowerPoint](AI投资与美国GDP_研究路演.pptx) · [阅读 PDF](AI投资与美国GDP_研究路演.pdf) | 路演稿与同一原生 PPTX 的直接导出 |
-| [全截图 PowerPoint](AI投资与美国GDP_研究路演_截图版.pptx) | 每页一张最终直接导出截图 |
+| [配图截图、文字可编辑的 PowerPoint](AI投资与美国GDP_研究路演_截图版.pptx) | 12 页正文每页两张独立高清配图；封面文字、页标题、正文、图题、预测口径、来源及页码可编辑 |
 | [逐页渲染](qa/slides/) · [总预览](qa/slide-overview.png) | 13 页实际成页 |
 | [完整执行指令](PPT_EXECUTION_BRIEF.md) · [文字与配图稿](AI投资与美国GDP_PPT文字与配图.md) | 封面、12 页正文、24 个图位和方法说明 |
 | [原生图表底稿](AI投资与美国GDP_PPT图表底稿.xlsx) | 24 张图和同页可见数据，包含三幅新派生图 |
@@ -24,7 +24,7 @@ python ppt/compare_r2_render.py
 python ppt/verify_presentation.py /path/to/sw-ppt-template-v2-footer-source.pptx
 ```
 
-直接渲染采用 LibreOfficeDev 26.8.0.0.alpha0（构建号见日志）。PDF 从最终可编辑 PPTX 直接导出，PNG 由 PDF 渲染。截图版 PPTX 使用同一批全页 PNG。PPTX 声明微软雅黑，本地渲染环境以 Noto Sans CJK SC 替代。Microsoft PowerPoint 桌面版未实测。
+直接渲染采用 LibreOfficeDev 26.8.0.0.alpha0（构建号见日志）。PDF 从最终可编辑 PPTX 直接导出，PNG 由 PDF 渲染。配图版从同一 PDF 以 288 dpi 截取图例和绘图区，图题保留为 PowerPoint 文字。只制作配图版时，可在项目根目录运行 `python ppt/build_chart_screenshot_deck.py`。[配图版复核](qa/chart-screenshot-review.md)PPTX 声明微软雅黑，本地渲染环境以 Noto Sans CJK SC 替代。Microsoft PowerPoint 桌面版未实测。
 
 贡献柱采用原生 XY 中点及对称半长构建，按正负分别堆叠。嵌入表保留原始贡献、计算公式和可编辑绘图坐标。年度重点值、G01 季度分界和轴标及股票历史图右轴刻度使用原生幻灯片对象。修改原始数据后，如需同步重新计算关键数字或更改轴范围，使用上述脚本重建。
 

@@ -5,7 +5,7 @@ from tempfile import TemporaryDirectory
 
 import fitz
 from PIL import Image, ImageDraw
-from pptx import Presentation
+from build_chart_screenshot_deck import build as build_chart_screenshot_deck
 
 from build_presentation import HERE, STEM
 
@@ -51,13 +51,7 @@ def render():
         montage.paste(thumb,(x,y+20))
         caption.text((x+6,y+4),str(index),fill="#003296")
     montage.save(qa/"slide-overview.png")
-    screenshots = Presentation()
-    screenshots.slide_width = 12192000
-    screenshots.slide_height = 6858000
-    for image in sorted(output.glob("*.png")):
-        slide = screenshots.slides.add_slide(screenshots.slide_layouts[6])
-        slide.shapes.add_picture(str(image),0,0,screenshots.slide_width,screenshots.slide_height)
-    screenshots.save(HERE/f"{STEM}_截图版.pptx")
+    build_chart_screenshot_deck()
     print("13 directly exported PDF pages and 13 PNGs. PowerPoint desktop not tested.")
 
 
