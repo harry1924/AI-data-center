@@ -56,8 +56,8 @@ def final():
           ('许可月度覆盖','coverage_matrix'),('终局分类核查','action_triage'),('独立逐许可复核','independent_permit_checks'),
           ('Title V签发生效','titlev_signed'),('Title V线索','titlev_leads'),('Title V场址反查','titlev_reverse_registry')]
     extra='<details class="aux"><summary>R7覆盖核查及数据下载</summary>'
-    extra+='<p>官方IMS全行业Complete历史与ASCII未取得。逐许可索引查询仅用于发现案卷，未覆盖任何一组完整的年度历史。原登记池命中16个已知主许可号中的5个，漏掉12件已知动作。运行许可单列。</p>'
-    for label,file in (tabs[0],tabs[4],tabs[6]):
+    extra+='<p>个案复核完成。全年审批总量及选前后提速研究未完成，仍缺官方完整历史、全分页和ASCII导出。逐许可索引查询仅用于发现案卷，未覆盖任何一组完整的年度历史。原登记池命中16个已知主许可号中的5个，漏掉12件已知动作。运行许可单列。</p>'
+    for label,file in (tabs[0],tabs[4],tabs[5],tabs[6]):
         extra+=f'<h3>{label}</h3>'+p.html_table(table(file))
     base='https://github.com/harry1924/AI-data-center/tree/codex/post-election-data-center-approvals/research/post-election-data-center-approvals/data/r7'
     extra+=f'<p><a href="{base}">查看完整许可月度覆盖矩阵、检索日志和CSV</a></p></details>'
@@ -70,7 +70,7 @@ def final():
     write('air_decisions',[fields,*[[item.get(k,'') for k in fields] for item in records]])
     write('source_index',[['去重键','决定原件','关联依据链接'],*[[x['去重键'],x['动作原件'],x['交叉依据']] for x in records]])
     figs,water,states,pa=base_inputs()
-    r6.sheets(records,charts,figs,water,states,pa,version='R7',summary=summary,
+    r6.sheets(records,charts,figs,water,states,pa,version='R7',summary=summary+' 个案复核完成。全年审批总量及选前后提速研究未完成，仍缺官方完整历史、全分页和ASCII导出。',
               supplements=[(label,table(name)) for label,name in tabs])
 
 

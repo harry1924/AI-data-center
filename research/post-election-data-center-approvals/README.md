@@ -9,7 +9,7 @@
 - [各月覆盖](data/r7/monthly_coverage.csv) · [许可×月份矩阵](data/r7/coverage_matrix.csv) · [官方来源索引](data/r7/source_index.csv) · [独立Title V签署表](data/r7/titlev_signed.csv)
 - [50州底表](data/50州.csv) · [选后事件](data/事件.csv) · [州外对照](data/r41/state_comparison.csv)
 
-截至12月6日核实18项。得州全年审批总量及选前后速度差异仍无法估计。运行 `python build_r7.py` 从入库证据与覆盖底稿重建图集及工作簿，运行 `python verify_r7.py` 核对口径与原生图结构。
+截至12月6日核实18项。个案复核完成。全年审批总量与选前后提速研究未完成，仍缺官方完整历史、全分页和ASCII导出。运行 `python build_r7.py` 从入库证据与覆盖底稿重建图集及工作簿，运行 `python verify_r7.py` 核对口径与原生图结构。
 
 ## 历史交付
 
