@@ -1,5 +1,4 @@
 """Build the offline chart gallery and editable Excel from the common model JSON."""
-import html
 import json
 import math
 import re
@@ -10,13 +9,14 @@ from pathlib import Path
 
 import xlsxwriter
 
-COLORS = ["#0070C0", "#C00000", "#21A38C", "#7030A0", "#E38B12"]
-FONT = "Microsoft YaHei"
-AXIS = "#5B9BD5"
+from chart_presentation import AXIS, BLUE, CHINESE_FONT, LATIN_FONT, styled_charts
+
+FONT = CHINESE_FONT
+CHART_TEXT = {"name": LATIN_FONT, "size": 8, "color": BLUE, "bold": False}
 BASE = Path(__file__).resolve().parent
 SOURCE = Path(sys.argv[1]) if len(sys.argv) > 1 else BASE / "model.json"
 MODEL = json.loads(SOURCE.read_text(encoding="utf-8"))
-CHARTS = MODEL["charts"]
+CHARTS = styled_charts(MODEL)
 
 
 def cell(ws, row, col, value, fmt=None):
@@ -44,6 +44,26 @@ def vertical_bounds(spec):
     step = next(factor * power for factor in (1, 2, 2.5, 5, 10) if factor * power >= target)
     low, high = math.floor(low / step) * step, math.ceil(high / step) * step
     return {"min": low, "max": high if high != low else low + step, "major_unit": step}
+
+
+def precision(step):
+    return next(n for n in range(9) if abs(step * 10**n - round(step * 10**n)) < 1e-8)
+
+
+def chart_layout(spec):
+    bounds = vertical_bounds(spec)
+    digits = precision(bounds["major_unit"])
+    max_tick_chars = max(len(f'{bounds[key]:.{digits}f}') for key in ("min", "max"))
+    max_tick_width = max_tick_chars * 5.7 / 454
+    unit_width = sum(10.5 if ord(char) >= 0x3000 else 5.7 for char in spec["display_unit"]) / 454
+    tick_padding = .020
+    left = .024 + max(max_tick_width, (unit_width + max_tick_width) / 2) + tick_padding
+    top = .28 if spec["id"] in {"P05", "P07"} else .22
+    return {
+        "plot": {"x": left, "y": top, "width": .99-left, "height": .90-top},
+        "unit_position": (left - tick_padding - (max_tick_width + unit_width) / 2, top - .073),
+        "digits": digits,
+    }
 
 
 def workbook():
@@ -76,7 +96,7 @@ def workbook():
             ws.set_column("B:L", 17)
             ws.set_row(0, 32)
             ws.write_row(0, 0, ["情景或年度"] + [s["name"] for s in spec["series"]], header)
-            for row, label in enumerate(spec["labels"], 1):
+            for row, label in enumerate(spec.get("tick_labels", spec["labels"]), 1):
                 ws.write(row, 0, label, body)
                 for col, series in enumerate(spec["series"], 1):
                     value = series["values"][row - 1]
@@ -84,8 +104,16 @@ def workbook():
                         value = {"formula": series["formulas"][row - 1], "value": value}
                     cell(ws, row, col, value, body)
             last = len(spec["labels"])
-            ws.merge_range(last + 2, 0, last + 3, 4, "资料来源 " + spec.get("source", ""), wrapped)
-            ws.merge_range(last + 5, 0, last + 7, 4, spec.get("note", ""), wrapped)
+            category_col = 0
+            interval = spec.get("tick_step", 1)
+            if interval > 1:
+                category_col = len(spec["series"]) + 1
+                ws.write(0, category_col, "图轴显示标签", header)
+                for index, text in enumerate(spec["labels"]):
+                    if index % interval == 0 or index == last - 1:
+                        ws.write_formula(index + 1, category_col, f"=A{index + 2}", body, text)
+                    else:
+                        ws.write_formula(index + 1, category_col, '=""', body, "")
             chart_type = "line" if spec.get("type", "line") == "line" else "column"
             waterfall = spec.get("type") == "waterfall"
             chart = book.add_chart({"type": chart_type, **({"subtype": "stacked"} if waterfall else {})})
@@ -103,53 +131,110 @@ def workbook():
                     custom = labels_by_series.setdefault(col, [{"delete": True} for _ in spec["labels"]])
                     custom[index] = {"formula": f"={ws.name}!${label_letter}${index + 2}",
                                      "data": [annotation["text"]]}
-                bridge_text = " ".join(annotation["text"] for annotation in spec["annotations"])
-                old, uplift, total = bridge_text.split()
-                ws.merge_range("H1:L1", "", header)
-                ws.write_formula("H1", f'={label_letter}2&" "&{label_letter}3&" = "&{label_letter}4',
-                                 header, f"{old} {uplift} = {total}")
             for col, series in enumerate(spec["series"], 1):
-                color = series.get("color", COLORS[(col - 1) % len(COLORS)])
-                opts = {"name": [ws.name, 0, col], "categories": [ws.name, 1, 0, last, 0],
+                color = series["color"]
+                opts = {"name": [ws.name, 0, col], "categories": [ws.name, 1, category_col, last, category_col],
                         "values": [ws.name, 1, col, last, col]}
                 if chart_type == "line":
-                    opts.update(line={"color": color, "width": 1.6},
-                                marker={"type": "circle", "size": 3, "border": {"color": color},
-                                        "fill": {"color": color}})
+                    line = {"color": color, "width": 1.5}
+                    if series.get("dash"):
+                        line["dash_type"] = "dash"
+                    opts["line"] = line
+                    if series.get("marker"):
+                        opts["marker"] = {"type": series["marker"], "size": 3,
+                                          "border": {"color": BLUE, "width": .4}, "fill": {"color": color}}
                 else:
                     fill = {"none": True} if series.get("hidden") else {"color": color}
-                    opts.update(fill=fill, border={"none": True})
+                    opts.update(fill=fill, border={"none": True}, gap=47 if waterfall else 35)
                     if col in labels_by_series:
                         opts["data_labels"] = {"custom": labels_by_series[col], "position": "inside_end",
-                                               "font": {"name": FONT, "color": "#FFFFFF", "size": 9}}
+                                               "fill": {"color": "white"},
+                                               "font": CHART_TEXT}
                 chart.add_series(opts)
-            definitions = spec.get("definitions", [])
-            chart.set_title({"name": "\n".join([spec["title"], *definitions]),
-                             "name_font": {"name": FONT, "size": 9 if definitions else 12}})
+            layout = chart_layout(spec)
+            chart.set_title({"name": spec["title"], "name_font": {**CHART_TEXT, "size": 9.6}})
             hidden_series = [i for i, series in enumerate(spec["series"]) if series.get("hidden")]
-            chart.set_legend({"position": "top", "font": {"name": FONT, "size": 8 if waterfall else 9},
-                              "delete_series": hidden_series}
+            chart.set_legend({"position": "top", "font": CHART_TEXT, "delete_series": hidden_series}
                              if len(spec["series"]) - len(hidden_series) > 1 else {"none": True})
-            axis = {"major_tick_mark": "outside", "line": {"color": AXIS},
-                    "num_font": {"name": FONT, "size": 9}}
-            x_axis = {**axis, "label_position": "low"}
-            if spec.get("x_title"):
-                x_axis.update(name=spec["x_title"], name_font={"name": FONT, "size": 9})
-            tick_interval = spec.get("x_tick_interval", 3 if len(spec["labels"]) >= 10 else 1)
-            if tick_interval > 1:
-                x_axis["interval_unit"] = tick_interval
+            axis = {"major_tick_mark": "outside", "line": {"color": AXIS, "width": .75},
+                    "num_font": CHART_TEXT, "major_gridlines": {"visible": False}}
+            x_axis = {**axis, "label_position": "low", "num_font": {**CHART_TEXT, "rotation": 0}}
             chart.set_x_axis(x_axis)
-            chart.set_y_axis({**axis, **vertical_bounds(spec), "name": spec["unit"], "name_font": {"name": FONT, "size": 9},
-                              "num_format": "0.##", "major_gridlines": {"visible": True, "line": {"color": "#E6EDF5"}}})
+            digits = layout["digits"]
+            chart.set_y_axis({**axis, **vertical_bounds(spec), "num_format_linked": False,
+                              "num_format": "0" + ("." + "0" * digits if digits else "")})
+            chart.set_plotarea({"layout": layout["plot"], "border": {"none": True}})
+            chart.show_blanks_as("gap")
             chart.set_chartarea({"border": {"none": True}})
             chart.set_size({"width": 120 * 96 / 25.4, "height": 80 * 96 / 25.4})
             ws.insert_chart("H2", chart)
             ws.set_landscape()
             ws.fit_to_pages(1, 1)
             ws.print_area(0, 0, max(last + 7, 18), 11)
+        sources = book.add_worksheet("来源说明")
+        sources.set_column("A:A", 10)
+        sources.set_column("B:C", 35)
+        sources.set_column("D:E", 65)
+        sources.set_column("F:F", 50)
+        sources.set_column("G:G", 65)
+        sources.freeze_panes(1, 1)
+        sources.write_row(0, 0, ["图表ID", "图题", "读图口径", "来源", "链接", "图表解读", "详细口径"], header)
+        for row, spec in enumerate(CHARTS, 1):
+            context = "\n".join(filter(None, [spec.get("axis_context"), spec.get("device_basis"), *spec.get("definitions", [])]))
+            sources.write_row(row, 0, [spec["id"], spec["title"], context, spec.get("source", ""),
+                                      "\n".join(spec.get("links", [])), spec.get("conclusion", ""), spec.get("note", "")], wrapped)
+            sources.set_row(row, 68)
         for ws in book.worksheets():
             ws.set_zoom(100)
             ws.hide_gridlines(2)
+
+
+def native_units(payload, spec):
+    """Apply native DrawingML display units and correct the missing-value caches."""
+    chart_ns = "http://schemas.openxmlformats.org/drawingml/2006/chart"
+    drawing_ns = "http://schemas.openxmlformats.org/drawingml/2006/main"
+    c, a = lambda name: f"{{{chart_ns}}}{name}", lambda name: f"{{{drawing_ns}}}{name}"
+    root = ET.fromstring(payload)
+    value_axis = root.find(f".//{c('valAx')}")
+    display = ET.SubElement(value_axis, c("dispUnits"))
+    ET.SubElement(display, c("custUnit"), {"val": "1"})
+    label = ET.SubElement(display, c("dispUnitsLbl"))
+    layout = ET.SubElement(ET.SubElement(label, c("layout")), c("manualLayout"))
+    for key, value in zip(("xMode", "yMode", "x", "y"), ("edge", "edge", *chart_layout(spec)["unit_position"])):
+        ET.SubElement(layout, c(key), {"val": str(value)})
+    rich = ET.SubElement(ET.SubElement(label, c("tx")), c("rich"))
+    ET.SubElement(rich, a("bodyPr"), {"rot": "0", "vert": "horz"})
+    ET.SubElement(rich, a("lstStyle"))
+    para = ET.SubElement(rich, a("p"))
+    ET.SubElement(para, a("pPr"), {"algn": "ctr"})
+    run = ET.SubElement(para, a("r"))
+    props = ET.SubElement(run, a("rPr"), {"sz": "800", "b": "0"})
+    ET.SubElement(ET.SubElement(props, a("solidFill")), a("srgbClr"), {"val": BLUE.lstrip("#")})
+    ET.SubElement(props, a("latin"), {"typeface": LATIN_FONT})
+    ET.SubElement(run, a("t")).text = spec["display_unit"]
+    label_props = ET.SubElement(label, c("txPr"))
+    ET.SubElement(label_props, a("bodyPr"), {"rot": "0", "vert": "horz"})
+    ET.SubElement(label_props, a("lstStyle"))
+    ET.SubElement(label_props, a("p"))
+    for axis_tag in ("catAx", "valAx"):
+        body = root.find(f".//{c(axis_tag)}/{c('txPr')}/{a('bodyPr')}")
+        if body is not None:
+            body.set("rot", "0")
+            body.set("vert", "horz")
+    for props_tag in ("defRPr", "rPr"):
+        for props in root.iter(a(props_tag)):
+            latin = props.find(a("latin"))
+            if latin is not None and props.find(a("ea")) is None:
+                props.insert(list(props).index(latin) + 1, ET.Element(a("ea"), {"typeface": CHINESE_FONT}))
+    for series_xml, series in zip(root.findall(f".//{c('ser')}"), spec["series"]):
+        cache = series_xml.find(f"./{c('val')}/{c('numRef')}/{c('numCache')}")
+        if cache is None:
+            continue
+        missing = {i for i, value in enumerate(series["values"]) if value is None}
+        for point in cache.findall(c("pt")):
+            if int(point.get("idx")) in missing:
+                cache.remove(point)
+    return ET.tostring(root, encoding="utf-8", xml_declaration=True)
 
 
 def fix_dimensions():
@@ -165,7 +250,10 @@ def fix_dimensions():
     with ZipFile(source) as original, ZipFile(temp, "w") as updated:
         for part in original.infolist():
             payload = original.read(part)
-            if part.filename.startswith("xl/drawings/drawing") and part.filename.endswith(".xml"):
+            part_chart = re.fullmatch(r"xl/charts/chart([0-9]+)\.xml", part.filename)
+            if part_chart:
+                payload = native_units(payload, CHARTS[int(part_chart[1])-1])
+            elif part.filename.startswith("xl/drawings/drawing") and part.filename.endswith(".xml"):
                 root = ET.fromstring(payload)
                 for anchor in root.findall(tag("twoCellAnchor")):
                     anchor.tag = tag("oneCellAnchor")

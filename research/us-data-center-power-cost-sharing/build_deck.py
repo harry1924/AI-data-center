@@ -8,16 +8,23 @@ from pathlib import Path
 from pptx import Presentation
 from pptx.chart.data import CategoryChartData
 from pptx.dml.color import RGBColor
-from pptx.enum.chart import (XL_CHART_TYPE, XL_LEGEND_POSITION,
-                             XL_TICK_LABEL_POSITION, XL_TICK_MARK)
+from pptx.enum.chart import (XL_AXIS_CROSSES, XL_CHART_TYPE, XL_LEGEND_POSITION,
+                             XL_MARKER_STYLE, XL_TICK_LABEL_POSITION, XL_TICK_MARK)
+from pptx.enum.dml import MSO_LINE_DASH_STYLE
 from pptx.enum.shapes import MSO_CONNECTOR
 from pptx.enum.text import MSO_ANCHOR, MSO_AUTO_SIZE, PP_ALIGN
 from pptx.oxml.xmlchemy import OxmlElement
 from pptx.util import Inches, Pt
 
+from chart_presentation import (AXIS, BLUE as STYLE_BLUE, CHINESE_FONT, GREY,
+                                LATIN_FONT, styled_charts)
+
 FONT = "微软雅黑"
 BLUE = RGBColor.from_string("003A70")
-PALETTE = ["0070C0", "C00000", "21A38C", "7030A0", "E38B12"]
+CHART_BLUE = RGBColor.from_string(STYLE_BLUE.lstrip("#"))
+AXIS_BLUE = RGBColor.from_string(AXIS.lstrip("#"))
+MARKERS = {"circle": XL_MARKER_STYLE.CIRCLE, "square": XL_MARKER_STYLE.SQUARE,
+           "triangle": XL_MARKER_STYLE.TRIANGLE, "diamond": XL_MARKER_STYLE.DIAMOND}
 
 
 def element(tag, **attributes):
@@ -106,6 +113,18 @@ def set_plot_layout(chart, left, top, width, height):
     chart._chartSpace.chart.plotArea.insert(0, layout)
 
 
+def chart_font(font, size):
+    font.name = LATIN_FONT
+    font.size = Pt(size)
+    font.color.rgb = CHART_BLUE
+    properties = font._element
+    east_asian = properties.find("{http://schemas.openxmlformats.org/drawingml/2006/main}ea")
+    if east_asian is None:
+        east_asian = element("a:ea")
+        properties.append(east_asian)
+    east_asian.set("typeface", CHINESE_FONT)
+
+
 def chart_text(slide, name, center, y, width, text, size, bold=False):
     shape = slide.shapes.add_textbox(
         Inches(center - width / 2), Inches(y), Inches(width), Inches(.24)
@@ -115,7 +134,8 @@ def chart_text(slide, name, center, y, width, text, size, bold=False):
     frame.margin_left = frame.margin_right = frame.margin_top = 0
     paragraph = frame.paragraphs[0]
     paragraph.alignment = PP_ALIGN.CENTER
-    text_run(paragraph, text, size, bold)
+    text_run(paragraph, text, size, bold, CHART_BLUE)
+    chart_font(paragraph.runs[-1].font, size)
 
 
 def native_chart(slide, spec, compact, right=False):
@@ -130,7 +150,7 @@ def native_chart(slide, spec, compact, right=False):
     if is_stacked:
         kind = XL_CHART_TYPE.COLUMN_STACKED
     else:
-        kind = XL_CHART_TYPE.COLUMN_CLUSTERED if is_column else XL_CHART_TYPE.LINE_MARKERS
+        kind = XL_CHART_TYPE.COLUMN_CLUSTERED if is_column else XL_CHART_TYPE.LINE
     x = 6.83 if right else .79
     width = 5.85 if compact else 11.94
     chart_shape = slide.shapes.add_chart(
@@ -139,35 +159,16 @@ def native_chart(slide, spec, compact, right=False):
     chart_shape.name = spec["id"]
     chart = chart_shape.chart
     chart.has_title = True
-    compact_titles = {
-        "P05": "机房公司披露的现金回报",
-        "P08": "累计投资较基准差额",
-        "P09": "园区累计经营现金",
-        "P10": "需量保底支撑俄亥俄既有收费",
-    }
-    identity, separator, _ = spec["title"].partition("：")
-    title = compact_titles.get(spec["id"], spec["title"])
-    if spec["id"] in {"P04", "P06"}:
-        short_title = {"P04": "单位电量电费", "P06": "机房年度现金投资回报率"}[spec["id"]]
-        title = f"{identity}：{short_title}"
-    unit = spec["unit"]
-    if "（" in unit:
-        unit = unit.split("（", 1)[1].removesuffix("）")
-    text_run(chart.chart_title.text_frame.paragraphs[0],
-             title + "（" + unit + "）", 15, True)
-    if spec.get("definitions") or spec.get("definition"):
-        definition = spec.get("definitions", spec.get("definition"))
-        definition = definition if isinstance(definition, list) else definition.split("\n")
-        title_frame = chart.chart_title.text_frame
-        for line in definition:
-            paragraph = title_frame.add_paragraph()
-            paragraph.alignment = PP_ALIGN.LEFT
-            text_run(paragraph, line, 10)
+    title = spec["title"].replace("电费转付率与机房现金回报", "电费转付与机房回报")
+    unit = spec["display_unit"]
+    title_line = chart.chart_title.text_frame.paragraphs[0]
+    title_line.alignment = PP_ALIGN.CENTER
+    text_run(title_line, title, 15, color=CHART_BLUE)
+    chart_font(title_line.runs[-1].font, 15)
     chart.has_legend = len(spec["series"]) > 1
     if chart.has_legend:
-        chart.legend.position = XL_LEGEND_POSITION.BOTTOM
-        chart.legend.font.name = FONT
-        chart.legend.font.size = Pt(12)
+        chart.legend.position = XL_LEGEND_POSITION.TOP
+        chart_font(chart.legend.font, 13 if compact else 15)
         chart.legend.include_in_layout = False
         if is_waterfall:
             for index, series_spec in enumerate(spec["series"]):
@@ -180,30 +181,31 @@ def native_chart(slide, spec, compact, right=False):
                     )
     for axis in [chart.category_axis, chart.value_axis]:
         axis.major_tick_mark = XL_TICK_MARK.OUTSIDE
-        axis.tick_labels.font.name = FONT
-        axis.tick_labels.font.size = Pt(12)
-        axis.format.line.color.rgb = RGBColor.from_string("5B9BD5")
+        chart_font(axis.tick_labels.font, 14 if compact else 16)
+        axis.format.line.color.rgb = AXIS_BLUE
+        axis.format.line.width = Pt(.75)
+        axis.has_major_gridlines = False
+        axis.has_minor_gridlines = False
+        text_properties = axis._element.find("{http://schemas.openxmlformats.org/drawingml/2006/chart}txPr")
+        text_properties[0].set("rot", "0")
     chart.category_axis.tick_label_position = XL_TICK_LABEL_POSITION.LOW
     tick_interval = spec.get("tick_step", spec.get("x_tick_interval", 1))
-    if spec.get("x_title") and tick_interval == 1:
-        chart.category_axis.has_title = True
-        text_run(chart.category_axis.axis_title.text_frame.paragraphs[0],
-                 spec["x_title"], 11)
-    if tick_interval > 1:
+    plot_left = .15 if compact else .10
+    plot_top = .35 if spec["id"] == "P05" else (.29 if compact else .25)
+    plot_width = .82 if compact else .88
+    plot_height = .91 - plot_top
+    set_plot_layout(chart, plot_left, plot_top, plot_width, plot_height)
+    unit_center = x + width * plot_left - (.25 if compact else .22)
+    chart_text(slide, f"{spec['id']} 单位", unit_center,
+               2.78 + 4.18 * plot_top - .29, 1.1, unit, 11 if compact else 13)
+    if tick_interval > 1 or spec.get("tick_labels"):
         chart.category_axis.tick_label_position = XL_TICK_LABEL_POSITION.NONE
-        definition_top = .23 if spec.get("definitions") or spec.get("definition") else .16
-        set_plot_layout(chart, .13, definition_top, .83, .73 - definition_top)
         last = len(spec["labels"]) - 1
         ticks = sorted(set(range(0, last + 1, tick_interval)) | {last})
         for tick in ticks:
-            center = x + width * (.13 + .83 * (tick + .5) / (last + 1))
-            chart_text(slide, f"{spec['id']} 横轴 {tick}", center, 5.89, .6,
-                       str(spec["labels"][tick]), 10)
-    elif len(spec["labels"]) > 9:
-        chart.category_axis.tick_labels.font.size = Pt(9)
-        axis_xml = chart.category_axis._element
-        tx_properties = axis_xml.find("{http://schemas.openxmlformats.org/drawingml/2006/chart}txPr")
-        tx_properties[0].set("rot", "-2700000")
+            center = x + width * (plot_left + plot_width * (tick + .5) / (last + 1))
+            chart_text(slide, f"{spec['id']} 横轴 {tick}", center, 6.64, 1.12 if spec.get("tick_labels") else .6,
+                       str(spec.get("tick_labels", spec["labels"])[tick]), 12)
     values = [value for group in spec["series"] for value in group["values"] if value is not None]
     if is_stacked:
         values.extend(
@@ -219,11 +221,24 @@ def native_chart(slide, spec, compact, right=False):
     chart.value_axis.minimum_scale = math.floor(low / step) * step
     chart.value_axis.maximum_scale = math.ceil(high / step) * step
     chart.value_axis.major_unit = step
-    chart.value_axis.tick_labels.number_format = "0.##"
+    decimals = next(d for d in range(8) if math.isclose(step, round(step, d), abs_tol=1e-12))
+    chart.value_axis.tick_labels.number_format = "0" + ("." + "0" * decimals if decimals else "")
+    if not is_column:
+        chart.value_axis.crosses = XL_AXIS_CROSSES.MINIMUM
+        minimum = chart.value_axis.minimum_scale
+        maximum = chart.value_axis.maximum_scale
+        if minimum < 0 < maximum:
+            zero_y = 2.78 + 4.18 * (plot_top + plot_height * maximum / (maximum - minimum))
+            zero = slide.shapes.add_connector(
+                MSO_CONNECTOR.STRAIGHT, Inches(x + width * plot_left), Inches(zero_y),
+                Inches(x + width * (plot_left + plot_width)), Inches(zero_y),
+            )
+            zero.name = f"{spec['id']} 零线"
+            zero.line.color.rgb = RGBColor.from_string(GREY.lstrip("#"))
+            zero.line.width = Pt(.6)
     for index, series in enumerate(chart.series):
         series_spec = spec["series"][index]
-        color = series_spec.get("color", PALETTE[index % len(PALETTE)]).lstrip("#")
-        rgb = RGBColor.from_string(color)
+        rgb = RGBColor.from_string(series_spec["color"].lstrip("#"))
         if is_column:
             if series_spec.get("hidden"):
                 series.format.fill.background()
@@ -234,30 +249,34 @@ def native_chart(slide, spec, compact, right=False):
             series.format.line.fill.background()
         else:
             series.format.line.color.rgb = rgb
-            series.format.line.width = Pt(2)
-            series.marker.size = 5
-            series.marker.format.fill.solid()
-            series.marker.format.fill.fore_color.rgb = rgb
-            series.marker.format.line.color.rgb = rgb
+            series.format.line.width = Pt(1.5)
+            if series_spec.get("dash"):
+                series.format.line.dash_style = MSO_LINE_DASH_STYLE.DASH
+            marker = series_spec.get("marker")
+            series.marker.style = MARKERS.get(marker, XL_MARKER_STYLE.NONE)
+            if marker:
+                series.marker.size = 4
+                series.marker.format.fill.solid()
+                series.marker.format.fill.fore_color.rgb = rgb
+                series.marker.format.line.color.rgb = rgb
 
     if is_waterfall:
-        set_plot_layout(chart, .08, .16, .90, .59)
         y_low = chart.value_axis.minimum_scale
         y_high = chart.value_axis.maximum_scale
         annotations = spec.get("annotations", [])
-        column_step = width * .90 / len(spec["labels"])
+        column_step = width * plot_width / len(spec["labels"])
         for annotation in annotations:
             index = annotation["index"]
             level = (annotation["value"] - y_low) / (y_high - y_low)
-            line_y = 2.78 + 4.18 * (.16 + .59 * (1 - level))
-            center = x + width * .08 + column_step * (index + .5)
+            line_y = 2.78 + 4.18 * (plot_top + plot_height * (1 - level))
+            center = x + width * plot_left + column_step * (index + .5)
             if index < len(annotations) - 1:
                 connector = slide.shapes.add_connector(
                     MSO_CONNECTOR.STRAIGHT, Inches(center + column_step * .20), Inches(line_y),
                     Inches(center + column_step * .80), Inches(line_y)
                 )
                 connector.name = f"{spec['id']} 成本桥连接 {index}"
-                connector.line.color.rgb = RGBColor.from_string("878F99")
+                connector.line.color.rgb = RGBColor.from_string(GREY.lstrip("#"))
                 connector.line.width = Pt(.65)
             chart_text(slide, f"{spec['id']} 金额 {index}", center, line_y - .28, 1.15,
                        annotation["text"], 14, True)
@@ -265,7 +284,7 @@ def native_chart(slide, spec, compact, right=False):
 
 def build(template_path, model_path, output):
     model = json.loads(model_path.read_text())
-    charts = {chart["id"]: chart for chart in model["charts"]}
+    charts = {chart["id"]: chart for chart in styled_charts(model)}
     tables = {sheet["name"]: sheet["rows"] for sheet in model["sheets"]}
 
     def value(sheet, row, column=1):
@@ -324,7 +343,7 @@ def build(template_path, model_path, output):
     ]
     presentation = Presentation(template_path)
     properties = presentation.core_properties
-    properties.title = "美国数据中心电力成本分摊研究 R3 待审稿"
+    properties.title = "美国数据中心电力成本分摊研究 R4 待审稿"
     properties.author = ""
     properties.last_modified_by = ""
     properties.revision = 1
@@ -335,7 +354,7 @@ def build(template_path, model_path, output):
             ("零售保护从接入日判断。", "新接入项目的可避免增量成本由计算负荷客户承担，签署前获州批准的安排继续有效。技术修法S.5848已过参院，仍待众院审议。"),
         ], "白宫、美国国会、", []),
         ("项目净新增支出取决于既有费率回收", [
-            ("先扣除原电费和接网出资。", f"{it_mw:g}MW IT项目原付电费{original_electricity:.0f}万美元/年，原接网出资{original_ci:.0f}万美元。条件情景新增电费{new_electricity:.0f}万美元/年，另增接网出资{added_ci:.0f}万美元。"),
+            ("先扣除原电费和接网出资。", f"{it_mw:g}MW IT代表项目按原制度测算电费{original_electricity:.0f}万美元/年，既有接网出资情景为{original_ci:.0f}万美元。条件情景新增电费{new_electricity:.0f}万美元/年，另增接网出资{added_ci:.0f}万美元。"),
             ("居民和其他工商共同受益。", f"若新增收费全额抵扣原转嫁，居民按{resident_weight:.0f}%分摊，居民与其他工商分别少承担{annual_res:.0f}万和{annual_ci:.0f}万美元/年，{res_count:g}万户样本月均少付{bill:.2f}美元。"),
         ], "AEP Ohio、Digital Realty、", ["P03"]),
         ("电量爬坡越慢则单位电费越高", [

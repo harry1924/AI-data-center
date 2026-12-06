@@ -94,6 +94,12 @@ Digital Realty 披露的北弗吉尼亚 390 MW、Charlotte 212 MW 和 Atlanta 19
 - 重点跟踪 2027-03-03 前的 FERC 政策和 NOPR、S.5848 众院及签署状态、后续终规和费率申报，及实际工程投运、服务等级与收入需求抵扣。
 
 
+## R4 图表送审
+
+九幅正式图已按宏观报告 Skill 重绘并保持 P02-P10 稳定 ID。研究数据与公式沿用 R3。HTML 为先审稿，Excel 和原生申万 PPT 同步供核对，待审核确认。
+
+[图表对应与口径](r4-charts.md) · [独立复验](review-r4.md)
+
 ## 交付文件与复算
 
 - [统一图集](图集.html)、[原生图与现金流模型](模型.xlsx)、[可编辑申万版演示稿](presentation.pptx)

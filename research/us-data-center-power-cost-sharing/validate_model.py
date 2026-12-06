@@ -1,4 +1,4 @@
-"""Audit a generated baseline or build a temporary non-default R3 clone."""
+"""Audit a generated baseline or build a temporary non-default clone."""
 import argparse
 import json
 import math
@@ -140,7 +140,7 @@ def run():
     parser.add_argument("--template", type=Path, help="Build and test the non-default clone")
     args = parser.parse_args()
     source = Path(__file__).resolve().parent
-    with TemporaryDirectory(prefix="power-r2-test-") as temp:
+    with TemporaryDirectory(prefix="power-model-test-") as temp:
         root = Path(temp)
         directory = source
         if args.template:
