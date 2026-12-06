@@ -194,11 +194,9 @@ def svg(spec):
                     items.append(f'<rect x="{xx-w/2}" y="{y}" width="{w}" height="{bottom-y}" fill="#{COLORS[j]}"><title>{row[0]} {v}</title></rect>')
                     items.append(_text(xx,y-5,v))
                 else:
-                    mm=6.3
-                    xx=x+(j-2)*3.45
-                    marker=(f'<circle cx="{xx}" cy="{y}" r="{mm/2}" fill="white" stroke="#{COLORS[j]}" stroke-width="1.8">'
-                            if j==4 else f'<rect x="{xx-mm/2}" y="{y-mm/2}" width="{mm}" height="{mm}" fill="#{COLORS[j]}">')
-                    items.append(marker+f'<title>{row[0]} {spec["headers"][j+1]} {v}</title>'+('</circle>' if j==4 else '</rect>'))
+                    width=3.2
+                    xx=x+(j-2)*3.9
+                    items.append(f'<rect x="{xx-width/2}" y="{y}" width="{width}" height="{bottom-y}" fill="#{COLORS[j]}"><title>{row[0]} {spec["headers"][j+1]} {v}</title></rect>')
             if points:
                 items.insert(-len(points),f'<polyline points="{" ".join(points)}" fill="none" stroke="#{COLORS[j]}" stroke-width="2.2"/>')
         if spec['id']=='energization':
@@ -232,8 +230,8 @@ def add_chart(book,spec):
                 sheet.cell(i,4,f'=B{i}-C{i}')
     count=nseries(spec)
     kind=spec['kind']
-    chart=LineChart() if kind=='line' or spec['id']=='monthly' else BarChart()
-    if kind!='line' and spec['id']!='monthly':
+    chart=LineChart() if kind=='line' else BarChart()
+    if kind!='line':
         chart.type='bar' if kind=='bar' else 'col'
         chart.grouping='clustered'
         chart.overlap=-5
@@ -258,14 +256,12 @@ def add_chart(book,spec):
         r=spec['rows']
         ser.cat=AxDataSource(strRef=StrRef(f=str(cats),strCache=StrData(ptCount=len(r),pt=[StrVal(idx=i,v=label or '\u00a0') for i,label in enumerate(labels)])))
         ser.val.numRef.numCache=NumData(formatCode='0.##',ptCount=len(r),pt=[NumVal(idx=i,v=row[j+1]) for i,row in enumerate(r) if row[j+1] is not None])
-        if kind=='line' or spec['id']=='monthly':
+        if kind=='line':
             ser.graphicalProperties.line.solidFill=COLORS[j]
-            if spec['id']=='monthly':
-                ser.graphicalProperties.line.noFill=True
             ser.graphicalProperties.line.width=22000
-            ser.marker.symbol='square' if spec['id']=='monthly' and j<4 else 'circle'
+            ser.marker.symbol='circle'
             ser.marker.size=4
-            ser.marker.graphicalProperties.solidFill='FFFFFF' if spec['id']=='monthly' and j==4 else COLORS[j]
+            ser.marker.graphicalProperties.solidFill=COLORS[j]
             ser.marker.graphicalProperties.line.solidFill=COLORS[j]
         else:
             ser.graphicalProperties.solidFill=COLORS[j]
@@ -282,7 +278,7 @@ def add_chart(book,spec):
     chart.y_axis.scaling.max=spec['max']
     chart.y_axis.majorUnit=spec['step']
     chart.y_axis.dispUnits=DisplayUnitsLabelList(custUnit=1,dispUnitsLbl=DisplayUnitsLabel(tx=_chart_text(spec['unit'])))
-    if kind=='line' or spec['id']=='monthly':
+    if kind=='line':
         chart.smooth=False
         for ser in chart.series:
             ser.smooth=False
