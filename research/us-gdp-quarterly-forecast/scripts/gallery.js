@@ -311,45 +311,40 @@ function makeSVG(base, compact=false, measure='both') {
       }
     }
   }
-  if(dualResponse) {
-    const selected=pressure.indexOf(Number(base.selectedUSShock??10));
+  if(dualResponse||spec.id==='G13c') {
+    const shock=dualResponse?base.selectedUSShock:base.selectedShock;
+    const selected=pressure.indexOf(Number(shock??10));
     if(selected>=0) {
       const xp=xAt(selected), preferLeft=xp>(left+right)/2;
+      const labelX=xp+(preferLeft?-12:12), anchor=preferLeft?'end':'start';
+      const markerAttr=dualResponse?'data-selected-us-shock':'data-selected-shock';
+      const labelAttr=dualResponse?'data-us-response-label':'data-response-label';
       const names=['财富','2027','2028'];
-      const points=spec.series.map((series,i)=>({
-        series,i,value:series.values[selected],yp:(i?yAtRight:yAt)(series.values[selected]),
-      })).filter(point=>point.value!==null).sort((a,b)=>a.yp-b.yp);
-      line(xp,top,xp,bottom,'selected-shock',{stroke:'#5B9BD5','stroke-width':1,'stroke-dasharray':'2 4'});
-      points.forEach(({series,i,yp})=>{
-        element(svg,'circle',{cx:xp,cy:yp,r:6-i,fill:i===0?'#fff':series.color,stroke:series.color,
-          'stroke-width':i===0?2.5:1.4,'data-selected-us-shock':pressure[selected]});
+      const points=spec.series.map((series,i)=>{
+        const value=series.values[selected], y=dualResponse&&i>0?yAtRight:yAt;
+        const content=dualResponse?`${names[i]} ${displayNumber(value,2,true)}`:
+          `${series.label} ${displayNumber(value,4,true)} pp`;
+        return {series,value,content,yp:y(value),radius:6-i};
+      }).filter(point=>point.value!==null);
+      const ordered=[...points].sort((a,b)=>a.yp-b.yp);
+      const spacing=32;
+      let previous=top+12-spacing;
+      ordered.forEach((point,index)=>{
+        const ceiling=bottom-5-spacing*(ordered.length-1-index);
+        point.labelY=Math.min(ceiling,Math.max(previous+spacing,point.yp+5));
+        previous=point.labelY;
       });
-      let previous=top-9;
-      points.forEach(({series,i,value,yp},index)=>{
-        const labelY=Math.min(bottom-6-21*(points.length-index-1),Math.max(previous+21,yp+5));
-        previous=labelY;
-        if(Math.abs(labelY-5-yp)>8) line(xp,yp,xp+(preferLeft?-9:9),labelY-5,'selected-leader',
-          {stroke:series.color,'stroke-width':1});
-        text(xp+(preferLeft?-11:11),labelY,`${names[i]} ${displayNumber(value,2,true)}`,
-          'point-label',preferLeft?'end':'start',series.color).dataset.usResponseLabel=series.label;
-      });
-    }
-  }
-  if(spec.id==='G13c') {
-    const selected=spec.labels.indexOf(String(base.selectedShock??10));
-    if(selected>=0) {
-      const xp=xAt(selected);
       line(xp,top,xp,bottom,'selected-shock',{stroke:'#5B9BD5','stroke-width':1,'stroke-dasharray':'2 4'});
-      spec.series.forEach((series,i)=>{
-        const v=series.values[selected];
-        if(v===null) return;
-        const yp=yAt(v);
-        element(svg,'circle',{cx:xp,cy:yp,r:6,fill:'#fff',stroke:series.color,
-            'stroke-width':2.7,'data-selected-shock':spec.labels[selected]});
-        const preferLeft=xp>(left+right)/2;
-        const label=`${series.label} ${displayNumber(v,4,true)} pp`;
-        text(xp+(preferLeft?-10:10),Math.min(bottom-5,Math.max(top+11,yp+(i===0?14:-11))),
-             label,'point-label',preferLeft?'end':'start',series.color).dataset.responseLabel=series.label;
+      points.forEach(({series,yp,labelY})=>{
+        const guideX=labelX+(preferLeft?2:-2);
+        line(xp,yp,guideX,labelY-5,'selected-leader',{stroke:series.color,'stroke-width':1});
+      });
+      points.forEach(({series,yp,radius})=>{
+        element(svg,'circle',{cx:xp,cy:yp,r:radius,fill:'#fff',stroke:series.color,
+          'stroke-width':radius===6?2.5:1.6,[markerAttr]:pressure[selected]});
+      });
+      points.forEach(({series,content,labelY})=>{
+        text(labelX,labelY,content,'point-label',anchor,series.color).setAttribute(labelAttr,series.label);
       });
     }
   }
@@ -753,11 +748,11 @@ function updateUSWealthResponse() {
   if (!row) { target.textContent='缺测'; return; }
   const amount=value=>displayNumber(value,2,true);
   readoutCards(target,[
-    ['美股额外涨跌',displayNumber(choice,0,true)+'%'],
+    ['2027Q1美股相对同季基准季末价的额外变化',displayNumber(choice,0,true)+'%'],
     ['2027Q1居民名义财富存量差',amount(row.wealth_trillion)+' 万亿美元'],
     ...[2027,2028].flatMap(year=>[
-      [year+'全年实际消费 · 含进口',amount(row['pce_'+year])+' 十亿美元（2017年价）'],
-      [year+'全年实际消费中的国内部分',amount(row['domestic_'+year])+' 十亿美元（2017年价）'],
+      [year+'全年实际消费变化 · 总额（含进口）',amount(row['pce_'+year])+' 十亿美元（2017年价）'],
+      [year+'全年实际消费变化 · 国内部分（扣进口）',amount(row['domestic_'+year])+' 十亿美元（2017年价）'],
     ]),
   ]);
   spec.selectedUSShock=choice;

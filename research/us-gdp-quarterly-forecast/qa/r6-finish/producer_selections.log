@@ -1,0 +1,4 @@
+/workspace/work/gdp-r6/check_close.py:38: SyntaxWarning: invalid escape sequence '\d'
+  const shown=nodes.map(n=>+n.textContent.match(/[+-]?\d+\.\d+/)[0]);
+No label overlap/crop across 39 scenarios. Signed labels match live underlying data and markers retain guides.
+PNG verified 1417×945 300dpi for G13c ai_basket -20, G13c ai_basket -10, G13c ai_basket +0, G13c ai_basket +10, G13c ai_basket +20, G13c all_listed -20, G13c all_listed -10, G13c all_listed +0, G13c all_listed +10, G13c all_listed +20, G13e us_listed -20, G13e us_listed -10, G13e us_listed +0, G13e us_listed +10, G13e us_listed +20

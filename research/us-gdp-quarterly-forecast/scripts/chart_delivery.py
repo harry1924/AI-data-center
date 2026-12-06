@@ -157,7 +157,7 @@ def build_panel(panel, source):
         "numeric_domain": {
             "G13c":[-30,30,10,"股价额外涨跌幅（%）"],
             "G13d":[-30,30,10,"股价额外涨跌幅（%）"],
-            "G13e":[-30,30,10,"2027Q1美股额外涨跌（%）"],
+            "G13e":[-30,30,10,"2027Q1相对同季基准季末价的额外变化（%）"],
             "G15a":[-20,100,20,"2027年美国境内AI实际投资增速（%）"],
         }.get(panel.id),
         "y_scales":US_WEALTH_SCALES if panel.id=="G13e" else None,
@@ -326,8 +326,26 @@ def native_charts(book,pairs,columns,fmt,version):
         response=config.mode=="response" or dual_response
         dual=config.mode=="dual"
         dates_on_axis=config.period in ("quarter","year") and config.mode!="stack"
-        legend_labels = (["财富差","2027消费","2028消费"] if dual_response else
+        native_quarter_labels=config.id in {"G03","G02","G07c","G09a"}
+        legend_labels = (["名义财富差（万亿美元）","2027消费增量","2028消费增量（十亿美元）"] if dual_response else
                          ["股价（%，左轴）","GDP贡献（pp，右轴）"] if dual else [c["label"] for c in series])
+        unit=spec["unit"]
+        tick_suffix="%" if "%" in unit else "pp" if unit==UA else ""
+        if unit=="百分点/%":
+            legend_labels[-1]="GDP增速（%）"
+            if config.id in ("G03","G03b"):
+                legend_labels[:3]=["AI投资净额","AI财富","非AI"]
+            tick_suffix="pp"
+        amount_legends={
+            "G07a":["实际投资（十亿美元，2017价）","名义投资"],
+            "G09d":["少投（十亿美元）","进口减少","国内净量减少"],
+            "G09b":["名义缺口（万亿美元）","实际缺口（2017价）"],
+            "G09c":["完全传导（十亿美元）","消费减少","国内消费","GDP减少"],
+            "G12a":["标普500（2022Q1=100）","AI篮子"],
+            "G12b":["实际有效财富（十亿美元，2017价）"],
+            "G12c":["含进口（十亿美元，2017价）","扣进口后"],
+        }
+        legend_labels=amount_legends.get(config.id,legend_labels)
         def axis_label(label):
             if "Q" not in label:
                 return label
@@ -481,7 +499,7 @@ def native_charts(book,pairs,columns,fmt,version):
                               "fill":{"color":c["color"]},"border":{"none":True}}}
                 if c["key"]=="base_turn":
                     attributes["data_labels"]={
-                        "value":True,"position":"above","font":font,
+                        "value":True,"position":"below","font":font,
                         "custom":[{"value":f"{label} {v:.1f}"} if v is not None else {"delete":True}
                                   for label,v in zip(labels,c["values"])],
                     }
@@ -504,7 +522,7 @@ def native_charts(book,pairs,columns,fmt,version):
                 info["name_data"]=[legend_labels[j-1]]
                 annotated={}
                 if config.id=="G03b" and k==1 and c["key"]=="gdp_calendar_pct":
-                    annotated["data_labels"]={"value":True,"position":"above","font":font,
+                    annotated["data_labels"]={"value":True,"position":"below","font":font,
                          "custom":[{"value":f"{v:.2f}%"} if label in {"2027","2028","2029"} and v is not None else {"delete":True}
                                    for label,v in zip(labels,values)]}
                 main_line.add_series({**info,**annotated,"line":{"color":c["color"],"width":1.55,
@@ -550,6 +568,17 @@ def native_charts(book,pairs,columns,fmt,version):
             main_line.add_series({**values,"line":{"none":True},"marker":{"type":"none"},
                 "data_labels":{"value":True,"position":"above","font":font,
                     "custom":[{"value":f"AI {v:.2f}"} if v is not None else {"delete":True} for v in marked]}})
+        if native_quarter_labels:
+            # Category spacing preserves stacked bar widths. Visible native data labels
+            # provide horizontal year ticks in renderers that wrap category labels.
+            positions=[low if label else None for label in sparse]
+            col=auxiliary("年份横排位置",positions)
+            marker=options(col,col,positions)
+            marker["name_data"]=["年份横排位置"]
+            legend_hidden.append(len(chart.series)+len(main_line.series))
+            main_line.add_series({**marker,"line":{"none":True},"marker":{"type":"none"},
+                "data_labels":{"value":True,"position":"below","font":font,
+                    "custom":[{"value":label} if label else {"delete":True} for label in sparse]}})
         if dual:
             chart.combine(secondary_bar)
         elif main_line is not chart:
@@ -558,13 +587,13 @@ def native_charts(book,pairs,columns,fmt,version):
         chart.show_na_as_empty_cell()
         chart.set_chartarea({"border":{"none":True},"fill":{"color":"white"}})
         top=.49 if config.id=="G15b" else .41 if dual_response else .42 if count>=3 else .39
-        if count>=6:
-            top=.52
-        bottom=.77 if dual_response else .78 if config.id in ("G15b","G10a","G10b") else .90
+        top={"G02":.62,"G03":.48,"G03b":.48,"G04":.48,"G05a":.52,"G07a":.48,
+             "G09c":.56,"G13e":.55}.get(config.id,top)
+        bottom=.71 if dual_response else .78 if config.id in ("G15b","G10a","G10b") else .84 if native_quarter_labels else .90
         chart.set_plotarea({"border":{"none":True},"fill":{"color":"white"},
-                           "layout":{"x":.15 if dual_response else .18,"y":top,
-                                     "width":.71 if dual_response else .785,"height":bottom-top}})
-        titles={"G13e":"美股涨跌对居民财富与消费的影响\n左轴万亿美元 · 右轴十亿美元（2017价）",
+                           "layout":{"x":.14 if dual_response else .18,"y":top,
+                                     "width":.67 if dual_response else .785,"height":bottom-top}})
+        titles={"G13e":"美股财富与消费（模型条件估计）\n右轴为全年实际总消费变化（2017价）",
                 "G15a":"2027年AI投资增速与全年GDP","G15b":"季度GDP环比折年：条件预测\n图例为2027全年AI实际投资增速",
                 "G13c":"AI8股价冲击与全年GDP增速","G13d":"全市场（含海外）与GDP增速",
                 "G12c":"AI财富消费支持（季调折年）"}
@@ -579,8 +608,20 @@ def native_charts(book,pairs,columns,fmt,version):
                               "values_data":[low,high],
                               "line":{"color":GRAY,"dash_type":"dash","width":1},
                               "marker":{"type":"none"}})
+        if config.id in ("G13e","G15b"):
+            # Explicit DrawingML paragraphs retain the chart title color in each line in Calc.
+            write_paragraph=chart._write_a_p_rich
+            def paragraphs(self,text,font,ignore_rich_pr,write=write_paragraph):
+                for idx,part in enumerate(text.split("\n")):
+                    write(part,{**font,"size":1400} if idx else font,ignore_rich_pr)
+            chart._write_a_p_rich=MethodType(paragraphs,chart)
         chart.set_title({"name":titles.get(config.id,spec["title"]),"name_font":{"name":FONT,"size":17,"color":BLUE,"bold":False}})
-        chart.set_legend({"position":"top","font":font,"delete_series":legend_hidden})
+        legend={"position":"top","font":font,"delete_series":legend_hidden}
+        if config.id in {"G03","G02","G03b","G04","G05a","G07a","G09c","G13e"}:
+            legend_y=.25 if dual_response else .15
+            legend_height={"G02":.40,"G09c":.36,"G13e":.28}.get(config.id,.24)
+            legend["layout"]={"x":.025,"y":legend_y,"width":.95,"height":legend_height}
+        chart.set_legend(legend)
         x_axis={
             "text_axis":not response,"position_axis":"between" if stack or dual else "on_tick","label_position":"low",
             "interval_unit":1,"interval_tick":spec["step"],"major_tick_mark":"outside",
@@ -603,15 +644,19 @@ def native_charts(book,pairs,columns,fmt,version):
         if config.id in ("G13c","G13d","G15a"):
             x_axis.pop("name",None)
             x_axis.update({"num_format":'0"%"'})
+        if dual_response:
+            x_axis["name"]="2027Q1额外变化（%）\n相对同季基准季末价"
         if config.id=="G15b":
             x_axis.update({"name":"2026Q4为共同即时估计起点","name_font":font})
+        if native_quarter_labels:
+            x_axis["label_position"]="none"
         chart.set_x_axis(x_axis)
         chart.set_y_axis({
             "crossing":0 if stack or dual_response else "min","major_tick_mark":"outside",
             "major_gridlines":{"visible":False},"num_font":font,"line":axis,
             "min":low,"max":high,"major_unit":step,
             "num_format":"0" + ("."+"0"*decimals if decimals else "") +
-                         ('"%"' if config.id in ("G15a","G15b") else ""),
+                         (f'"{tick_suffix}"' if tick_suffix else ""),
             "num_format_linked":False,
         })
         if dual:
@@ -889,12 +934,12 @@ def make_panels(tables, pressure_note):
             c("gdp_contribution_pp","AI财富贡献 · 右轴",AI_WEALTH),
         ),"AI篮子为居民持有的八家AI公司。GDP贡献包含先前季度价格的滞后效应。同季度涨跌幅与GDP贡献作并列对照。",
         mode="dual",secondary_unit="GDP贡献（百分点）"),
-        Panel("G13e","涨跌幅与财富效应","美股涨跌对居民财富与消费的影响","名义财富（万亿美元）",
+        Panel("G13e","涨跌幅与财富效应","美股财富与消费变化（模型条件估计）","名义财富存量差（万亿美元）",
               "美股财富与消费金额","price_shock_pct",(
-            l("wealth_trillion","财富差（左）",CYAN),l("pce_2027","2027消费（右）",BLUE),
-            l("pce_2028","2028消费（右）",RED),
+            l("wealth_trillion","名义财富差（左）",CYAN),l("pce_2027","2027消费增量（右）",BLUE),
+            l("pce_2028","2028消费增量（右）",RED),
         ),"2027Q1同时冲击AI8与其他美国上市股票，海外沿基准。财富为相对基准的名义存量差。消费为各年实际PCE变化，含进口。",
-        mode="dual_response",secondary_unit="实际消费（十亿美元，2017价）"),
+        mode="dual_response",secondary_unit="全年实际总消费变化（十亿美元，2017价）"),
         Panel("G13b","涨跌幅与财富效应","居民上市股票（含海外）与GDP","股价变化（%）","all_listed历史图","quarter",(
             l("price_return_pct","居民上市股票涨跌 · 左轴",GDP_BLUE),
             c("gdp_contribution_pp","居民上市股票财富贡献 · 右轴",AI_WEALTH),
@@ -1316,7 +1361,7 @@ def us_wealth_controls(rows):
     options="".join(f'<option value="{float(r["price_shock_pct"]):g}"'
                     f'{" selected" if float(r["price_shock_pct"])==10 else ""}>'
                     f'{float(r["price_shock_pct"]):+g}%</option>' for r in rows)
-    return ('<div class="analysis-block"><h3>美股涨跌对应的财富与消费金额</h3>'
+    return ('<div class="analysis-block"><h3>相对基准的财富存量差与全年实际消费变化</h3>'
             '<label for="us-wealth-shock">2027Q1美股额外涨跌</label> '
             f'<select id="us-wealth-shock">{options}</select>'
             '<div id="us-wealth-readout" aria-live="polite"></div>'

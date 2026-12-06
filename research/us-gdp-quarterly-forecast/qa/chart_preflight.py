@@ -60,7 +60,7 @@ def inspect_workbook(file,gallery):
             if source in ORIGINAL:
                 axis_formats=root.xpath('//*[local-name()="valAx"]/*[local-name()="numFmt"]')
                 assert len(axis_formats)==1 and axis_formats[0].get("sourceLinked")=="0",name
-                assert axis_formats[0].get("formatCode") in ("0","0.0"),name
+                assert axis_formats[0].get("formatCode") in ("0","0.0",'0"%"','0.0"%"','0"pp"','0.0"pp"'),name
             if source in ("G10a","G10b","G13c","G13d","G15a"):
                 assert types==["scatterChart"],types
             if source in ("G13a","G13b"):

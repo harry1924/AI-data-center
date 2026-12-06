@@ -36,9 +36,9 @@ G15b,默认,gdp_25,25%,#00AAEB,HTML实线，Excel预测虚线（首季共用即�
 G15b,默认,gdp_0,0%,#9E0000,HTML实线，Excel预测虚线（首季共用即时估计）
 G13a,默认,price_return_pct,AI篮子价格涨跌 · 左轴,#003296,历史实线，预测虚线
 G13a,默认,gdp_contribution_pp,AI财富贡献 · 右轴,#00AAEB,柱
-G13e,默认,wealth_trillion,财富差（左）,#00AAEB,虚线带点
-G13e,默认,pce_2027,2027消费（右）,#003296,实线带点
-G13e,默认,pce_2028,2028消费（右）,#E65F5F,点划线带点
+G13e,默认,wealth_trillion,名义财富差（左）,#00AAEB,虚线带点
+G13e,默认,pce_2027,2027消费增量（右）,#003296,实线带点
+G13e,默认,pce_2028,2028消费增量（右）,#E65F5F,点划线带点
 G13b,默认,price_return_pct,居民上市股票涨跌 · 左轴,#003296,历史实线，预测虚线
 G13b,默认,gdp_contribution_pp,居民上市股票财富贡献 · 右轴,#00AAEB,柱
 G13c,AI8,diff_2027,2027年,#003296,实线带点
