@@ -1,0 +1,8 @@
+资料,范围,结果,来源
+TCEQ IMS,查全州历史完成和待审记录与档案号413182,直连522；未取到连续导出；该ID的结案类型与日期未纳入,https://www2.tceq.texas.gov/airperm/index.cfm
+TCEQ查询及原始数据目录,查历史批量字段与2026年8月底的新门户公告,目录直连404；索引确认有完成/待办查询及迁移提示；未取到全量连续底稿,https://www.tceq.texas.gov/agency/data/lookup-data/download-data.html
+TCEQ中央案卷,按10月队列全部案卷许可号及候选公开案卷检索；交叉核对技术审查和有日期的决定,直连503；使用可读官方案卷索引/正文和已保存原件；无结果保留缺失,https://records.tceq.texas.gov/
+FracTracker选前索引,10月19日和21日两张表54个实体行含章节空行及重复行,保留原工作簿；用两个表的明确审查/收件案卷建立固定组,https://fractracker.org/2026/10/texas-data-center-permits-after-governor-halt/
+宾州DEP跟踪器,既有截面及原始字段,有申请日和状态；未取得通用决定日或可比较历史快照,https://gis.dep.pa.gov/DataCenterPermitTracker/
+宾州DEP及Bulletin,检索2026年数据中心空气计划批准和通知,核实Falls二期11月10日签发和11月28日公告；与12月4日协议分列,https://www.pa.gov/agencies/dep/dep-regions/southeast-regional-office
+Sumter与Nashville,从解除或到期到12月6日的地方许可记录,延续R3已核地方阶段；未核到可作办理序列的决定记录,https://www.sumtercountysc.gov/

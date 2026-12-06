@@ -1,0 +1,17 @@
+﻿辖区,权限,事件日,动作,判断,来源
+南卡Sumter县,县,2026-11-10,三读5比2通过撤销临时暂停,已确认地方程序恢复方向；签署文本及新发证量未核,https://www.youtube.com/watch?v=fkjOp2mQ7fc&t=1092s
+佐治亚Alpharetta,市,2026-11-16,既有Royal 400园区扩建及变电站附条件获批,现有设施扩建的地方个案；无办理时长对照,https://alpharettaga.api.civicclerk.com/v1/Meetings/GetAttachmentFile(fileId=32353)
+犹他Carbon县,县,2026-11-12,Raceway附条件用地许可,地方个案；3GW是规划配套发电规模，IT负荷与通电待核,https://www.utah.gov/pmn/sitemap/notice/1121867.html
+宾州Little Blue Solar,区域电网,未核,PJM于11月10日披露既有快速通道储能项目,500MW为发电侧储能名义规模；受理事件日及接入协议未核,https://insidelines.pjm.com/pjm-accepts-first-expedited-interconnection-track-projects/
+印第安纳NIPSCO,联邦,2026-11-19,FERC批准关联批发供电协议,供应协议获批；项目通电与州审批耗时未核,https://www.ferc.gov/sites/default/files/2026-11/E-4-ER26-3474-000.pdf
+加州CAISO,区域电网,2026-11-16,向FERC递交大负荷灵活接入修订,窗口内为提案；实施待核,https://www.caiso.com/documents/nov-16-2026-tariff-amendment-large-loads-er27-532.pdf
+马里兰Anne Arundel,县,2026-11-26,10月通过的地方暂停在窗口内生效,限制方向；记录生效日,https://www.aacounty.org/county-council/legislation/bill-no-63-26
+联邦H.R.2347,联邦,2026-12-03,法律签署；部分规则需后续制定,不纳入州级提速判定,https://www.govinfo.gov/content/pkg/BILLS-119hr2347enr/html/BILLS-119hr2347enr.htm
+明尼苏达Minneapolis,市,2026-11-22,六个月暂停于11月21日届满；延续适用原分区,可按既有规则申请；暂未核到新增批准,https://www.minneapolismn.gov/business-services/planning-zoning/amendments/proposed-adopted/data-centers/
+田纳西Nashville及Davidson县,市县合一,2026-12-01,暂停按条例届满,恢复按修订后分区规则办理；暂未核到新增批准,https://nashville.legistar.com/View.ashx?GUID=178F127E-72C9-42EA-9836-D935A7FBAAD4&ID=15702335&M=F | https://www.wsmv.com/2026/12/02/nashville-data-center-permit-pause-ends-group-calls-more-rules/
+北卡Mount Airy,市,2026-11-05,通过数据中心分区条例并解除本市临时暂停,地方新规下恢复；Surry县另有暂停；尚无发证量,https://www.mountairy.org/AgendaCenter/ViewFile/Agenda/_11052026-829 | https://www.newsbreak.com/the-mount-airy-news-1593750/5033980507074-data-centers-not-dashing-to-town
+伊利诺伊Lee县,县,2026-11-19,原拟到期暂停延长至2027年2月25日,名义到期未恢复；会议报道,https://cookcountychronicle.com/article/lee-county-data-center-pause-extended-to-feb-25/
+宾州Bucks县 Amazon Falls,州DEP,2026-12-04,签署具约束力的GRID同意令与协议，早前已获地方批准,达到可进入DEP滚动审查的两项门槛；发证、审查时长与通电均待核,https://www.pa.gov/agencies/dep/newsroom/2026-12-04-shapiro-admin-secures-legally-binding-agreements-with-data-center-devs-amazon-qts | https://files.dep.state.pa.us/RegionalResources/SERO/SEROPortalFiles/Community%20Info/AmazonDCFallsTwp/Final_Signed_AWS_Falls_Township_COA.pdf
+宾州Schuylkill县 Amazon Kline,州DEP,2026-12-04,签署具约束力的GRID同意令与协议，早前已获地方批准,达到可进入DEP滚动审查的两项门槛；发证、审查时长与通电均待核,https://www.pa.gov/agencies/dep/newsroom/2026-12-04-shapiro-admin-secures-legally-binding-agreements-with-data-center-devs-amazon-qts | https://files.dep.state.pa.us/RegionalResources/NERO/NEROPortalFiles/CommunityInformation/DataCenters/AmazonDCKlineTwp/Final_Signed_AWS_Kline_Township_COA.pdf
+宾州Luzerne县 Amazon Salem,州DEP,2026-12-04,签署具约束力的GRID同意令与协议，早前已获地方批准,达到可进入DEP滚动审查的两项门槛；发证、审查时长与通电均待核,https://www.pa.gov/agencies/dep/newsroom/2026-12-04-shapiro-admin-secures-legally-binding-agreements-with-data-center-devs-amazon-qts | https://files.dep.state.pa.us/RegionalResources/NERO/NEROPortalFiles/CommunityInformation/DataCenters/AmazonDCSalemTwp/Final_Signed_AWS_Salem_Township_COA.pdf
+宾州Luzerne县 QTS Salem,州DEP,2026-12-04,签署具约束力的GRID同意令与协议，早前已获地方批准,达到可进入DEP滚动审查的两项门槛；发证、审查时长与通电均待核,https://www.pa.gov/agencies/dep/newsroom/2026-12-04-shapiro-admin-secures-legally-binding-agreements-with-data-center-devs-amazon-qts | https://files.dep.state.pa.us/RegionalResources/NERO/NEROPortalFiles/CommunityInformation/DataCenters/QTSDCSalemTwp/Final_Signed_QTS_Salem_Township_COA.pdf
