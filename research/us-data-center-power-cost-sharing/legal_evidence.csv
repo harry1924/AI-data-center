@@ -1,0 +1,26 @@
+id,source,published,period,section,unit,status,url
+L01,White House,2026-12-03,2026-12-03,Signing announcement,date,official full announcement,https://www.whitehouse.gov/briefings-statements/2026/12/congressional-bill-h-r-2347-signed-into-law/
+L02,NARA/OFR,rolling,2026-12-03,Public law row 119-155,140 Stat. 1142,official listing,https://www.archives.gov/federal-register/laws/current.html
+L03,GovInfo H.R.2347 ENR,2026-12-03,2026-12-03,§2107 and FPA §229,statutory text,official indexed extracts plus enrolled text mirror,https://www.govinfo.gov/content/pkg/BILLS-119hr2347enr/html/BILLS-119hr2347enr.htm
+L04,Congressional Record,2026-12-01,2026-12-01,§2107 preliminary rules / amendment,statutory text,official indexed extracts,https://www.govinfo.gov/content/pkg/CREC-2026-12-01/html/CREC-2026-12-01-pt1-PgH6395-3.htm
+L05,FERC,2026-06-18,2025-10-23 to 2026-12-06,RM26-4 and six §206 proceedings,case numbers,official docket landing page,https://www.ferc.gov/cost-transparency-customer-protection
+L06,FERC,2025-01-27,2025-01-27,ERCOT jurisdiction sections 203 205 206,jurisdiction,official overview,https://www.ferc.gov/industries-data/electric/electric-power-markets/ercot
+L07,GovInfo S.5848 ES,2026-12-03,2026-12-03,S.5848 §1(h)-(j),statutory text,official indexed extracts,https://www.govinfo.gov/content/pkg/BILLS-119s5848es/html/BILLS-119s5848es.htm
+L08,GovInfo H.R.11213 IH,2026-12-03,2026-12-03,Referrals to three committees,legislative status,official metadata,https://www.govinfo.gov/app/details/BILLS-119hr11213ih
+L09,CBO,2026-12-04,week of 2026-12-07,S.5848 listed for possible suspension consideration,legislative status,official schedule,https://www.cbo.gov/publication/62900
+L10,Senate Congressional Record,2026-12-03,2026-12-03,Unanimous consent passage S.5848,legislative status,official proceedings indexed,https://www.govinfo.gov/content/pkg/CREC-2026-12-03/pdf/CREC-2026-12-03-pt1-PgS5932-5.pdf#page=2
+L11,White House,2026-03-04,2026-03-04,Voluntary Ratepayer Protection Pledge,participant commitments,official overview,https://www.whitehouse.gov/fact-sheets/2026/03/fact-sheet-president-donald-j-trump-advances-energy-affordability-with-the-ratepayer-protection-pledge/
+L12,Senate Congressional Record,2026-09-17,2026-09-16,H.R.9340 House 417-3,roll call,official proceedings indexed,https://www.govinfo.gov/content/pkg/CREC-2026-09-17/pdf/CREC-2026-09-17-pt1-PgS4774-3.pdf#page=2
+L13,PUCO,2025-07-09,2025-07-09,24-508-EL-ATA approval,tariff,regulator announcement,https://puco.ohio.gov/news/puco-orders-aep-ohio-to-create-data-center-specific-tariff
+L14,AEP Ohio,rolling,2025-07-23,Schedule DCT monthly minimum ramp and collateral,% and years,utility tariff explanation,https://www.aepohio.com/company/about/rates/data-center-tariff/
+L15,Virginia SCC,2025-11-25,from 2027-01-01,GS-5 at least 25MW minimum 85% T&D and 60% generation,MW and %,regulator summary,https://www.scc.virginia.gov/about-the-scc/newsreleases/release/scc-issues-order-on-dev-biennial-review-2025/scc-rules-in-dev-biennial-review-case.html
+L16,Michigan PSC,2026-10-01,2026-10-01,U-22058 20-year term 80% demand and 15-year minimum on exit,years and %,regulator summary,https://www.michigan.gov/mpsc/consumer/be-informed/tips/data-center-and-electric-service
+L17,Michigan Attorney General,2026-10-30,2026-10-30,Rehearing challenge of DTE/Google costs,case status,official challenge summary,https://www.michigan.gov/ag/news/press-releases/2026/10/30/ag-nessel-challenges-mpsc-approval-of-dtes-google-data-center-contracts
+L18,CPUC,2025-07-24,2025-07-24,D.25-07-039 interim PG&E Rule 30,tariff,official communications indexed,https://docs.cpuc.ca.gov/PublishedDocs/Published/G000/M574/K576/574576861.PDF#page=1
+L19,TURN filed at CPUC,2026-10,2026-10,A.24-11-007 response to abeyance and no linked load yet,procedural status,participant filing indexed,https://docs.cpuc.ca.gov/PublishedDocs/Efile/G000/M624/K555/624555947.PDF#page=3
+L20,Texas Legislature,2025-06,2025-06,SB6 new §37.0561,MW and USD,official enrolled text,https://capitol.texas.gov/tlodocs/89R/billtext/html/SB00006F.htm
+L21,Texas Register,2026-10-02,2026-10-08,PUCT 58481 / 16 TAC §25.194,USD/MW and USD,official adopted rule index / SEC companies corroboration,https://search.sos.texas.gov/texis/search/context.html?cmd=context&id=6ac6f4bbb
+L22,Georgia PSC,2025-01-23,2025-01-23,44280 new loads above 100MW and 5-15 year contract,MW and years,official release indexed,https://psc.ga.gov/site/assets/files/8617/media_advisory_data_centers_rule_1-23-2025.pdf#page=1
+L23,AEP Ohio Tariff Book,2026-12,2026-08-28 and 2026-10 cycle 1,DCT Sheet 223-3 to 223-5 and BTCR Sheet 401-1,USD/kW-month and cents/kWh,official filed tariff readable,https://www.aepohio.com/lib/docs/ratesandtariffs/Ohio/December_2026_Ohio_Power_Tariff_Book.pdf#page=155
+L24,AEP Ohio,2026-05,2026-05,Customer funds all required transmission investments for Piketon project,cost coverage,company project release,https://www.aepohio.com/company/news/view?releaseID=11922
+L25,AEP Ohio,2026-02,2026-02-12,AEP Ohio binding contracts 5642 MW vs previous 30000 MW requests at different stages,MW,company docket update,https://www.aepohio.com/company/news/view?releaseID=10753

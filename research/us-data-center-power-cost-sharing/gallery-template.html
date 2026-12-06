@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>美国电力成本分摊新法图集</title>
+<style>
+body{background:#f1f3f5;color:#15263b;font:16px "Microsoft YaHei","Noto Sans CJK SC",sans-serif;margin:0}
+main{max-width:1300px;margin:auto;padding:24px} h1{font-size:25px} nav{display:flex;gap:12px;flex-wrap:wrap;margin:14px 0}
+a{color:#005b95} button{background:white;border:1px solid #9ab0c1;border-radius:4px;color:#18364f;padding:7px 12px;cursor:pointer}
+#grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.card{background:white;border:1px solid #dde4eb;border-radius:6px;padding:6px;min-width:0}
+#grid.single{grid-template-columns:minmax(0,680px);justify-content:center}.chart{width:100%;height:auto;display:block}
+.meta{padding:3px 10px 10px}.source,.note{font-size:13px;line-height:1.6}.status{display:block;color:#315f7b;font-size:13px;margin-top:7px}
+@media(max-width:850px){#grid{grid-template-columns:minmax(0,1fr)}main{padding:12px}}
+</style></head>
+<body><main><h1>美国电力成本分摊新法图集</h1><nav id="nav"></nav>
+<p><button id="layout">切换单列</button> <button id="all">打包下载全部 PNG</button> <span id="batch-status" aria-live="polite"></span></p>
+<div id="grid"></div></main>
+<script type="application/json" id="data">__MODEL_JSON__</script>
+<script>
+"use strict";
+const colors=["#0070C0","#C00000","#21A38C","#7030A0","#E38B12"], axis="#5B9BD5";
+const charts=JSON.parse(document.querySelector("#data").textContent), grid=document.querySelector("#grid");
+const figures=[];
+function html(tag,parent,txt){
+ const node=document.createElement(tag);
+ if(txt!==undefined) node.textContent=txt;
+ parent.append(node);
+ return node;
+}
+function svg(tag,parent,attrs,txt){
+ const node=document.createElementNS("http://www.w3.org/2000/svg",tag);
+ Object.entries(attrs).forEach(([k,v])=>node.setAttribute(k,v));
+ if(txt!==undefined) node.textContent=txt;
+ parent.append(node);
+ return node;
+}
+function scale(values, isLine){
+ const lo=Math.min(...values, ...(isLine?[]:[0])), hi=Math.max(...values, ...(isLine?[]:[0]));
+ const span=hi-lo || Math.abs(hi)*0.2 || 1, target=span/5;
+ const power=10**Math.floor(Math.log10(target));
+ const step=([1,2,2.5,5,10].find(x=>x*power>=target)||10)*power;
+ const min=Math.floor(lo/step)*step, max=Math.ceil(hi/step)*step;
+ return {min,max:max===min?min+step:max,step};
+}
+function draw(card,c){
+ const plot=svg("svg",card,{class:"chart",viewBox:"0 0 600 400",width:600,height:400,role:"img","aria-label":c.title,
+   "font-family":"Microsoft YaHei, Noto Sans CJK SC, sans-serif",fill:"#15263b"});
+ svg("rect",plot,{width:600,height:400,fill:"#fff"});
+ const line=c.type!=="column" && c.type!=="bar";
+ const X=60,Y=105,E=584,B=355;
+ const pos=i=>line?X+10+(E-X-20)*i/Math.max(1,c.labels.length-1):X+(E-X)*(i+.5)/c.labels.length;
+ const sc=scale(c.series.flatMap(s=>s.values).filter(Number.isFinite),line);
+ const y=n=>B-(n-sc.min)/(sc.max-sc.min)*(B-Y);
+ svg("text",plot,{x:7,y:27,"font-size":"17pt","font-weight":700},c.title);
+ svg("text",plot,{x:7,y:95,"font-size":"14pt"},c.unit);
+ if(c.series.length>1){
+  let x=12, row=54;
+  c.series.forEach((s,i)=>{
+   if(x+s.name.length*18>588){x=12;row+=24;}
+   svg("line",plot,{x1:x,x2:x+18,y1:row-4,y2:row-4,stroke:colors[i%colors.length],"stroke-width":4});
+   const label=svg("text",plot,{x:x+24,y:row,"font-size":"14pt"},s.name);
+   x+=label.getComputedTextLength()+42;
+  });
+ }
+ for(let n=sc.min;n<=sc.max+sc.step/100;n+=sc.step){
+  const yy=y(n);
+  svg("line",plot,{x1:X-5,x2:E,y1:yy,y2:yy,stroke:Math.abs(n)<1e-9?axis:"#E6EDF5"});
+  svg("text",plot,{x:X-9,y:yy+6,"text-anchor":"end","font-size":"14pt"},String(Number(n.toFixed(6))));
+ }
+ svg("path",plot,{d:`M${X} ${Y}V${B}H${E}`,stroke:axis,fill:"none"});
+ c.labels.forEach((t,i)=>{
+  svg("line",plot,{x1:pos(i),x2:pos(i),y1:B,y2:B+5,stroke:axis});
+  svg("text",plot,{x:pos(i),y:B+27,"text-anchor":line&&i===0?"start":line&&i===c.labels.length-1?"end":"middle","font-size":"14pt"},t);
+ });
+ c.series.forEach((s,j)=>{
+  const color=colors[j%colors.length];
+  if(line){
+   let path="", continuous=false;
+   s.values.forEach((value,i)=>{
+    if(!Number.isFinite(value)){continuous=false;return;}
+    path+=(continuous?"L":"M")+pos(i)+" "+y(value);continuous=true;
+   });
+   svg("path",plot,{d:path,stroke:color,"stroke-width":2.5,fill:"none"});
+   s.values.forEach((v,i)=>{if(Number.isFinite(v))svg("circle",plot,{cx:pos(i),cy:y(v),r:3,fill:color});});
+  }else{
+   const span=(E-X)/c.labels.length*.76, w=span/c.series.length;
+   s.values.forEach((v,i)=>{if(Number.isFinite(v))svg("rect",plot,{x:pos(i)-span/2+j*w+1,y:Math.min(y(v),y(0)),width:Math.max(1,w-2),height:Math.abs(y(v)-y(0)),fill:color});});
+  }
+ });
+ return plot;
+}
+function save(blob,name){
+ const a=document.createElement("a"), url=URL.createObjectURL(blob);
+ a.href=url;a.download=name;a.click();
+ setTimeout(()=>URL.revokeObjectURL(url),3000);
+}
+function crc(bytes){
+ let v=-1;
+ for(const x of bytes){v^=x;for(let i=0;i<8;i++)v=(v>>>1)^((v&1)?0xedb88320:0);}
+ return (v^-1)>>>0;
+}
+function dpiPng(buf) {
+ const src=new Uint8Array(buf), payload=new Uint8Array(9), data=new DataView(payload.buffer);
+ data.setUint32(0,11811);data.setUint32(4,11811);payload[8]=1;
+ const chunk=new Uint8Array(21), view=new DataView(chunk.buffer);
+ view.setUint32(0,9);chunk.set([112,72,89,115],4);chunk.set(payload,8);view.setUint32(17,crc(chunk.slice(4,17)));
+ return new Blob([src.slice(0,33),chunk,src.slice(33)],{type:"image/png"});
+}
+async function png(plot){
+ await document.fonts.ready;
+ const copy=plot.cloneNode(true);copy.setAttribute("font-family",getComputedStyle(plot).fontFamily);
+ const blob=new Blob([new XMLSerializer().serializeToString(copy)],{type:"image/svg+xml;charset=utf-8"});
+ const url=URL.createObjectURL(blob);
+ try{
+  const picture=new Image();picture.src=url;await picture.decode();
+  const canvas=document.createElement("canvas");canvas.width=1417;canvas.height=945;
+  canvas.getContext("2d").drawImage(picture,0,0,1417,945);
+  const raster=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(Error("PNG 导出失败")),"image/png"));
+  return dpiPng(await raster.arrayBuffer());
+ }finally{URL.revokeObjectURL(url);}
+}
+function zip(files){
+ const chunks=[], central=[];let pos=0,clen=0;
+ for(const {name,bytes} of files){
+  const label=new TextEncoder().encode(name);
+  const h=new Uint8Array(30), v=new DataView(h.buffer);
+  v.setUint32(0,0x04034b50,true);v.setUint16(4,20,true);v.setUint32(14,crc(bytes),true);
+  v.setUint32(18,bytes.length,true);v.setUint32(22,bytes.length,true);v.setUint16(26,label.length,true);
+  const d=new Uint8Array(46), w=new DataView(d.buffer);
+  w.setUint32(0,0x02014b50,true);w.setUint16(4,20,true);d.set(h.slice(4,28),6);w.setUint32(42,pos,true);
+  chunks.push(h,label,bytes);central.push(d,label);pos+=h.length+label.length+bytes.length;clen+=d.length+label.length;
+ }
+ const end=new Uint8Array(22), mark=new DataView(end.buffer);
+ mark.setUint32(0,0x06054b50,true);mark.setUint16(8,files.length,true);mark.setUint16(10,files.length,true);
+ mark.setUint32(12,clen,true);mark.setUint32(16,pos,true);
+ return new Blob([...chunks,...central,end],{type:"application/zip"});
+}
+charts.forEach((chart,i)=>{
+ const card=html("article",grid);card.className="card";card.id=chart.id;
+ const nav=html("a",document.querySelector("#nav"),chart.id+" "+chart.title);nav.href="#"+chart.id;
+ const image=draw(card,chart), name=String(i+1).padStart(2,"0")+"-"+chart.id+".png";
+ figures.push({image,name});
+ const meta=html("div",card);meta.className="meta";
+ const source=html("div",meta,"资料来源 "+(chart.source||"情景模型"));source.className="source";
+ const note=html("details",meta);html("summary",note,"口径说明");html("p",note,chart.note||"");note.className="note";
+ const download=html("button",meta,"下载 PNG"), copy=html("button",meta,"复制图片");
+ const status=html("span",meta,"");status.className="status";status.setAttribute("aria-live","polite");
+ download.onclick=async()=>{try{save(await png(image),name);status.textContent="PNG 已生成。";}catch(e){status.textContent=e.message;}};
+ copy.onclick=async()=>{
+  try{
+   if(!navigator.clipboard?.write||!window.ClipboardItem)throw Error();
+   await navigator.clipboard.write([new ClipboardItem({"image/png":png(image)})]);
+   status.textContent="图片已复制。";
+  }catch{
+   status.textContent="浏览器未授予图片复制权限。";
+   const link=html("a",status,"打开 PNG 后复制");link.target="_blank";link.href=URL.createObjectURL(await png(image));
+  }
+ };
+});
+document.querySelector("#layout").onclick=e=>e.target.textContent=grid.classList.toggle("single")?"切换双列":"切换单列";
+document.querySelector("#all").onclick=async()=>{
+ const status=document.querySelector("#batch-status");status.textContent="正在生成图片。";
+ try{
+  const files=await Promise.all(figures.map(async f=>({name:f.name,bytes:new Uint8Array(await (await png(f.image)).arrayBuffer())})));
+  save(zip(files),"BAAJA-charts.zip");status.textContent="图集压缩包已生成。";
+ }catch(e){status.textContent=e.message;}
+};
+</script></body></html>

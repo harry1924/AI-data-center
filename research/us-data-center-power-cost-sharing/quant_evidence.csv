@@ -1,0 +1,14 @@
+﻿证据ID,发布日期,观察期,类型,变量,单位,链接,定位,核实状态,资料截止
+E01,2026-11-09,2020-2025,工程估价／模型,批准年输电项目投资和客户类别模型,百万美元,https://www.nature.com/articles/s41560-026-02163-x,图3；Methods：Transmission cost allocation,已核论文及附件,2026-12-06
+E02,2026-11-09,2025,论文原始绘图数据,四电网工程归因、分区流转、分摊,百万美元,https://static-content.springer.com/esm/art%3A10.1038%2Fs41560-026-02163-x/MediaObjects/41560_2026_2163_MOESM5_ESM.xlsx,Fig3 CAISO/ERCOT/MISO/PJM，三阶段链接,独立加总复核,2026-12-06
+E03,2026-09-28,2020-2025,作者复制底稿,分区边际、工程估价和分区份额,百万美元、比例,https://github.com/PEESEgroup/Data-Center-Equality/tree/4392a722c702fdf5a7256ac76d613acad7dde361,r03_sankey.py；results/sankey；load_and_costs,已复算，联合分摊附假设,2026-12-06
+E04,2026-11,未来静态10年,机构草案估算,40.3GW/55bn总输电/35bn作者增量/136bn潜在发电,GW，十亿美元,https://gridstrategiesllc.com/wp-content/uploads/Grid-Funding-from-Data-Centers-in-BAAJA.pdf,第2页脚注2；第5-9页；表2,原表已核；反事实不同队列，发电未能从公开容量复现,2026-12-06
+E05,2026-10,2026Q3,公司披露／项目预测,Digital Realty美洲和全球在建开发投入、容量、预计稳定现金收益率,MW，千美元，%,https://investor.digitalrealty.com/static-files/a1b4b805-5d45-4b5d-add6-e75f995fe809,第23页Development Activity，附注5-9,已核；总项目资本和公司收益率权益口径分列,2026-12-06
+E06,2026-10-28,2025Q3与2026Q3末过去四季,公司披露／历史回报,Equinix成熟、扩张与合计现金对固定资产原值的回报,%,https://d1io3yog0oux5.cloudfront.net/_3ab5d6c803dc02327e03069fd842bddf/equinix/db/2183/27073/earnings_presentation/Equinix_Q3_26_Earnings_Presentation_Final.pdf,第27页Same Store Operating Performance,已核；公司自有口径,2026-12-06
+E07,2026-11,2026Q3,公司披露／合同,CoreWeave电费实报实销、延期容量及租赁上限,MW，十亿美元，年，%,https://www.sec.gov/Archives/edgar/data/1769628/000176962826000465/crwv-20260930.htm,租赁附注；MD&A Overview,已核；项目级回报未披露,2026-12-06
+E08,2026-12,2026年10月起,州已核费率,AEP Ohio DCT 6.63美元/kW月加0.03716美分/kWh,美元/kW月，美分/kWh,https://www.aepohio.com/lib/docs/ratesandtariffs/Ohio/December_2026_Ohio_Power_Tariff_Book.pdf,223-3/223-5，400-1,已核；其他骑费与竞价供电另计,2026-12-06
+E09,2026,2025,公司环境指标,谷歌全球自营数据中心年度PUE为1.09,比值,https://datacenters.google/intl/en/efficiency/,2025 fleet-wide average,已核,2026-12-06
+E10,2026-07,2026,调查,全球数据中心调查样本平均年度PUE为1.52,比值,https://intelligence.uptimeinstitute.com/resource/growing-pue-advantage-larger-data-centers,2026 Global Data Center Survey,已核,2026-12-06
+E11,2026-10-21,2025,联邦调查,弗吉尼亚居民零售电价15.28，工业9.49，商业9.95,美分/kWh,https://www.eia.gov/electricity/Annual/secrev-map.php,Electric Power Annual，Virginia行,已核,2026-12-06
+E12,2026-02-13,2026-02-12,公司州监管提交说明,AEP Ohio 30GW意向，13.0227GW研究，5.642GW新签，12.219GW存量签约,GW,https://www.aepohio.com/company/news/view?releaseID=10753,第2-3及第11-13段,已核，非开工或投资实现,2026-12-06
+E13,2026-11-16,2026-11,RTO提交方案,PJM拟缩研究流程24→12个月,月,https://insidelines.pjm.com/pjm-proposal-would-cut-interconnection-process-time-in-half/,Fast Energization拟议程序，第1-4段,已核提案，不作为实际接电或建设速度,2026-12-06

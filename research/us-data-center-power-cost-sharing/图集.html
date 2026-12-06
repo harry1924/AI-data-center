@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>美国电力成本分摊新法图集</title>
+<style>
+body{background:#f1f3f5;color:#15263b;font:16px "Microsoft YaHei","Noto Sans CJK SC",sans-serif;margin:0}
+main{max-width:1300px;margin:auto;padding:24px} h1{font-size:25px} nav{display:flex;gap:12px;flex-wrap:wrap;margin:14px 0}
+a{color:#005b95} button{background:white;border:1px solid #9ab0c1;border-radius:4px;color:#18364f;padding:7px 12px;cursor:pointer}
+#grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.card{background:white;border:1px solid #dde4eb;border-radius:6px;padding:6px;min-width:0}
+#grid.single{grid-template-columns:minmax(0,680px);justify-content:center}.chart{width:100%;height:auto;display:block}
+.meta{padding:3px 10px 10px}.source,.note{font-size:13px;line-height:1.6}.status{display:block;color:#315f7b;font-size:13px;margin-top:7px}
+@media(max-width:850px){#grid{grid-template-columns:minmax(0,1fr)}main{padding:12px}}
+</style></head>
+<body><main><h1>美国电力成本分摊新法图集</h1><nav id="nav"></nav>
+<p><button id="layout">切换单列</button> <button id="all">打包下载全部 PNG</button> <span id="batch-status" aria-live="polite"></span></p>
+<div id="grid"></div></main>
+<script type="application/json" id="data">[{"id": "P02", "title": "四电网数据中心负荷归因成本高于费率承担", "unit": "十亿美元", "labels": ["2020", "2021", "2022", "2023", "2024", "2025"], "type": "bar", "series": [{"name": "数据中心负荷归因", "values": [0.6878349855900001, null, 1.93206306197, 4.61243624701, 2.00337777618, 8.24958657513], "formulas": ["=Cornell!B2", "=Cornell!B3", "=Cornell!B4", "=Cornell!B5", "=Cornell!B6", "=Cornell!B7"]}, {"name": "数据中心费率承担", "values": [0.10892756266, null, 0.29077072257000003, 1.01210363966, 0.51326492793, 3.1163131703], "formulas": ["=Cornell!C2", "=Cornell!C3", "=Cornell!C4", "=Cornell!C5", "=Cornell!C6", "=Cornell!C7"]}], "source": "Nature Energy（doi:10.1038/s41560-026-02163-x）；Zenodo 23019736；申万宏源研究", "note": "PJM、MISO、CAISO 和 ERCOT。成本对应论文公共基础设施样本和模型归因，分摊沿用作者流向图归一口径。2021年缺CAISO，四区合计留空。两组序列差额是历史归因与分摊的差额。"}, {"id": "P03", "title": "稳态年度电费按原支付与净增拆分", "unit": "百万美元", "labels": ["原能源", "原固定及需量", "新增净收费", "新电费合计"], "series": [{"name": "年度电费", "values": [39.42, 14.4, 11.52, 65.34], "formulas": ["=Bridge!B5", "=Bridge!B4", "=Bridge!B7", "=Bridge!B26"]}], "source": "联邦公法119-155；AEP Ohio；Digital Realty；本研究条件测算", "note": "100 MW IT；工程和担保现金另列；净增8美元/kW月是假设。", "type": "bar"}, {"id": "P04", "title": "低负荷抬高单位电量的固定费用", "unit": "美元/MWh", "labels": ["25%", "35%", "45%", "55%", "65%", "75%", "85%"], "series": [{"name": "原制度", "values": [96.57534246575342, 83.26810176125244, 75.8751902587519, 71.1706102117061, 68.96733403582718, 68.2648401826484, 66.116035455278], "formulas": ["=Load!D2", "=Load!D3", "=Load!D4", "=Load!D5", "=Load!D6", "=Load!D7", "=Load!D8"]}, {"name": "费用分摊后", "values": [133.83561643835617, 109.8825831702544, 96.57534246575342, 88.10709838107098, 84.14120126448893, 82.87671232876713, 79.0088638195004], "formulas": ["=Load!E2", "=Load!E3", "=Load!E4", "=Load!E5", "=Load!E6", "=Load!E7", "=Load!E8"]}], "source": "联邦公法119-155；AEP Ohio；Digital Realty；本研究条件测算", "note": "横轴是电量负荷率；月峰值率比它高25个百分点，最高100%；旧费率已经有85%保底。", "type": "line"}, {"id": "P06", "title": "电费转付后开发商仍承担工程与信用成本", "unit": "%", "labels": ["0%", "20%", "40%", "50%", "60%", "80%", "100%"], "series": [{"name": "原现金回报", "values": [11.7, 11.7, 11.7, 11.7, 11.7, 11.7, 11.7], "formulas": ["=Yield!B2", "=Yield!B3", "=Yield!B4", "=Yield!B5", "=Yield!B6", "=Yield!B7", "=Yield!B8"]}, {"name": "新现金回报", "values": [10.536270491803277, 10.72512295081967, 10.913975409836064, 11.008401639344264, 11.10282786885246, 11.291680327868853, 11.480532786885247], "formulas": ["=Yield!C2", "=Yield!C3", "=Yield!C4", "=Yield!C5", "=Yield!C6", "=Yield!C7", "=Yield!C8"]}], "source": "联邦公法119-155；AEP Ohio；Digital Realty；本研究条件测算", "note": "100 MW IT；税前无杠杆。转付本金可变，新增非退还接网资本和保函费留在开发商。", "type": "line"}, {"id": "P07", "title": "出租率和租价决定算力商能否吸收电费", "unit": "%", "labels": ["40%", "50%", "60%", "70%", "80%", "90%", "95%"], "series": [{"name": "原制度", "values": [-4.568, -1.8965000000000003, 0.775, 3.4465000000000003, 6.118, 8.7895, 10.12525], "formulas": ["=GPU!C2", "=GPU!C3", "=GPU!C4", "=GPU!C5", "=GPU!C6", "=GPU!C7", "=GPU!C8"]}, {"name": "费用分摊后", "values": [-5.144, -2.4725, 0.199, 2.8705000000000007, 5.542, 8.2135, 9.549249999999999], "formulas": ["=GPU!D2", "=GPU!D3", "=GPU!D4", "=GPU!D5", "=GPU!D6", "=GPU!D7", "=GPU!D8"]}, {"name": "分摊后租价下降10%", "values": [-6.343999999999999, -3.9725, -1.6009999999999998, 0.7705000000000004, 3.1420000000000003, 5.5135000000000005, 6.699249999999999], "formulas": ["=GPU!E2", "=GPU!E3", "=GPU!E4", "=GPU!E5", "=GPU!E6", "=GPU!E7", "=GPU!E8"]}], "source": "联邦公法119-155；AEP Ohio；Digital Realty；本研究条件测算", "note": "GPU资本及收入为假设；原电费及转付额由GPU运营方支付。设施层与算力层收益率不能相加。", "type": "line"}, {"id": "P08", "title": "提速改变项目投资的发生年度", "unit": "百万美元", "labels": ["2027", "2028", "2029"], "series": [{"name": "基准", "values": [660.0, 540.0, 1000], "formulas": ["=Annual!B2", "=Annual!B3", "=Annual!B4"]}, {"name": "仅分摊", "values": [200.0, 900.0, 1120.0], "formulas": ["=Annual!C2", "=Annual!C3", "=Annual!C4"]}, {"name": "仅提速", "values": [660.0, 1540.0, 0], "formulas": ["=Annual!D2", "=Annual!D3", "=Annual!D4"]}, {"name": "联合", "values": [200.0, 900.0, 1120.0], "formulas": ["=Annual!E2", "=Annual!E3", "=Annual!E4"]}], "source": "联邦公法119-155；AEP Ohio；Digital Realty；本研究条件测算", "note": "同一个项目情景。融资条件延后两个季度开工；许可及接入交付提前两个季度。设备采购与上架同季。", "type": "bar"}, {"id": "P09", "title": "提速增加投运初期的经营现金", "unit": "百万美元", "labels": ["2027", "2028", "2029"], "series": [{"name": "基准", "values": [0.0, 0.0, 48.870000000000005], "formulas": ["=Annual!F2", "=Annual!F3", "=Annual!F4"]}, {"name": "仅分摊", "values": [-0.08437499999999999, -0.33749999999999997, 5.0535000000000005], "formulas": ["=Annual!G2", "=Annual!G3", "=Annual!G4"]}, {"name": "仅提速", "values": [0.0, 6.615, 112.45500000000001], "formulas": ["=Annual!H2", "=Annual!H3", "=Annual!H4"]}, {"name": "联合", "values": [-0.08437499999999999, -0.33749999999999997, 44.8605], "formulas": ["=Annual!I2", "=Annual!I3", "=Annual!I4"]}], "source": "联邦公法119-155；AEP Ohio；Digital Realty；本研究条件测算", "note": "同一个项目情景。融资条件延后两个季度开工；许可及接入交付提前两个季度。设备采购与上架同季。", "type": "line"}]</script>
+<script>
+"use strict";
+const colors=["#0070C0","#C00000","#21A38C","#7030A0","#E38B12"], axis="#5B9BD5";
+const charts=JSON.parse(document.querySelector("#data").textContent), grid=document.querySelector("#grid");
+const figures=[];
+function html(tag,parent,txt){
+ const node=document.createElement(tag);
+ if(txt!==undefined) node.textContent=txt;
+ parent.append(node);
+ return node;
+}
+function svg(tag,parent,attrs,txt){
+ const node=document.createElementNS("http://www.w3.org/2000/svg",tag);
+ Object.entries(attrs).forEach(([k,v])=>node.setAttribute(k,v));
+ if(txt!==undefined) node.textContent=txt;
+ parent.append(node);
+ return node;
+}
+function scale(values, isLine){
+ const lo=Math.min(...values, ...(isLine?[]:[0])), hi=Math.max(...values, ...(isLine?[]:[0]));
+ const span=hi-lo || Math.abs(hi)*0.2 || 1, target=span/5;
+ const power=10**Math.floor(Math.log10(target));
+ const step=([1,2,2.5,5,10].find(x=>x*power>=target)||10)*power;
+ const min=Math.floor(lo/step)*step, max=Math.ceil(hi/step)*step;
+ return {min,max:max===min?min+step:max,step};
+}
+function draw(card,c){
+ const plot=svg("svg",card,{class:"chart",viewBox:"0 0 600 400",width:600,height:400,role:"img","aria-label":c.title,
+   "font-family":"Microsoft YaHei, Noto Sans CJK SC, sans-serif",fill:"#15263b"});
+ svg("rect",plot,{width:600,height:400,fill:"#fff"});
+ const line=c.type!=="column" && c.type!=="bar";
+ const X=60,Y=105,E=584,B=355;
+ const pos=i=>line?X+10+(E-X-20)*i/Math.max(1,c.labels.length-1):X+(E-X)*(i+.5)/c.labels.length;
+ const sc=scale(c.series.flatMap(s=>s.values).filter(Number.isFinite),line);
+ const y=n=>B-(n-sc.min)/(sc.max-sc.min)*(B-Y);
+ svg("text",plot,{x:7,y:27,"font-size":"17pt","font-weight":700},c.title);
+ svg("text",plot,{x:7,y:95,"font-size":"14pt"},c.unit);
+ if(c.series.length>1){
+  let x=12, row=54;
+  c.series.forEach((s,i)=>{
+   if(x+s.name.length*18>588){x=12;row+=24;}
+   svg("line",plot,{x1:x,x2:x+18,y1:row-4,y2:row-4,stroke:colors[i%colors.length],"stroke-width":4});
+   const label=svg("text",plot,{x:x+24,y:row,"font-size":"14pt"},s.name);
+   x+=label.getComputedTextLength()+42;
+  });
+ }
+ for(let n=sc.min;n<=sc.max+sc.step/100;n+=sc.step){
+  const yy=y(n);
+  svg("line",plot,{x1:X-5,x2:E,y1:yy,y2:yy,stroke:Math.abs(n)<1e-9?axis:"#E6EDF5"});
+  svg("text",plot,{x:X-9,y:yy+6,"text-anchor":"end","font-size":"14pt"},String(Number(n.toFixed(6))));
+ }
+ svg("path",plot,{d:`M${X} ${Y}V${B}H${E}`,stroke:axis,fill:"none"});
+ c.labels.forEach((t,i)=>{
+  svg("line",plot,{x1:pos(i),x2:pos(i),y1:B,y2:B+5,stroke:axis});
+  svg("text",plot,{x:pos(i),y:B+27,"text-anchor":line&&i===0?"start":line&&i===c.labels.length-1?"end":"middle","font-size":"14pt"},t);
+ });
+ c.series.forEach((s,j)=>{
+  const color=colors[j%colors.length];
+  if(line){
+   let path="", continuous=false;
+   s.values.forEach((value,i)=>{
+    if(!Number.isFinite(value)){continuous=false;return;}
+    path+=(continuous?"L":"M")+pos(i)+" "+y(value);continuous=true;
+   });
+   svg("path",plot,{d:path,stroke:color,"stroke-width":2.5,fill:"none"});
+   s.values.forEach((v,i)=>{if(Number.isFinite(v))svg("circle",plot,{cx:pos(i),cy:y(v),r:3,fill:color});});
+  }else{
+   const span=(E-X)/c.labels.length*.76, w=span/c.series.length;
+   s.values.forEach((v,i)=>{if(Number.isFinite(v))svg("rect",plot,{x:pos(i)-span/2+j*w+1,y:Math.min(y(v),y(0)),width:Math.max(1,w-2),height:Math.abs(y(v)-y(0)),fill:color});});
+  }
+ });
+ return plot;
+}
+function save(blob,name){
+ const a=document.createElement("a"), url=URL.createObjectURL(blob);
+ a.href=url;a.download=name;a.click();
+ setTimeout(()=>URL.revokeObjectURL(url),3000);
+}
+function crc(bytes){
+ let v=-1;
+ for(const x of bytes){v^=x;for(let i=0;i<8;i++)v=(v>>>1)^((v&1)?0xedb88320:0);}
+ return (v^-1)>>>0;
+}
+function dpiPng(buf) {
+ const src=new Uint8Array(buf), payload=new Uint8Array(9), data=new DataView(payload.buffer);
+ data.setUint32(0,11811);data.setUint32(4,11811);payload[8]=1;
+ const chunk=new Uint8Array(21), view=new DataView(chunk.buffer);
+ view.setUint32(0,9);chunk.set([112,72,89,115],4);chunk.set(payload,8);view.setUint32(17,crc(chunk.slice(4,17)));
+ return new Blob([src.slice(0,33),chunk,src.slice(33)],{type:"image/png"});
+}
+async function png(plot){
+ await document.fonts.ready;
+ const copy=plot.cloneNode(true);copy.setAttribute("font-family",getComputedStyle(plot).fontFamily);
+ const blob=new Blob([new XMLSerializer().serializeToString(copy)],{type:"image/svg+xml;charset=utf-8"});
+ const url=URL.createObjectURL(blob);
+ try{
+  const picture=new Image();picture.src=url;await picture.decode();
+  const canvas=document.createElement("canvas");canvas.width=1417;canvas.height=945;
+  canvas.getContext("2d").drawImage(picture,0,0,1417,945);
+  const raster=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(Error("PNG 导出失败")),"image/png"));
+  return dpiPng(await raster.arrayBuffer());
+ }finally{URL.revokeObjectURL(url);}
+}
+function zip(files){
+ const chunks=[], central=[];let pos=0,clen=0;
+ for(const {name,bytes} of files){
+  const label=new TextEncoder().encode(name);
+  const h=new Uint8Array(30), v=new DataView(h.buffer);
+  v.setUint32(0,0x04034b50,true);v.setUint16(4,20,true);v.setUint32(14,crc(bytes),true);
+  v.setUint32(18,bytes.length,true);v.setUint32(22,bytes.length,true);v.setUint16(26,label.length,true);
+  const d=new Uint8Array(46), w=new DataView(d.buffer);
+  w.setUint32(0,0x02014b50,true);w.setUint16(4,20,true);d.set(h.slice(4,28),6);w.setUint32(42,pos,true);
+  chunks.push(h,label,bytes);central.push(d,label);pos+=h.length+label.length+bytes.length;clen+=d.length+label.length;
+ }
+ const end=new Uint8Array(22), mark=new DataView(end.buffer);
+ mark.setUint32(0,0x06054b50,true);mark.setUint16(8,files.length,true);mark.setUint16(10,files.length,true);
+ mark.setUint32(12,clen,true);mark.setUint32(16,pos,true);
+ return new Blob([...chunks,...central,end],{type:"application/zip"});
+}
+charts.forEach((chart,i)=>{
+ const card=html("article",grid);card.className="card";card.id=chart.id;
+ const nav=html("a",document.querySelector("#nav"),chart.id+" "+chart.title);nav.href="#"+chart.id;
+ const image=draw(card,chart), name=String(i+1).padStart(2,"0")+"-"+chart.id+".png";
+ figures.push({image,name});
+ const meta=html("div",card);meta.className="meta";
+ const source=html("div",meta,"资料来源 "+(chart.source||"情景模型"));source.className="source";
+ const note=html("details",meta);html("summary",note,"口径说明");html("p",note,chart.note||"");note.className="note";
+ const download=html("button",meta,"下载 PNG"), copy=html("button",meta,"复制图片");
+ const status=html("span",meta,"");status.className="status";status.setAttribute("aria-live","polite");
+ download.onclick=async()=>{try{save(await png(image),name);status.textContent="PNG 已生成。";}catch(e){status.textContent=e.message;}};
+ copy.onclick=async()=>{
+  try{
+   if(!navigator.clipboard?.write||!window.ClipboardItem)throw Error();
+   await navigator.clipboard.write([new ClipboardItem({"image/png":png(image)})]);
+   status.textContent="图片已复制。";
+  }catch{
+   status.textContent="浏览器未授予图片复制权限。";
+   const link=html("a",status,"打开 PNG 后复制");link.target="_blank";link.href=URL.createObjectURL(await png(image));
+  }
+ };
+});
+document.querySelector("#layout").onclick=e=>e.target.textContent=grid.classList.toggle("single")?"切换双列":"切换单列";
+document.querySelector("#all").onclick=async()=>{
+ const status=document.querySelector("#batch-status");status.textContent="正在生成图片。";
+ try{
+  const files=await Promise.all(figures.map(async f=>({name:f.name,bytes:new Uint8Array(await (await png(f.image)).arrayBuffer())})));
+  save(zip(files),"BAAJA-charts.zip");status.textContent="图集压缩包已生成。";
+ }catch(e){status.textContent=e.message;}
+};
+</script></body></html>

@@ -1,0 +1,5729 @@
+{
+  "sheets": [
+    {
+      "name": "Inputs",
+      "rows": [
+        [
+          "输入",
+          "数值",
+          "口径"
+        ],
+        [
+          "IT容量 MW",
+          100,
+          "情景规模"
+        ],
+        [
+          "PUE",
+          1.2,
+          "高效园区情景，敏感变量"
+        ],
+        [
+          "小时/年",
+          8760,
+          "普通年"
+        ],
+        [
+          "稳态电量负荷率",
+          0.75,
+          "情景；接电负荷作分母"
+        ],
+        [
+          "原工程出资 百万美元",
+          20,
+          "示例，已含在1200"
+        ],
+        [
+          "新增非退还出资 百万美元",
+          20,
+          "示例；独立于年度收费所回收的资产"
+        ],
+        [
+          "原项目资本 百万美元",
+          1200,
+          "项目假设，含原工程、不含GPU"
+        ],
+        [
+          "原稳态现金收益率",
+          0.117,
+          "Digital Realty 美洲在建预计稳定收益率参照"
+        ],
+        [
+          "原能源费 美元/MWh",
+          50,
+          "示例综合电量费"
+        ],
+        [
+          "原固定与需量费 美元/kW月",
+          10,
+          "示例，含价目内既有固定与容量回收"
+        ],
+        [
+          "新增净固定与需量费 美元/kW月",
+          8,
+          "示例；已抵扣原有同项责任"
+        ],
+        [
+          "最低计费需量占比",
+          0.85,
+          "AEP Ohio保底参照，原制度已含"
+        ],
+        [
+          "稳态实际峰值/接电容量",
+          1,
+          "月峰可高于均值"
+        ],
+        [
+          "新增担保面值 百万美元",
+          30,
+          "只作增量情景"
+        ],
+        [
+          "担保现金质押比例",
+          0.25,
+          "信用差异情景，可退还"
+        ],
+        [
+          "现金质押资金成本率",
+          0.08,
+          "年度经济成本"
+        ],
+        [
+          "非现金部分保函费率",
+          0.015,
+          "年度实际费用"
+        ],
+        [
+          "居民分担率",
+          0.6,
+          "示例，同一回收区其他费率用户内归一"
+        ],
+        [
+          "居民户数",
+          1000000,
+          "示例，同一回收区"
+        ],
+        [
+          "每户年用电 kWh",
+          11000,
+          "示例"
+        ],
+        [
+          "原居民电价 美元/kWh",
+          0.16,
+          "示例"
+        ],
+        [
+          "开发商转付率",
+          0.5,
+          "情景"
+        ],
+        [
+          "GPU额外资本 百万美元",
+          1000,
+          "示例，单独项目层级"
+        ],
+        [
+          "GPU满载年收入 百万美元",
+          300,
+          "示例，由利用率与租金共同缩放"
+        ],
+        [
+          "GPU基准非电现金成本 百万美元",
+          125,
+          "示例，含机房租金"
+        ],
+        [
+          "基准算力出租利用率",
+          0.8,
+          "示例，独立于电量负荷率"
+        ],
+        [
+          "原年度购电最低保底电量 MWh",
+          0,
+          "案例无购电量保底，仅需量保底"
+        ],
+        [
+          "资金成本率（工期）",
+          0.08,
+          "建设期简化条件"
+        ],
+        [
+          "提速期间平均提前释放资金 百万美元",
+          600,
+          "项目假设，非总投资"
+        ]
+      ]
+    },
+    {
+      "name": "Bridge",
+      "rows": [
+        [
+          "指标",
+          "数值",
+          "口径"
+        ],
+        [
+          "园区接电 MW",
+          {
+            "formula": "=Inputs!B2*Inputs!B3",
+            "value": 120
+          },
+          "IT × PUE"
+        ],
+        [
+          "稳态年度电量 MWh",
+          {
+            "formula": "=B2*Inputs!B4*Inputs!B5",
+            "value": 788400.0
+          },
+          "年度均值按电量负荷率"
+        ],
+        [
+          "原固定现金 百万美元",
+          {
+            "formula": "=B2*1000*12*Inputs!B11*MAX(Inputs!B13,Inputs!B14)/1000000",
+            "value": 14.4
+          },
+          "含既有固定、需量、容量回收"
+        ],
+        [
+          "原能源现金 百万美元",
+          {
+            "formula": "=MAX(B3,Inputs!B28)*Inputs!B10/1000000",
+            "value": 39.42
+          },
+          "不再叠加计入已有容量"
+        ],
+        [
+          "原购电合计 百万美元",
+          {
+            "formula": "=SUM(B4:B5)",
+            "value": 53.82
+          },
+          "同负荷反事实"
+        ],
+        [
+          "新增固定现金 百万美元",
+          {
+            "formula": "=B2*1000*12*Inputs!B12*MAX(Inputs!B13,Inputs!B14)/1000000",
+            "value": 11.52
+          },
+          "增量净价差；满峰值时保底不触发"
+        ],
+        [
+          "新增电费 美元/kWh",
+          {
+            "formula": "=B7*1000/B3",
+            "value": 0.014611872146118721
+          },
+          "仅增量电费，不含工程与担保"
+        ],
+        [
+          "新增电费 美元/kW月",
+          {
+            "formula": "=B7*1000000/(B2*1000*12)",
+            "value": 8
+          },
+          "接电容量分母"
+        ],
+        [
+          "新增电费 美元/MW年",
+          {
+            "formula": "=B7*1000000/B2",
+            "value": 96000
+          },
+          "接电容量分母"
+        ],
+        [
+          "原年度经营现金 百万美元",
+          {
+            "formula": "=Inputs!B8*Inputs!B9",
+            "value": 140.4
+          },
+          "不另扣一次原电费"
+        ],
+        [
+          "可退还质押 百万美元",
+          {
+            "formula": "=Inputs!B15*Inputs!B16",
+            "value": 7.5
+          },
+          "融资流，与投资回报分母分开"
+        ],
+        [
+          "年度保函费 百万美元",
+          {
+            "formula": "=(Inputs!B15-B12)*Inputs!B18",
+            "value": 0.33749999999999997
+          },
+          "真实现金经营扣减"
+        ],
+        [
+          "年度质押机会成本 百万美元",
+          {
+            "formula": "=B12*Inputs!B17",
+            "value": 0.6
+          },
+          "经济敏感性；不计实际经营现金"
+        ],
+        [
+          "原资本 百万美元",
+          {
+            "formula": "=Inputs!B8",
+            "value": 1200
+          },
+          "含既有接网"
+        ],
+        [
+          "新资本 百万美元",
+          {
+            "formula": "=B15+Inputs!B7",
+            "value": 1220
+          },
+          "年度电费与此额不重叠"
+        ],
+        [
+          "原现金回报率 %",
+          {
+            "formula": "=B11/B15*100",
+            "value": 11.7
+          },
+          "税前无杠杆，不扣维持性资本（条件）"
+        ],
+        [
+          "新现金回报率 %",
+          {
+            "formula": "=(B11-B7*(1-Inputs!B23)-B13)/B16*100",
+            "value": 11.008401639344264
+          },
+          "开发商按默认转付率"
+        ],
+        [
+          "下降 百分点",
+          {
+            "formula": "=B17-B18",
+            "value": 0.6915983606557354
+          },
+          "按同一稳定年度"
+        ],
+        [
+          "居民收入需求变化 百万美元",
+          {
+            "formula": "=-B7*Inputs!B19",
+            "value": -6.912
+          },
+          "假设新增年收费全额抵扣同区"
+        ],
+        [
+          "其他工商收入需求变化 百万美元",
+          {
+            "formula": "=-B7-B20",
+            "value": -4.608
+          },
+          "余额，公共工程资本的分摊另列"
+        ],
+        [
+          "居民月均账单变化 美元",
+          {
+            "formula": "=B20*1000000/Inputs!B20/12",
+            "value": -0.576
+          },
+          "居民户数为100万"
+        ],
+        [
+          "居民电价变化 美元/kWh",
+          {
+            "formula": "=B20*1000000/(Inputs!B20*Inputs!B21)",
+            "value": -0.0006283636363636363
+          },
+          "假定固定用电量"
+        ],
+        [
+          "居民账单变化 %",
+          {
+            "formula": "=B23/Inputs!B22*100",
+            "value": -0.3927272727272727
+          },
+          "同比政策反事实，非同比物价"
+        ],
+        [
+          "三方平衡 百万美元",
+          {
+            "formula": "=SUM(B7,B20:B21)",
+            "value": 0
+          },
+          "应为零"
+        ],
+        [
+          "新增电费后总额 百万美元",
+          {
+            "formula": "=SUM(B6:B7)",
+            "value": 65.34
+          },
+          "同项目年度，未含担保"
+        ],
+        [
+          "六个月工期占用节省 百万美元",
+          {
+            "formula": "=Inputs!B29*Inputs!B30/2",
+            "value": 24
+          },
+          "单独经济估计；不与现金回报重复"
+        ]
+      ]
+    },
+    {
+      "name": "Load",
+      "rows": [
+        [
+          "电量负荷率",
+          "月峰值比率",
+          "MWh",
+          "法前 美元/MWh",
+          "分摊后 美元/MWh"
+        ],
+        [
+          0.25,
+          {
+            "formula": "=MIN(1,A2+0.25)",
+            "value": 0.5
+          },
+          {
+            "formula": "=Bridge!B2*Inputs!B4*A2",
+            "value": 262800.0
+          },
+          {
+            "formula": "=Inputs!B10+Bridge!B2*12000*Inputs!B11*MAX(B2,Inputs!B13)/C2",
+            "value": 96.57534246575342
+          },
+          {
+            "formula": "=D2+Bridge!B2*12000*Inputs!B12*MAX(B2,Inputs!B13)/C2",
+            "value": 133.83561643835617
+          }
+        ],
+        [
+          0.35,
+          {
+            "formula": "=MIN(1,A3+0.25)",
+            "value": 0.6
+          },
+          {
+            "formula": "=Bridge!B2*Inputs!B4*A3",
+            "value": 367920.0
+          },
+          {
+            "formula": "=Inputs!B10+Bridge!B2*12000*Inputs!B11*MAX(B3,Inputs!B13)/C3",
+            "value": 83.26810176125244
+          },
+          {
+            "formula": "=D3+Bridge!B2*12000*Inputs!B12*MAX(B3,Inputs!B13)/C3",
+            "value": 109.8825831702544
+          }
+        ],
+        [
+          0.45,
+          {
+            "formula": "=MIN(1,A4+0.25)",
+            "value": 0.7
+          },
+          {
+            "formula": "=Bridge!B2*Inputs!B4*A4",
+            "value": 473040.0
+          },
+          {
+            "formula": "=Inputs!B10+Bridge!B2*12000*Inputs!B11*MAX(B4,Inputs!B13)/C4",
+            "value": 75.8751902587519
+          },
+          {
+            "formula": "=D4+Bridge!B2*12000*Inputs!B12*MAX(B4,Inputs!B13)/C4",
+            "value": 96.57534246575342
+          }
+        ],
+        [
+          0.55,
+          {
+            "formula": "=MIN(1,A5+0.25)",
+            "value": 0.8
+          },
+          {
+            "formula": "=Bridge!B2*Inputs!B4*A5",
+            "value": 578160.0
+          },
+          {
+            "formula": "=Inputs!B10+Bridge!B2*12000*Inputs!B11*MAX(B5,Inputs!B13)/C5",
+            "value": 71.1706102117061
+          },
+          {
+            "formula": "=D5+Bridge!B2*12000*Inputs!B12*MAX(B5,Inputs!B13)/C5",
+            "value": 88.10709838107098
+          }
+        ],
+        [
+          0.65,
+          {
+            "formula": "=MIN(1,A6+0.25)",
+            "value": 0.9
+          },
+          {
+            "formula": "=Bridge!B2*Inputs!B4*A6",
+            "value": 683280.0
+          },
+          {
+            "formula": "=Inputs!B10+Bridge!B2*12000*Inputs!B11*MAX(B6,Inputs!B13)/C6",
+            "value": 68.96733403582718
+          },
+          {
+            "formula": "=D6+Bridge!B2*12000*Inputs!B12*MAX(B6,Inputs!B13)/C6",
+            "value": 84.14120126448893
+          }
+        ],
+        [
+          0.75,
+          {
+            "formula": "=MIN(1,A7+0.25)",
+            "value": 1
+          },
+          {
+            "formula": "=Bridge!B2*Inputs!B4*A7",
+            "value": 788400.0
+          },
+          {
+            "formula": "=Inputs!B10+Bridge!B2*12000*Inputs!B11*MAX(B7,Inputs!B13)/C7",
+            "value": 68.2648401826484
+          },
+          {
+            "formula": "=D7+Bridge!B2*12000*Inputs!B12*MAX(B7,Inputs!B13)/C7",
+            "value": 82.87671232876713
+          }
+        ],
+        [
+          0.85,
+          {
+            "formula": "=MIN(1,A8+0.25)",
+            "value": 1
+          },
+          {
+            "formula": "=Bridge!B2*Inputs!B4*A8",
+            "value": 893520.0
+          },
+          {
+            "formula": "=Inputs!B10+Bridge!B2*12000*Inputs!B11*MAX(B8,Inputs!B13)/C8",
+            "value": 66.116035455278
+          },
+          {
+            "formula": "=D8+Bridge!B2*12000*Inputs!B12*MAX(B8,Inputs!B13)/C8",
+            "value": 79.0088638195004
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Yield",
+      "rows": [
+        [
+          "电费转付率",
+          "原现金回报 %",
+          "新现金回报 %",
+          "新经济回报 %"
+        ],
+        [
+          0,
+          {
+            "formula": "=Bridge!B17",
+            "value": 11.7
+          },
+          {
+            "formula": "=(Bridge!B11-Bridge!B7*(1-A2)-Bridge!B13)/Bridge!B16*100",
+            "value": 10.536270491803277
+          },
+          {
+            "formula": "=C2-Bridge!B14/Bridge!B16*100",
+            "value": 10.487090163934425
+          }
+        ],
+        [
+          0.2,
+          {
+            "formula": "=Bridge!B17",
+            "value": 11.7
+          },
+          {
+            "formula": "=(Bridge!B11-Bridge!B7*(1-A3)-Bridge!B13)/Bridge!B16*100",
+            "value": 10.72512295081967
+          },
+          {
+            "formula": "=C3-Bridge!B14/Bridge!B16*100",
+            "value": 10.675942622950819
+          }
+        ],
+        [
+          0.4,
+          {
+            "formula": "=Bridge!B17",
+            "value": 11.7
+          },
+          {
+            "formula": "=(Bridge!B11-Bridge!B7*(1-A4)-Bridge!B13)/Bridge!B16*100",
+            "value": 10.913975409836064
+          },
+          {
+            "formula": "=C4-Bridge!B14/Bridge!B16*100",
+            "value": 10.864795081967213
+          }
+        ],
+        [
+          0.5,
+          {
+            "formula": "=Bridge!B17",
+            "value": 11.7
+          },
+          {
+            "formula": "=(Bridge!B11-Bridge!B7*(1-A5)-Bridge!B13)/Bridge!B16*100",
+            "value": 11.008401639344264
+          },
+          {
+            "formula": "=C5-Bridge!B14/Bridge!B16*100",
+            "value": 10.959221311475412
+          }
+        ],
+        [
+          0.6,
+          {
+            "formula": "=Bridge!B17",
+            "value": 11.7
+          },
+          {
+            "formula": "=(Bridge!B11-Bridge!B7*(1-A6)-Bridge!B13)/Bridge!B16*100",
+            "value": 11.10282786885246
+          },
+          {
+            "formula": "=C6-Bridge!B14/Bridge!B16*100",
+            "value": 11.053647540983606
+          }
+        ],
+        [
+          0.8,
+          {
+            "formula": "=Bridge!B17",
+            "value": 11.7
+          },
+          {
+            "formula": "=(Bridge!B11-Bridge!B7*(1-A7)-Bridge!B13)/Bridge!B16*100",
+            "value": 11.291680327868853
+          },
+          {
+            "formula": "=C7-Bridge!B14/Bridge!B16*100",
+            "value": 11.2425
+          }
+        ],
+        [
+          1,
+          {
+            "formula": "=Bridge!B17",
+            "value": 11.7
+          },
+          {
+            "formula": "=(Bridge!B11-Bridge!B7*(1-A8)-Bridge!B13)/Bridge!B16*100",
+            "value": 11.480532786885247
+          },
+          {
+            "formula": "=C8-Bridge!B14/Bridge!B16*100",
+            "value": 11.431352459016395
+          }
+        ]
+      ]
+    },
+    {
+      "name": "GPU",
+      "rows": [
+        [
+          "出租利用率",
+          "电量负荷率",
+          "法前现金回报 %",
+          "政策后现金回报 %",
+          "政策后租价下降10% %"
+        ],
+        [
+          0.4,
+          {
+            "formula": "=0.25+0.625*A2",
+            "value": 0.5
+          },
+          {
+            "formula": "=(Inputs!B25*A2-Inputs!B26-Bridge!B4-Bridge!B2*Inputs!B4*B2*Inputs!B10/1000000)/Inputs!B24*100",
+            "value": -4.568
+          },
+          {
+            "formula": "=C2-Bridge!B7*Inputs!B23/Inputs!B24*100",
+            "value": -5.144
+          },
+          {
+            "formula": "=D2-Inputs!B25*A2*0.1/Inputs!B24*100",
+            "value": -6.343999999999999
+          }
+        ],
+        [
+          0.5,
+          {
+            "formula": "=0.25+0.625*A3",
+            "value": 0.5625
+          },
+          {
+            "formula": "=(Inputs!B25*A3-Inputs!B26-Bridge!B4-Bridge!B2*Inputs!B4*B3*Inputs!B10/1000000)/Inputs!B24*100",
+            "value": -1.8965000000000003
+          },
+          {
+            "formula": "=C3-Bridge!B7*Inputs!B23/Inputs!B24*100",
+            "value": -2.4725
+          },
+          {
+            "formula": "=D3-Inputs!B25*A3*0.1/Inputs!B24*100",
+            "value": -3.9725
+          }
+        ],
+        [
+          0.6,
+          {
+            "formula": "=0.25+0.625*A4",
+            "value": 0.625
+          },
+          {
+            "formula": "=(Inputs!B25*A4-Inputs!B26-Bridge!B4-Bridge!B2*Inputs!B4*B4*Inputs!B10/1000000)/Inputs!B24*100",
+            "value": 0.775
+          },
+          {
+            "formula": "=C4-Bridge!B7*Inputs!B23/Inputs!B24*100",
+            "value": 0.199
+          },
+          {
+            "formula": "=D4-Inputs!B25*A4*0.1/Inputs!B24*100",
+            "value": -1.6009999999999998
+          }
+        ],
+        [
+          0.7,
+          {
+            "formula": "=0.25+0.625*A5",
+            "value": 0.6875
+          },
+          {
+            "formula": "=(Inputs!B25*A5-Inputs!B26-Bridge!B4-Bridge!B2*Inputs!B4*B5*Inputs!B10/1000000)/Inputs!B24*100",
+            "value": 3.4465000000000003
+          },
+          {
+            "formula": "=C5-Bridge!B7*Inputs!B23/Inputs!B24*100",
+            "value": 2.8705000000000007
+          },
+          {
+            "formula": "=D5-Inputs!B25*A5*0.1/Inputs!B24*100",
+            "value": 0.7705000000000004
+          }
+        ],
+        [
+          0.8,
+          {
+            "formula": "=0.25+0.625*A6",
+            "value": 0.75
+          },
+          {
+            "formula": "=(Inputs!B25*A6-Inputs!B26-Bridge!B4-Bridge!B2*Inputs!B4*B6*Inputs!B10/1000000)/Inputs!B24*100",
+            "value": 6.118
+          },
+          {
+            "formula": "=C6-Bridge!B7*Inputs!B23/Inputs!B24*100",
+            "value": 5.542
+          },
+          {
+            "formula": "=D6-Inputs!B25*A6*0.1/Inputs!B24*100",
+            "value": 3.1420000000000003
+          }
+        ],
+        [
+          0.9,
+          {
+            "formula": "=0.25+0.625*A7",
+            "value": 0.8125
+          },
+          {
+            "formula": "=(Inputs!B25*A7-Inputs!B26-Bridge!B4-Bridge!B2*Inputs!B4*B7*Inputs!B10/1000000)/Inputs!B24*100",
+            "value": 8.7895
+          },
+          {
+            "formula": "=C7-Bridge!B7*Inputs!B23/Inputs!B24*100",
+            "value": 8.2135
+          },
+          {
+            "formula": "=D7-Inputs!B25*A7*0.1/Inputs!B24*100",
+            "value": 5.5135000000000005
+          }
+        ],
+        [
+          0.95,
+          {
+            "formula": "=0.25+0.625*A8",
+            "value": 0.84375
+          },
+          {
+            "formula": "=(Inputs!B25*A8-Inputs!B26-Bridge!B4-Bridge!B2*Inputs!B4*B8*Inputs!B10/1000000)/Inputs!B24*100",
+            "value": 10.12525
+          },
+          {
+            "formula": "=C8-Bridge!B7*Inputs!B23/Inputs!B24*100",
+            "value": 9.549249999999999
+          },
+          {
+            "formula": "=D8-Inputs!B25*A8*0.1/Inputs!B24*100",
+            "value": 6.699249999999999
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Quarter",
+      "rows": [
+        [
+          "情景",
+          "季度",
+          "开始施工",
+          "土建完成",
+          "园区投运",
+          "GPU上架",
+          "机房基准投资",
+          "新增电网出资",
+          "GPU投资",
+          "总投资",
+          "经营现金",
+          "营运接电MW",
+          "年份",
+          "季度索引",
+          "开工索引",
+          "土建完成索引",
+          "投运索引",
+          "上架索引",
+          "分摊开关",
+          "提速开关",
+          "经营爬坡",
+          "计费需量率"
+        ],
+        [
+          "基准",
+          "2027Q1",
+          {
+            "formula": "=--(N2=O2)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N2=P2)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N2=Q2)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N2=R2)",
+            "value": 0
+          },
+          {
+            "formula": "=IFERROR(CHOOSE(N2-O2+1,0.15,0.2,0.2,0.2,0.15,0.1)*Inputs!B8,0)",
+            "value": 0
+          },
+          {
+            "formula": "=C2*S2*Inputs!B7",
+            "value": 0
+          },
+          {
+            "formula": "=F2*Inputs!B24",
+            "value": 0
+          },
+          {
+            "formula": "=SUM(G2:I2)",
+            "value": 0
+          },
+          {
+            "formula": "=((Bridge!B11+Bridge!B4)*U2-Bridge!B4*V2-S2*(Bridge!B7*(1-Inputs!B23)*V2+Bridge!B13*--(N2>=O2)))/4",
+            "value": 0.0
+          },
+          {
+            "formula": "=IF(N2>=Q2,Bridge!B2,0)",
+            "value": 0
+          },
+          2027,
+          0,
+          {
+            "formula": "=1+2*S2",
+            "value": 1
+          },
+          {
+            "formula": "=O2+5",
+            "value": 6
+          },
+          {
+            "formula": "=O2+8-2*T2",
+            "value": 9
+          },
+          {
+            "formula": "=Q2",
+            "value": 9
+          },
+          0,
+          0,
+          {
+            "formula": "=MAX(0,MIN(1,(N2-Q2+1)/4))",
+            "value": 0
+          },
+          {
+            "formula": "=IF(N2>=Q2,MAX(Inputs!B13,U2),0)",
+            "value": 0
+          }
+        ],
+        [
+          "基准",
+          "2027Q2",
+          {
+            "formula": "=--(N3=O3)",
+            "value": 1
+          },
+          {
+            "formula": "=--(N3=P3)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N3=Q3)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N3=R3)",
+            "value": 0
+          },
+          {
+            "formula": "=IFERROR(CHOOSE(N3-O3+1,0.15,0.2,0.2,0.2,0.15,0.1)*Inputs!B8,0)",
+            "value": 180.0
+          },
+          {
+            "formula": "=C3*S3*Inputs!B7",
+            "value": 0
+          },
+          {
+            "formula": "=F3*Inputs!B24",
+            "value": 0
+          },
+          {
+            "formula": "=SUM(G3:I3)",
+            "value": 180.0
+          },
+          {
+            "formula": "=((Bridge!B11+Bridge!B4)*U3-Bridge!B4*V3-S3*(Bridge!B7*(1-Inputs!B23)*V3+Bridge!B13*--(N3>=O3)))/4",
+            "value": 0.0
+          },
+          {
+            "formula": "=IF(N3>=Q3,Bridge!B2,0)",
+            "value": 0
+          },
+          2027,
+          1,
+          {
+            "formula": "=1+2*S3",
+            "value": 1
+          },
+          {
+            "formula": "=O3+5",
+            "value": 6
+          },
+          {
+            "formula": "=O3+8-2*T3",
+            "value": 9
+          },
+          {
+            "formula": "=Q3",
+            "value": 9
+          },
+          0,
+          0,
+          {
+            "formula": "=MAX(0,MIN(1,(N3-Q3+1)/4))",
+            "value": 0
+          },
+          {
+            "formula": "=IF(N3>=Q3,MAX(Inputs!B13,U3),0)",
+            "value": 0
+          }
+        ],
+        [
+          "基准",
+          "2027Q3",
+          {
+            "formula": "=--(N4=O4)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N4=P4)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N4=Q4)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N4=R4)",
+            "value": 0
+          },
+          {
+            "formula": "=IFERROR(CHOOSE(N4-O4+1,0.15,0.2,0.2,0.2,0.15,0.1)*Inputs!B8,0)",
+            "value": 240.0
+          },
+          {
+            "formula": "=C4*S4*Inputs!B7",
+            "value": 0
+          },
+          {
+            "formula": "=F4*Inputs!B24",
+            "value": 0
+          },
+          {
+            "formula": "=SUM(G4:I4)",
+            "value": 240.0
+          },
+          {
+            "formula": "=((Bridge!B11+Bridge!B4)*U4-Bridge!B4*V4-S4*(Bridge!B7*(1-Inputs!B23)*V4+Bridge!B13*--(N4>=O4)))/4",
+            "value": 0.0
+          },
+          {
+            "formula": "=IF(N4>=Q4,Bridge!B2,0)",
+            "value": 0
+          },
+          2027,
+          2,
+          {
+            "formula": "=1+2*S4",
+            "value": 1
+          },
+          {
+            "formula": "=O4+5",
+            "value": 6
+          },
+          {
+            "formula": "=O4+8-2*T4",
+            "value": 9
+          },
+          {
+            "formula": "=Q4",
+            "value": 9
+          },
+          0,
+          0,
+          {
+            "formula": "=MAX(0,MIN(1,(N4-Q4+1)/4))",
+            "value": 0
+          },
+          {
+            "formula": "=IF(N4>=Q4,MAX(Inputs!B13,U4),0)",
+            "value": 0
+          }
+        ],
+        [
+          "基准",
+          "2027Q4",
+          {
+            "formula": "=--(N5=O5)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N5=P5)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N5=Q5)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N5=R5)",
+            "value": 0
+          },
+          {
+            "formula": "=IFERROR(CHOOSE(N5-O5+1,0.15,0.2,0.2,0.2,0.15,0.1)*Inputs!B8,0)",
+            "value": 240.0
+          },
+          {
+            "formula": "=C5*S5*Inputs!B7",
+            "value": 0
+          },
+          {
+            "formula": "=F5*Inputs!B24",
+            "value": 0
+          },
+          {
+            "formula": "=SUM(G5:I5)",
+            "value": 240.0
+          },
+          {
+            "formula": "=((Bridge!B11+Bridge!B4)*U5-Bridge!B4*V5-S5*(Bridge!B7*(1-Inputs!B23)*V5+Bridge!B13*--(N5>=O5)))/4",
+            "value": 0.0
+          },
+          {
+            "formula": "=IF(N5>=Q5,Bridge!B2,0)",
+            "value": 0
+          },
+          2027,
+          3,
+          {
+            "formula": "=1+2*S5",
+            "value": 1
+          },
+          {
+            "formula": "=O5+5",
+            "value": 6
+          },
+          {
+            "formula": "=O5+8-2*T5",
+            "value": 9
+          },
+          {
+            "formula": "=Q5",
+            "value": 9
+          },
+          0,
+          0,
+          {
+            "formula": "=MAX(0,MIN(1,(N5-Q5+1)/4))",
+            "value": 0
+          },
+          {
+            "formula": "=IF(N5>=Q5,MAX(Inputs!B13,U5),0)",
+            "value": 0
+          }
+        ],
+        [
+          "基准",
+          "2028Q1",
+          {
+            "formula": "=--(N6=O6)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N6=P6)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N6=Q6)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N6=R6)",
+            "value": 0
+          },
+          {
+            "formula": "=IFERROR(CHOOSE(N6-O6+1,0.15,0.2,0.2,0.2,0.15,0.1)*Inputs!B8,0)",
+            "value": 240.0
+          },
+          {
+            "formula": "=C6*S6*Inputs!B7",
+            "value": 0
+          },
+          {
+            "formula": "=F6*Inputs!B24",
+            "value": 0
+          },
+          {
+            "formula": "=SUM(G6:I6)",
+            "value": 240.0
+          },
+          {
+            "formula": "=((Bridge!B11+Bridge!B4)*U6-Bridge!B4*V6-S6*(Bridge!B7*(1-Inputs!B23)*V6+Bridge!B13*--(N6>=O6)))/4",
+            "value": 0.0
+          },
+          {
+            "formula": "=IF(N6>=Q6,Bridge!B2,0)",
+            "value": 0
+          },
+          2028,
+          4,
+          {
+            "formula": "=1+2*S6",
+            "value": 1
+          },
+          {
+            "formula": "=O6+5",
+            "value": 6
+          },
+          {
+            "formula": "=O6+8-2*T6",
+            "value": 9
+          },
+          {
+            "formula": "=Q6",
+            "value": 9
+          },
+          0,
+          0,
+          {
+            "formula": "=MAX(0,MIN(1,(N6-Q6+1)/4))",
+            "value": 0
+          },
+          {
+            "formula": "=IF(N6>=Q6,MAX(Inputs!B13,U6),0)",
+            "value": 0
+          }
+        ],
+        [
+          "基准",
+          "2028Q2",
+          {
+            "formula": "=--(N7=O7)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N7=P7)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N7=Q7)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N7=R7)",
+            "value": 0
+          },
+          {
+            "formula": "=IFERROR(CHOOSE(N7-O7+1,0.15,0.2,0.2,0.2,0.15,0.1)*Inputs!B8,0)",
+            "value": 180.0
+          },
+          {
+            "formula": "=C7*S7*Inputs!B7",
+            "value": 0
+          },
+          {
+            "formula": "=F7*Inputs!B24",
+            "value": 0
+          },
+          {
+            "formula": "=SUM(G7:I7)",
+            "value": 180.0
+          },
+          {
+            "formula": "=((Bridge!B11+Bridge!B4)*U7-Bridge!B4*V7-S7*(Bridge!B7*(1-Inputs!B23)*V7+Bridge!B13*--(N7>=O7)))/4",
+            "value": 0.0
+          },
+          {
+            "formula": "=IF(N7>=Q7,Bridge!B2,0)",
+            "value": 0
+          },
+          2028,
+          5,
+          {
+            "formula": "=1+2*S7",
+            "value": 1
+          },
+          {
+            "formula": "=O7+5",
+            "value": 6
+          },
+          {
+            "formula": "=O7+8-2*T7",
+            "value": 9
+          },
+          {
+            "formula": "=Q7",
+            "value": 9
+          },
+          0,
+          0,
+          {
+            "formula": "=MAX(0,MIN(1,(N7-Q7+1)/4))",
+            "value": 0
+          },
+          {
+            "formula": "=IF(N7>=Q7,MAX(Inputs!B13,U7),0)",
+            "value": 0
+          }
+        ],
+        [
+          "基准",
+          "2028Q3",
+          {
+            "formula": "=--(N8=O8)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N8=P8)",
+            "value": 1
+          },
+          {
+            "formula": "=--(N8=Q8)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N8=R8)",
+            "value": 0
+          },
+          {
+            "formula": "=IFERROR(CHOOSE(N8-O8+1,0.15,0.2,0.2,0.2,0.15,0.1)*Inputs!B8,0)",
+            "value": 120.0
+          },
+          {
+            "formula": "=C8*S8*Inputs!B7",
+            "value": 0
+          },
+          {
+            "formula": "=F8*Inputs!B24",
+            "value": 0
+          },
+          {
+            "formula": "=SUM(G8:I8)",
+            "value": 120.0
+          },
+          {
+            "formula": "=((Bridge!B11+Bridge!B4)*U8-Bridge!B4*V8-S8*(Bridge!B7*(1-Inputs!B23)*V8+Bridge!B13*--(N8>=O8)))/4",
+            "value": 0.0
+          },
+          {
+            "formula": "=IF(N8>=Q8,Bridge!B2,0)",
+            "value": 0
+          },
+          2028,
+          6,
+          {
+            "formula": "=1+2*S8",
+            "value": 1
+          },
+          {
+            "formula": "=O8+5",
+            "value": 6
+          },
+          {
+            "formula": "=O8+8-2*T8",
+            "value": 9
+          },
+          {
+            "formula": "=Q8",
+            "value": 9
+          },
+          0,
+          0,
+          {
+            "formula": "=MAX(0,MIN(1,(N8-Q8+1)/4))",
+            "value": 0
+          },
+          {
+            "formula": "=IF(N8>=Q8,MAX(Inputs!B13,U8),0)",
+            "value": 0
+          }
+        ],
+        [
+          "基准",
+          "2028Q4",
+          {
+            "formula": "=--(N9=O9)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N9=P9)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N9=Q9)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N9=R9)",
+            "value": 0
+          },
+          {
+            "formula": "=IFERROR(CHOOSE(N9-O9+1,0.15,0.2,0.2,0.2,0.15,0.1)*Inputs!B8,0)",
+            "value": 0
+          },
+          {
+            "formula": "=C9*S9*Inputs!B7",
+            "value": 0
+          },
+          {
+            "formula": "=F9*Inputs!B24",
+            "value": 0
+          },
+          {
+            "formula": "=SUM(G9:I9)",
+            "value": 0
+          },
+          {
+            "formula": "=((Bridge!B11+Bridge!B4)*U9-Bridge!B4*V9-S9*(Bridge!B7*(1-Inputs!B23)*V9+Bridge!B13*--(N9>=O9)))/4",
+            "value": 0.0
+          },
+          {
+            "formula": "=IF(N9>=Q9,Bridge!B2,0)",
+            "value": 0
+          },
+          2028,
+          7,
+          {
+            "formula": "=1+2*S9",
+            "value": 1
+          },
+          {
+            "formula": "=O9+5",
+            "value": 6
+          },
+          {
+            "formula": "=O9+8-2*T9",
+            "value": 9
+          },
+          {
+            "formula": "=Q9",
+            "value": 9
+          },
+          0,
+          0,
+          {
+            "formula": "=MAX(0,MIN(1,(N9-Q9+1)/4))",
+            "value": 0
+          },
+          {
+            "formula": "=IF(N9>=Q9,MAX(Inputs!B13,U9),0)",
+            "value": 0
+          }
+        ],
+        [
+          "基准",
+          "2029Q1",
+          {
+            "formula": "=--(N10=O10)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N10=P10)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N10=Q10)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N10=R10)",
+            "value": 0
+          },
+          {
+            "formula": "=IFERROR(CHOOSE(N10-O10+1,0.15,0.2,0.2,0.2,0.15,0.1)*Inputs!B8,0)",
+            "value": 0
+          },
+          {
+            "formula": "=C10*S10*Inputs!B7",
+            "value": 0
+          },
+          {
+            "formula": "=F10*Inputs!B24",
+            "value": 0
+          },
+          {
+            "formula": "=SUM(G10:I10)",
+            "value": 0
+          },
+          {
+            "formula": "=((Bridge!B11+Bridge!B4)*U10-Bridge!B4*V10-S10*(Bridge!B7*(1-Inputs!B23)*V10+Bridge!B13*--(N10>=O10)))/4",
+            "value": 0.0
+          },
+          {
+            "formula": "=IF(N10>=Q10,Bridge!B2,0)",
+            "value": 0
+          },
+          2029,
+          8,
+          {
+            "formula": "=1+2*S10",
+            "value": 1
+          },
+          {
+            "formula": "=O10+5",
+            "value": 6
+          },
+          {
+            "formula": "=O10+8-2*T10",
+            "value": 9
+          },
+          {
+            "formula": "=Q10",
+            "value": 9
+          },
+          0,
+          0,
+          {
+            "formula": "=MAX(0,MIN(1,(N10-Q10+1)/4))",
+            "value": 0
+          },
+          {
+            "formula": "=IF(N10>=Q10,MAX(Inputs!B13,U10),0)",
+            "value": 0
+          }
+        ],
+        [
+          "基准",
+          "2029Q2",
+          {
+            "formula": "=--(N11=O11)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N11=P11)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N11=Q11)",
+            "value": 1
+          },
+          {
+            "formula": "=--(N11=R11)",
+            "value": 1
+          },
+          {
+            "formula": "=IFERROR(CHOOSE(N11-O11+1,0.15,0.2,0.2,0.2,0.15,0.1)*Inputs!B8,0)",
+            "value": 0
+          },
+          {
+            "formula": "=C11*S11*Inputs!B7",
+            "value": 0
+          },
+          {
+            "formula": "=F11*Inputs!B24",
+            "value": 1000
+          },
+          {
+            "formula": "=SUM(G11:I11)",
+            "value": 1000
+          },
+          {
+            "formula": "=((Bridge!B11+Bridge!B4)*U11-Bridge!B4*V11-S11*(Bridge!B7*(1-Inputs!B23)*V11+Bridge!B13*--(N11>=O11)))/4",
+            "value": 6.615
+          },
+          {
+            "formula": "=IF(N11>=Q11,Bridge!B2,0)",
+            "value": 120
+          },
+          2029,
+          9,
+          {
+            "formula": "=1+2*S11",
+            "value": 1
+          },
+          {
+            "formula": "=O11+5",
+            "value": 6
+          },
+          {
+            "formula": "=O11+8-2*T11",
+            "value": 9
+          },
+          {
+            "formula": "=Q11",
+            "value": 9
+          },
+          0,
+          0,
+          {
+            "formula": "=MAX(0,MIN(1,(N11-Q11+1)/4))",
+            "value": 0.25
+          },
+          {
+            "formula": "=IF(N11>=Q11,MAX(Inputs!B13,U11),0)",
+            "value": 0.85
+          }
+        ],
+        [
+          "基准",
+          "2029Q3",
+          {
+            "formula": "=--(N12=O12)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N12=P12)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N12=Q12)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N12=R12)",
+            "value": 0
+          },
+          {
+            "formula": "=IFERROR(CHOOSE(N12-O12+1,0.15,0.2,0.2,0.2,0.15,0.1)*Inputs!B8,0)",
+            "value": 0
+          },
+          {
+            "formula": "=C12*S12*Inputs!B7",
+            "value": 0
+          },
+          {
+            "formula": "=F12*Inputs!B24",
+            "value": 0
+          },
+          {
+            "formula": "=SUM(G12:I12)",
+            "value": 0
+          },
+          {
+            "formula": "=((Bridge!B11+Bridge!B4)*U12-Bridge!B4*V12-S12*(Bridge!B7*(1-Inputs!B23)*V12+Bridge!B13*--(N12>=O12)))/4",
+            "value": 16.290000000000003
+          },
+          {
+            "formula": "=IF(N12>=Q12,Bridge!B2,0)",
+            "value": 120
+          },
+          2029,
+          10,
+          {
+            "formula": "=1+2*S12",
+            "value": 1
+          },
+          {
+            "formula": "=O12+5",
+            "value": 6
+          },
+          {
+            "formula": "=O12+8-2*T12",
+            "value": 9
+          },
+          {
+            "formula": "=Q12",
+            "value": 9
+          },
+          0,
+          0,
+          {
+            "formula": "=MAX(0,MIN(1,(N12-Q12+1)/4))",
+            "value": 0.5
+          },
+          {
+            "formula": "=IF(N12>=Q12,MAX(Inputs!B13,U12),0)",
+            "value": 0.85
+          }
+        ],
+        [
+          "基准",
+          "2029Q4",
+          {
+            "formula": "=--(N13=O13)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N13=P13)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N13=Q13)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N13=R13)",
+            "value": 0
+          },
+          {
+            "formula": "=IFERROR(CHOOSE(N13-O13+1,0.15,0.2,0.2,0.2,0.15,0.1)*Inputs!B8,0)",
+            "value": 0
+          },
+          {
+            "formula": "=C13*S13*Inputs!B7",
+            "value": 0
+          },
+          {
+            "formula": "=F13*Inputs!B24",
+            "value": 0
+          },
+          {
+            "formula": "=SUM(G13:I13)",
+            "value": 0
+          },
+          {
+            "formula": "=((Bridge!B11+Bridge!B4)*U13-Bridge!B4*V13-S13*(Bridge!B7*(1-Inputs!B23)*V13+Bridge!B13*--(N13>=O13)))/4",
+            "value": 25.965000000000003
+          },
+          {
+            "formula": "=IF(N13>=Q13,Bridge!B2,0)",
+            "value": 120
+          },
+          2029,
+          11,
+          {
+            "formula": "=1+2*S13",
+            "value": 1
+          },
+          {
+            "formula": "=O13+5",
+            "value": 6
+          },
+          {
+            "formula": "=O13+8-2*T13",
+            "value": 9
+          },
+          {
+            "formula": "=Q13",
+            "value": 9
+          },
+          0,
+          0,
+          {
+            "formula": "=MAX(0,MIN(1,(N13-Q13+1)/4))",
+            "value": 0.75
+          },
+          {
+            "formula": "=IF(N13>=Q13,MAX(Inputs!B13,U13),0)",
+            "value": 0.85
+          }
+        ],
+        [
+          "仅分摊",
+          "2027Q1",
+          {
+            "formula": "=--(N14=O14)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N14=P14)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N14=Q14)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N14=R14)",
+            "value": 0
+          },
+          {
+            "formula": "=IFERROR(CHOOSE(N14-O14+1,0.15,0.2,0.2,0.2,0.15,0.1)*Inputs!B8,0)",
+            "value": 0
+          },
+          {
+            "formula": "=C14*S14*Inputs!B7",
+            "value": 0
+          },
+          {
+            "formula": "=F14*Inputs!B24",
+            "value": 0
+          },
+          {
+            "formula": "=SUM(G14:I14)",
+            "value": 0
+          },
+          {
+            "formula": "=((Bridge!B11+Bridge!B4)*U14-Bridge!B4*V14-S14*(Bridge!B7*(1-Inputs!B23)*V14+Bridge!B13*--(N14>=O14)))/4",
+            "value": 0.0
+          },
+          {
+            "formula": "=IF(N14>=Q14,Bridge!B2,0)",
+            "value": 0
+          },
+          2027,
+          0,
+          {
+            "formula": "=1+2*S14",
+            "value": 3
+          },
+          {
+            "formula": "=O14+5",
+            "value": 8
+          },
+          {
+            "formula": "=O14+8-2*T14",
+            "value": 11
+          },
+          {
+            "formula": "=Q14",
+            "value": 11
+          },
+          1,
+          0,
+          {
+            "formula": "=MAX(0,MIN(1,(N14-Q14+1)/4))",
+            "value": 0
+          },
+          {
+            "formula": "=IF(N14>=Q14,MAX(Inputs!B13,U14),0)",
+            "value": 0
+          }
+        ],
+        [
+          "仅分摊",
+          "2027Q2",
+          {
+            "formula": "=--(N15=O15)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N15=P15)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N15=Q15)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N15=R15)",
+            "value": 0
+          },
+          {
+            "formula": "=IFERROR(CHOOSE(N15-O15+1,0.15,0.2,0.2,0.2,0.15,0.1)*Inputs!B8,0)",
+            "value": 0
+          },
+          {
+            "formula": "=C15*S15*Inputs!B7",
+            "value": 0
+          },
+          {
+            "formula": "=F15*Inputs!B24",
+            "value": 0
+          },
+          {
+            "formula": "=SUM(G15:I15)",
+            "value": 0
+          },
+          {
+            "formula": "=((Bridge!B11+Bridge!B4)*U15-Bridge!B4*V15-S15*(Bridge!B7*(1-Inputs!B23)*V15+Bridge!B13*--(N15>=O15)))/4",
+            "value": 0.0
+          },
+          {
+            "formula": "=IF(N15>=Q15,Bridge!B2,0)",
+            "value": 0
+          },
+          2027,
+          1,
+          {
+            "formula": "=1+2*S15",
+            "value": 3
+          },
+          {
+            "formula": "=O15+5",
+            "value": 8
+          },
+          {
+            "formula": "=O15+8-2*T15",
+            "value": 11
+          },
+          {
+            "formula": "=Q15",
+            "value": 11
+          },
+          1,
+          0,
+          {
+            "formula": "=MAX(0,MIN(1,(N15-Q15+1)/4))",
+            "value": 0
+          },
+          {
+            "formula": "=IF(N15>=Q15,MAX(Inputs!B13,U15),0)",
+            "value": 0
+          }
+        ],
+        [
+          "仅分摊",
+          "2027Q3",
+          {
+            "formula": "=--(N16=O16)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N16=P16)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N16=Q16)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N16=R16)",
+            "value": 0
+          },
+          {
+            "formula": "=IFERROR(CHOOSE(N16-O16+1,0.15,0.2,0.2,0.2,0.15,0.1)*Inputs!B8,0)",
+            "value": 0
+          },
+          {
+            "formula": "=C16*S16*Inputs!B7",
+            "value": 0
+          },
+          {
+            "formula": "=F16*Inputs!B24",
+            "value": 0
+          },
+          {
+            "formula": "=SUM(G16:I16)",
+            "value": 0
+          },
+          {
+            "formula": "=((Bridge!B11+Bridge!B4)*U16-Bridge!B4*V16-S16*(Bridge!B7*(1-Inputs!B23)*V16+Bridge!B13*--(N16>=O16)))/4",
+            "value": 0.0
+          },
+          {
+            "formula": "=IF(N16>=Q16,Bridge!B2,0)",
+            "value": 0
+          },
+          2027,
+          2,
+          {
+            "formula": "=1+2*S16",
+            "value": 3
+          },
+          {
+            "formula": "=O16+5",
+            "value": 8
+          },
+          {
+            "formula": "=O16+8-2*T16",
+            "value": 11
+          },
+          {
+            "formula": "=Q16",
+            "value": 11
+          },
+          1,
+          0,
+          {
+            "formula": "=MAX(0,MIN(1,(N16-Q16+1)/4))",
+            "value": 0
+          },
+          {
+            "formula": "=IF(N16>=Q16,MAX(Inputs!B13,U16),0)",
+            "value": 0
+          }
+        ],
+        [
+          "仅分摊",
+          "2027Q4",
+          {
+            "formula": "=--(N17=O17)",
+            "value": 1
+          },
+          {
+            "formula": "=--(N17=P17)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N17=Q17)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N17=R17)",
+            "value": 0
+          },
+          {
+            "formula": "=IFERROR(CHOOSE(N17-O17+1,0.15,0.2,0.2,0.2,0.15,0.1)*Inputs!B8,0)",
+            "value": 180.0
+          },
+          {
+            "formula": "=C17*S17*Inputs!B7",
+            "value": 20
+          },
+          {
+            "formula": "=F17*Inputs!B24",
+            "value": 0
+          },
+          {
+            "formula": "=SUM(G17:I17)",
+            "value": 200.0
+          },
+          {
+            "formula": "=((Bridge!B11+Bridge!B4)*U17-Bridge!B4*V17-S17*(Bridge!B7*(1-Inputs!B23)*V17+Bridge!B13*--(N17>=O17)))/4",
+            "value": -0.08437499999999999
+          },
+          {
+            "formula": "=IF(N17>=Q17,Bridge!B2,0)",
+            "value": 0
+          },
+          2027,
+          3,
+          {
+            "formula": "=1+2*S17",
+            "value": 3
+          },
+          {
+            "formula": "=O17+5",
+            "value": 8
+          },
+          {
+            "formula": "=O17+8-2*T17",
+            "value": 11
+          },
+          {
+            "formula": "=Q17",
+            "value": 11
+          },
+          1,
+          0,
+          {
+            "formula": "=MAX(0,MIN(1,(N17-Q17+1)/4))",
+            "value": 0
+          },
+          {
+            "formula": "=IF(N17>=Q17,MAX(Inputs!B13,U17),0)",
+            "value": 0
+          }
+        ],
+        [
+          "仅分摊",
+          "2028Q1",
+          {
+            "formula": "=--(N18=O18)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N18=P18)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N18=Q18)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N18=R18)",
+            "value": 0
+          },
+          {
+            "formula": "=IFERROR(CHOOSE(N18-O18+1,0.15,0.2,0.2,0.2,0.15,0.1)*Inputs!B8,0)",
+            "value": 240.0
+          },
+          {
+            "formula": "=C18*S18*Inputs!B7",
+            "value": 0
+          },
+          {
+            "formula": "=F18*Inputs!B24",
+            "value": 0
+          },
+          {
+            "formula": "=SUM(G18:I18)",
+            "value": 240.0
+          },
+          {
+            "formula": "=((Bridge!B11+Bridge!B4)*U18-Bridge!B4*V18-S18*(Bridge!B7*(1-Inputs!B23)*V18+Bridge!B13*--(N18>=O18)))/4",
+            "value": -0.08437499999999999
+          },
+          {
+            "formula": "=IF(N18>=Q18,Bridge!B2,0)",
+            "value": 0
+          },
+          2028,
+          4,
+          {
+            "formula": "=1+2*S18",
+            "value": 3
+          },
+          {
+            "formula": "=O18+5",
+            "value": 8
+          },
+          {
+            "formula": "=O18+8-2*T18",
+            "value": 11
+          },
+          {
+            "formula": "=Q18",
+            "value": 11
+          },
+          1,
+          0,
+          {
+            "formula": "=MAX(0,MIN(1,(N18-Q18+1)/4))",
+            "value": 0
+          },
+          {
+            "formula": "=IF(N18>=Q18,MAX(Inputs!B13,U18),0)",
+            "value": 0
+          }
+        ],
+        [
+          "仅分摊",
+          "2028Q2",
+          {
+            "formula": "=--(N19=O19)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N19=P19)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N19=Q19)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N19=R19)",
+            "value": 0
+          },
+          {
+            "formula": "=IFERROR(CHOOSE(N19-O19+1,0.15,0.2,0.2,0.2,0.15,0.1)*Inputs!B8,0)",
+            "value": 240.0
+          },
+          {
+            "formula": "=C19*S19*Inputs!B7",
+            "value": 0
+          },
+          {
+            "formula": "=F19*Inputs!B24",
+            "value": 0
+          },
+          {
+            "formula": "=SUM(G19:I19)",
+            "value": 240.0
+          },
+          {
+            "formula": "=((Bridge!B11+Bridge!B4)*U19-Bridge!B4*V19-S19*(Bridge!B7*(1-Inputs!B23)*V19+Bridge!B13*--(N19>=O19)))/4",
+            "value": -0.08437499999999999
+          },
+          {
+            "formula": "=IF(N19>=Q19,Bridge!B2,0)",
+            "value": 0
+          },
+          2028,
+          5,
+          {
+            "formula": "=1+2*S19",
+            "value": 3
+          },
+          {
+            "formula": "=O19+5",
+            "value": 8
+          },
+          {
+            "formula": "=O19+8-2*T19",
+            "value": 11
+          },
+          {
+            "formula": "=Q19",
+            "value": 11
+          },
+          1,
+          0,
+          {
+            "formula": "=MAX(0,MIN(1,(N19-Q19+1)/4))",
+            "value": 0
+          },
+          {
+            "formula": "=IF(N19>=Q19,MAX(Inputs!B13,U19),0)",
+            "value": 0
+          }
+        ],
+        [
+          "仅分摊",
+          "2028Q3",
+          {
+            "formula": "=--(N20=O20)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N20=P20)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N20=Q20)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N20=R20)",
+            "value": 0
+          },
+          {
+            "formula": "=IFERROR(CHOOSE(N20-O20+1,0.15,0.2,0.2,0.2,0.15,0.1)*Inputs!B8,0)",
+            "value": 240.0
+          },
+          {
+            "formula": "=C20*S20*Inputs!B7",
+            "value": 0
+          },
+          {
+            "formula": "=F20*Inputs!B24",
+            "value": 0
+          },
+          {
+            "formula": "=SUM(G20:I20)",
+            "value": 240.0
+          },
+          {
+            "formula": "=((Bridge!B11+Bridge!B4)*U20-Bridge!B4*V20-S20*(Bridge!B7*(1-Inputs!B23)*V20+Bridge!B13*--(N20>=O20)))/4",
+            "value": -0.08437499999999999
+          },
+          {
+            "formula": "=IF(N20>=Q20,Bridge!B2,0)",
+            "value": 0
+          },
+          2028,
+          6,
+          {
+            "formula": "=1+2*S20",
+            "value": 3
+          },
+          {
+            "formula": "=O20+5",
+            "value": 8
+          },
+          {
+            "formula": "=O20+8-2*T20",
+            "value": 11
+          },
+          {
+            "formula": "=Q20",
+            "value": 11
+          },
+          1,
+          0,
+          {
+            "formula": "=MAX(0,MIN(1,(N20-Q20+1)/4))",
+            "value": 0
+          },
+          {
+            "formula": "=IF(N20>=Q20,MAX(Inputs!B13,U20),0)",
+            "value": 0
+          }
+        ],
+        [
+          "仅分摊",
+          "2028Q4",
+          {
+            "formula": "=--(N21=O21)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N21=P21)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N21=Q21)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N21=R21)",
+            "value": 0
+          },
+          {
+            "formula": "=IFERROR(CHOOSE(N21-O21+1,0.15,0.2,0.2,0.2,0.15,0.1)*Inputs!B8,0)",
+            "value": 180.0
+          },
+          {
+            "formula": "=C21*S21*Inputs!B7",
+            "value": 0
+          },
+          {
+            "formula": "=F21*Inputs!B24",
+            "value": 0
+          },
+          {
+            "formula": "=SUM(G21:I21)",
+            "value": 180.0
+          },
+          {
+            "formula": "=((Bridge!B11+Bridge!B4)*U21-Bridge!B4*V21-S21*(Bridge!B7*(1-Inputs!B23)*V21+Bridge!B13*--(N21>=O21)))/4",
+            "value": -0.08437499999999999
+          },
+          {
+            "formula": "=IF(N21>=Q21,Bridge!B2,0)",
+            "value": 0
+          },
+          2028,
+          7,
+          {
+            "formula": "=1+2*S21",
+            "value": 3
+          },
+          {
+            "formula": "=O21+5",
+            "value": 8
+          },
+          {
+            "formula": "=O21+8-2*T21",
+            "value": 11
+          },
+          {
+            "formula": "=Q21",
+            "value": 11
+          },
+          1,
+          0,
+          {
+            "formula": "=MAX(0,MIN(1,(N21-Q21+1)/4))",
+            "value": 0
+          },
+          {
+            "formula": "=IF(N21>=Q21,MAX(Inputs!B13,U21),0)",
+            "value": 0
+          }
+        ],
+        [
+          "仅分摊",
+          "2029Q1",
+          {
+            "formula": "=--(N22=O22)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N22=P22)",
+            "value": 1
+          },
+          {
+            "formula": "=--(N22=Q22)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N22=R22)",
+            "value": 0
+          },
+          {
+            "formula": "=IFERROR(CHOOSE(N22-O22+1,0.15,0.2,0.2,0.2,0.15,0.1)*Inputs!B8,0)",
+            "value": 120.0
+          },
+          {
+            "formula": "=C22*S22*Inputs!B7",
+            "value": 0
+          },
+          {
+            "formula": "=F22*Inputs!B24",
+            "value": 0
+          },
+          {
+            "formula": "=SUM(G22:I22)",
+            "value": 120.0
+          },
+          {
+            "formula": "=((Bridge!B11+Bridge!B4)*U22-Bridge!B4*V22-S22*(Bridge!B7*(1-Inputs!B23)*V22+Bridge!B13*--(N22>=O22)))/4",
+            "value": -0.08437499999999999
+          },
+          {
+            "formula": "=IF(N22>=Q22,Bridge!B2,0)",
+            "value": 0
+          },
+          2029,
+          8,
+          {
+            "formula": "=1+2*S22",
+            "value": 3
+          },
+          {
+            "formula": "=O22+5",
+            "value": 8
+          },
+          {
+            "formula": "=O22+8-2*T22",
+            "value": 11
+          },
+          {
+            "formula": "=Q22",
+            "value": 11
+          },
+          1,
+          0,
+          {
+            "formula": "=MAX(0,MIN(1,(N22-Q22+1)/4))",
+            "value": 0
+          },
+          {
+            "formula": "=IF(N22>=Q22,MAX(Inputs!B13,U22),0)",
+            "value": 0
+          }
+        ],
+        [
+          "仅分摊",
+          "2029Q2",
+          {
+            "formula": "=--(N23=O23)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N23=P23)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N23=Q23)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N23=R23)",
+            "value": 0
+          },
+          {
+            "formula": "=IFERROR(CHOOSE(N23-O23+1,0.15,0.2,0.2,0.2,0.15,0.1)*Inputs!B8,0)",
+            "value": 0
+          },
+          {
+            "formula": "=C23*S23*Inputs!B7",
+            "value": 0
+          },
+          {
+            "formula": "=F23*Inputs!B24",
+            "value": 0
+          },
+          {
+            "formula": "=SUM(G23:I23)",
+            "value": 0
+          },
+          {
+            "formula": "=((Bridge!B11+Bridge!B4)*U23-Bridge!B4*V23-S23*(Bridge!B7*(1-Inputs!B23)*V23+Bridge!B13*--(N23>=O23)))/4",
+            "value": -0.08437499999999999
+          },
+          {
+            "formula": "=IF(N23>=Q23,Bridge!B2,0)",
+            "value": 0
+          },
+          2029,
+          9,
+          {
+            "formula": "=1+2*S23",
+            "value": 3
+          },
+          {
+            "formula": "=O23+5",
+            "value": 8
+          },
+          {
+            "formula": "=O23+8-2*T23",
+            "value": 11
+          },
+          {
+            "formula": "=Q23",
+            "value": 11
+          },
+          1,
+          0,
+          {
+            "formula": "=MAX(0,MIN(1,(N23-Q23+1)/4))",
+            "value": 0
+          },
+          {
+            "formula": "=IF(N23>=Q23,MAX(Inputs!B13,U23),0)",
+            "value": 0
+          }
+        ],
+        [
+          "仅分摊",
+          "2029Q3",
+          {
+            "formula": "=--(N24=O24)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N24=P24)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N24=Q24)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N24=R24)",
+            "value": 0
+          },
+          {
+            "formula": "=IFERROR(CHOOSE(N24-O24+1,0.15,0.2,0.2,0.2,0.15,0.1)*Inputs!B8,0)",
+            "value": 0
+          },
+          {
+            "formula": "=C24*S24*Inputs!B7",
+            "value": 0
+          },
+          {
+            "formula": "=F24*Inputs!B24",
+            "value": 0
+          },
+          {
+            "formula": "=SUM(G24:I24)",
+            "value": 0
+          },
+          {
+            "formula": "=((Bridge!B11+Bridge!B4)*U24-Bridge!B4*V24-S24*(Bridge!B7*(1-Inputs!B23)*V24+Bridge!B13*--(N24>=O24)))/4",
+            "value": -0.08437499999999999
+          },
+          {
+            "formula": "=IF(N24>=Q24,Bridge!B2,0)",
+            "value": 0
+          },
+          2029,
+          10,
+          {
+            "formula": "=1+2*S24",
+            "value": 3
+          },
+          {
+            "formula": "=O24+5",
+            "value": 8
+          },
+          {
+            "formula": "=O24+8-2*T24",
+            "value": 11
+          },
+          {
+            "formula": "=Q24",
+            "value": 11
+          },
+          1,
+          0,
+          {
+            "formula": "=MAX(0,MIN(1,(N24-Q24+1)/4))",
+            "value": 0
+          },
+          {
+            "formula": "=IF(N24>=Q24,MAX(Inputs!B13,U24),0)",
+            "value": 0
+          }
+        ],
+        [
+          "仅分摊",
+          "2029Q4",
+          {
+            "formula": "=--(N25=O25)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N25=P25)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N25=Q25)",
+            "value": 1
+          },
+          {
+            "formula": "=--(N25=R25)",
+            "value": 1
+          },
+          {
+            "formula": "=IFERROR(CHOOSE(N25-O25+1,0.15,0.2,0.2,0.2,0.15,0.1)*Inputs!B8,0)",
+            "value": 0
+          },
+          {
+            "formula": "=C25*S25*Inputs!B7",
+            "value": 0
+          },
+          {
+            "formula": "=F25*Inputs!B24",
+            "value": 1000
+          },
+          {
+            "formula": "=SUM(G25:I25)",
+            "value": 1000
+          },
+          {
+            "formula": "=((Bridge!B11+Bridge!B4)*U25-Bridge!B4*V25-S25*(Bridge!B7*(1-Inputs!B23)*V25+Bridge!B13*--(N25>=O25)))/4",
+            "value": 5.306625
+          },
+          {
+            "formula": "=IF(N25>=Q25,Bridge!B2,0)",
+            "value": 120
+          },
+          2029,
+          11,
+          {
+            "formula": "=1+2*S25",
+            "value": 3
+          },
+          {
+            "formula": "=O25+5",
+            "value": 8
+          },
+          {
+            "formula": "=O25+8-2*T25",
+            "value": 11
+          },
+          {
+            "formula": "=Q25",
+            "value": 11
+          },
+          1,
+          0,
+          {
+            "formula": "=MAX(0,MIN(1,(N25-Q25+1)/4))",
+            "value": 0.25
+          },
+          {
+            "formula": "=IF(N25>=Q25,MAX(Inputs!B13,U25),0)",
+            "value": 0.85
+          }
+        ],
+        [
+          "仅提速",
+          "2027Q1",
+          {
+            "formula": "=--(N26=O26)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N26=P26)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N26=Q26)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N26=R26)",
+            "value": 0
+          },
+          {
+            "formula": "=IFERROR(CHOOSE(N26-O26+1,0.15,0.2,0.2,0.2,0.15,0.1)*Inputs!B8,0)",
+            "value": 0
+          },
+          {
+            "formula": "=C26*S26*Inputs!B7",
+            "value": 0
+          },
+          {
+            "formula": "=F26*Inputs!B24",
+            "value": 0
+          },
+          {
+            "formula": "=SUM(G26:I26)",
+            "value": 0
+          },
+          {
+            "formula": "=((Bridge!B11+Bridge!B4)*U26-Bridge!B4*V26-S26*(Bridge!B7*(1-Inputs!B23)*V26+Bridge!B13*--(N26>=O26)))/4",
+            "value": 0.0
+          },
+          {
+            "formula": "=IF(N26>=Q26,Bridge!B2,0)",
+            "value": 0
+          },
+          2027,
+          0,
+          {
+            "formula": "=1+2*S26",
+            "value": 1
+          },
+          {
+            "formula": "=O26+5",
+            "value": 6
+          },
+          {
+            "formula": "=O26+8-2*T26",
+            "value": 7
+          },
+          {
+            "formula": "=Q26",
+            "value": 7
+          },
+          0,
+          1,
+          {
+            "formula": "=MAX(0,MIN(1,(N26-Q26+1)/4))",
+            "value": 0
+          },
+          {
+            "formula": "=IF(N26>=Q26,MAX(Inputs!B13,U26),0)",
+            "value": 0
+          }
+        ],
+        [
+          "仅提速",
+          "2027Q2",
+          {
+            "formula": "=--(N27=O27)",
+            "value": 1
+          },
+          {
+            "formula": "=--(N27=P27)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N27=Q27)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N27=R27)",
+            "value": 0
+          },
+          {
+            "formula": "=IFERROR(CHOOSE(N27-O27+1,0.15,0.2,0.2,0.2,0.15,0.1)*Inputs!B8,0)",
+            "value": 180.0
+          },
+          {
+            "formula": "=C27*S27*Inputs!B7",
+            "value": 0
+          },
+          {
+            "formula": "=F27*Inputs!B24",
+            "value": 0
+          },
+          {
+            "formula": "=SUM(G27:I27)",
+            "value": 180.0
+          },
+          {
+            "formula": "=((Bridge!B11+Bridge!B4)*U27-Bridge!B4*V27-S27*(Bridge!B7*(1-Inputs!B23)*V27+Bridge!B13*--(N27>=O27)))/4",
+            "value": 0.0
+          },
+          {
+            "formula": "=IF(N27>=Q27,Bridge!B2,0)",
+            "value": 0
+          },
+          2027,
+          1,
+          {
+            "formula": "=1+2*S27",
+            "value": 1
+          },
+          {
+            "formula": "=O27+5",
+            "value": 6
+          },
+          {
+            "formula": "=O27+8-2*T27",
+            "value": 7
+          },
+          {
+            "formula": "=Q27",
+            "value": 7
+          },
+          0,
+          1,
+          {
+            "formula": "=MAX(0,MIN(1,(N27-Q27+1)/4))",
+            "value": 0
+          },
+          {
+            "formula": "=IF(N27>=Q27,MAX(Inputs!B13,U27),0)",
+            "value": 0
+          }
+        ],
+        [
+          "仅提速",
+          "2027Q3",
+          {
+            "formula": "=--(N28=O28)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N28=P28)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N28=Q28)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N28=R28)",
+            "value": 0
+          },
+          {
+            "formula": "=IFERROR(CHOOSE(N28-O28+1,0.15,0.2,0.2,0.2,0.15,0.1)*Inputs!B8,0)",
+            "value": 240.0
+          },
+          {
+            "formula": "=C28*S28*Inputs!B7",
+            "value": 0
+          },
+          {
+            "formula": "=F28*Inputs!B24",
+            "value": 0
+          },
+          {
+            "formula": "=SUM(G28:I28)",
+            "value": 240.0
+          },
+          {
+            "formula": "=((Bridge!B11+Bridge!B4)*U28-Bridge!B4*V28-S28*(Bridge!B7*(1-Inputs!B23)*V28+Bridge!B13*--(N28>=O28)))/4",
+            "value": 0.0
+          },
+          {
+            "formula": "=IF(N28>=Q28,Bridge!B2,0)",
+            "value": 0
+          },
+          2027,
+          2,
+          {
+            "formula": "=1+2*S28",
+            "value": 1
+          },
+          {
+            "formula": "=O28+5",
+            "value": 6
+          },
+          {
+            "formula": "=O28+8-2*T28",
+            "value": 7
+          },
+          {
+            "formula": "=Q28",
+            "value": 7
+          },
+          0,
+          1,
+          {
+            "formula": "=MAX(0,MIN(1,(N28-Q28+1)/4))",
+            "value": 0
+          },
+          {
+            "formula": "=IF(N28>=Q28,MAX(Inputs!B13,U28),0)",
+            "value": 0
+          }
+        ],
+        [
+          "仅提速",
+          "2027Q4",
+          {
+            "formula": "=--(N29=O29)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N29=P29)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N29=Q29)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N29=R29)",
+            "value": 0
+          },
+          {
+            "formula": "=IFERROR(CHOOSE(N29-O29+1,0.15,0.2,0.2,0.2,0.15,0.1)*Inputs!B8,0)",
+            "value": 240.0
+          },
+          {
+            "formula": "=C29*S29*Inputs!B7",
+            "value": 0
+          },
+          {
+            "formula": "=F29*Inputs!B24",
+            "value": 0
+          },
+          {
+            "formula": "=SUM(G29:I29)",
+            "value": 240.0
+          },
+          {
+            "formula": "=((Bridge!B11+Bridge!B4)*U29-Bridge!B4*V29-S29*(Bridge!B7*(1-Inputs!B23)*V29+Bridge!B13*--(N29>=O29)))/4",
+            "value": 0.0
+          },
+          {
+            "formula": "=IF(N29>=Q29,Bridge!B2,0)",
+            "value": 0
+          },
+          2027,
+          3,
+          {
+            "formula": "=1+2*S29",
+            "value": 1
+          },
+          {
+            "formula": "=O29+5",
+            "value": 6
+          },
+          {
+            "formula": "=O29+8-2*T29",
+            "value": 7
+          },
+          {
+            "formula": "=Q29",
+            "value": 7
+          },
+          0,
+          1,
+          {
+            "formula": "=MAX(0,MIN(1,(N29-Q29+1)/4))",
+            "value": 0
+          },
+          {
+            "formula": "=IF(N29>=Q29,MAX(Inputs!B13,U29),0)",
+            "value": 0
+          }
+        ],
+        [
+          "仅提速",
+          "2028Q1",
+          {
+            "formula": "=--(N30=O30)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N30=P30)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N30=Q30)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N30=R30)",
+            "value": 0
+          },
+          {
+            "formula": "=IFERROR(CHOOSE(N30-O30+1,0.15,0.2,0.2,0.2,0.15,0.1)*Inputs!B8,0)",
+            "value": 240.0
+          },
+          {
+            "formula": "=C30*S30*Inputs!B7",
+            "value": 0
+          },
+          {
+            "formula": "=F30*Inputs!B24",
+            "value": 0
+          },
+          {
+            "formula": "=SUM(G30:I30)",
+            "value": 240.0
+          },
+          {
+            "formula": "=((Bridge!B11+Bridge!B4)*U30-Bridge!B4*V30-S30*(Bridge!B7*(1-Inputs!B23)*V30+Bridge!B13*--(N30>=O30)))/4",
+            "value": 0.0
+          },
+          {
+            "formula": "=IF(N30>=Q30,Bridge!B2,0)",
+            "value": 0
+          },
+          2028,
+          4,
+          {
+            "formula": "=1+2*S30",
+            "value": 1
+          },
+          {
+            "formula": "=O30+5",
+            "value": 6
+          },
+          {
+            "formula": "=O30+8-2*T30",
+            "value": 7
+          },
+          {
+            "formula": "=Q30",
+            "value": 7
+          },
+          0,
+          1,
+          {
+            "formula": "=MAX(0,MIN(1,(N30-Q30+1)/4))",
+            "value": 0
+          },
+          {
+            "formula": "=IF(N30>=Q30,MAX(Inputs!B13,U30),0)",
+            "value": 0
+          }
+        ],
+        [
+          "仅提速",
+          "2028Q2",
+          {
+            "formula": "=--(N31=O31)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N31=P31)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N31=Q31)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N31=R31)",
+            "value": 0
+          },
+          {
+            "formula": "=IFERROR(CHOOSE(N31-O31+1,0.15,0.2,0.2,0.2,0.15,0.1)*Inputs!B8,0)",
+            "value": 180.0
+          },
+          {
+            "formula": "=C31*S31*Inputs!B7",
+            "value": 0
+          },
+          {
+            "formula": "=F31*Inputs!B24",
+            "value": 0
+          },
+          {
+            "formula": "=SUM(G31:I31)",
+            "value": 180.0
+          },
+          {
+            "formula": "=((Bridge!B11+Bridge!B4)*U31-Bridge!B4*V31-S31*(Bridge!B7*(1-Inputs!B23)*V31+Bridge!B13*--(N31>=O31)))/4",
+            "value": 0.0
+          },
+          {
+            "formula": "=IF(N31>=Q31,Bridge!B2,0)",
+            "value": 0
+          },
+          2028,
+          5,
+          {
+            "formula": "=1+2*S31",
+            "value": 1
+          },
+          {
+            "formula": "=O31+5",
+            "value": 6
+          },
+          {
+            "formula": "=O31+8-2*T31",
+            "value": 7
+          },
+          {
+            "formula": "=Q31",
+            "value": 7
+          },
+          0,
+          1,
+          {
+            "formula": "=MAX(0,MIN(1,(N31-Q31+1)/4))",
+            "value": 0
+          },
+          {
+            "formula": "=IF(N31>=Q31,MAX(Inputs!B13,U31),0)",
+            "value": 0
+          }
+        ],
+        [
+          "仅提速",
+          "2028Q3",
+          {
+            "formula": "=--(N32=O32)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N32=P32)",
+            "value": 1
+          },
+          {
+            "formula": "=--(N32=Q32)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N32=R32)",
+            "value": 0
+          },
+          {
+            "formula": "=IFERROR(CHOOSE(N32-O32+1,0.15,0.2,0.2,0.2,0.15,0.1)*Inputs!B8,0)",
+            "value": 120.0
+          },
+          {
+            "formula": "=C32*S32*Inputs!B7",
+            "value": 0
+          },
+          {
+            "formula": "=F32*Inputs!B24",
+            "value": 0
+          },
+          {
+            "formula": "=SUM(G32:I32)",
+            "value": 120.0
+          },
+          {
+            "formula": "=((Bridge!B11+Bridge!B4)*U32-Bridge!B4*V32-S32*(Bridge!B7*(1-Inputs!B23)*V32+Bridge!B13*--(N32>=O32)))/4",
+            "value": 0.0
+          },
+          {
+            "formula": "=IF(N32>=Q32,Bridge!B2,0)",
+            "value": 0
+          },
+          2028,
+          6,
+          {
+            "formula": "=1+2*S32",
+            "value": 1
+          },
+          {
+            "formula": "=O32+5",
+            "value": 6
+          },
+          {
+            "formula": "=O32+8-2*T32",
+            "value": 7
+          },
+          {
+            "formula": "=Q32",
+            "value": 7
+          },
+          0,
+          1,
+          {
+            "formula": "=MAX(0,MIN(1,(N32-Q32+1)/4))",
+            "value": 0
+          },
+          {
+            "formula": "=IF(N32>=Q32,MAX(Inputs!B13,U32),0)",
+            "value": 0
+          }
+        ],
+        [
+          "仅提速",
+          "2028Q4",
+          {
+            "formula": "=--(N33=O33)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N33=P33)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N33=Q33)",
+            "value": 1
+          },
+          {
+            "formula": "=--(N33=R33)",
+            "value": 1
+          },
+          {
+            "formula": "=IFERROR(CHOOSE(N33-O33+1,0.15,0.2,0.2,0.2,0.15,0.1)*Inputs!B8,0)",
+            "value": 0
+          },
+          {
+            "formula": "=C33*S33*Inputs!B7",
+            "value": 0
+          },
+          {
+            "formula": "=F33*Inputs!B24",
+            "value": 1000
+          },
+          {
+            "formula": "=SUM(G33:I33)",
+            "value": 1000
+          },
+          {
+            "formula": "=((Bridge!B11+Bridge!B4)*U33-Bridge!B4*V33-S33*(Bridge!B7*(1-Inputs!B23)*V33+Bridge!B13*--(N33>=O33)))/4",
+            "value": 6.615
+          },
+          {
+            "formula": "=IF(N33>=Q33,Bridge!B2,0)",
+            "value": 120
+          },
+          2028,
+          7,
+          {
+            "formula": "=1+2*S33",
+            "value": 1
+          },
+          {
+            "formula": "=O33+5",
+            "value": 6
+          },
+          {
+            "formula": "=O33+8-2*T33",
+            "value": 7
+          },
+          {
+            "formula": "=Q33",
+            "value": 7
+          },
+          0,
+          1,
+          {
+            "formula": "=MAX(0,MIN(1,(N33-Q33+1)/4))",
+            "value": 0.25
+          },
+          {
+            "formula": "=IF(N33>=Q33,MAX(Inputs!B13,U33),0)",
+            "value": 0.85
+          }
+        ],
+        [
+          "仅提速",
+          "2029Q1",
+          {
+            "formula": "=--(N34=O34)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N34=P34)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N34=Q34)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N34=R34)",
+            "value": 0
+          },
+          {
+            "formula": "=IFERROR(CHOOSE(N34-O34+1,0.15,0.2,0.2,0.2,0.15,0.1)*Inputs!B8,0)",
+            "value": 0
+          },
+          {
+            "formula": "=C34*S34*Inputs!B7",
+            "value": 0
+          },
+          {
+            "formula": "=F34*Inputs!B24",
+            "value": 0
+          },
+          {
+            "formula": "=SUM(G34:I34)",
+            "value": 0
+          },
+          {
+            "formula": "=((Bridge!B11+Bridge!B4)*U34-Bridge!B4*V34-S34*(Bridge!B7*(1-Inputs!B23)*V34+Bridge!B13*--(N34>=O34)))/4",
+            "value": 16.290000000000003
+          },
+          {
+            "formula": "=IF(N34>=Q34,Bridge!B2,0)",
+            "value": 120
+          },
+          2029,
+          8,
+          {
+            "formula": "=1+2*S34",
+            "value": 1
+          },
+          {
+            "formula": "=O34+5",
+            "value": 6
+          },
+          {
+            "formula": "=O34+8-2*T34",
+            "value": 7
+          },
+          {
+            "formula": "=Q34",
+            "value": 7
+          },
+          0,
+          1,
+          {
+            "formula": "=MAX(0,MIN(1,(N34-Q34+1)/4))",
+            "value": 0.5
+          },
+          {
+            "formula": "=IF(N34>=Q34,MAX(Inputs!B13,U34),0)",
+            "value": 0.85
+          }
+        ],
+        [
+          "仅提速",
+          "2029Q2",
+          {
+            "formula": "=--(N35=O35)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N35=P35)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N35=Q35)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N35=R35)",
+            "value": 0
+          },
+          {
+            "formula": "=IFERROR(CHOOSE(N35-O35+1,0.15,0.2,0.2,0.2,0.15,0.1)*Inputs!B8,0)",
+            "value": 0
+          },
+          {
+            "formula": "=C35*S35*Inputs!B7",
+            "value": 0
+          },
+          {
+            "formula": "=F35*Inputs!B24",
+            "value": 0
+          },
+          {
+            "formula": "=SUM(G35:I35)",
+            "value": 0
+          },
+          {
+            "formula": "=((Bridge!B11+Bridge!B4)*U35-Bridge!B4*V35-S35*(Bridge!B7*(1-Inputs!B23)*V35+Bridge!B13*--(N35>=O35)))/4",
+            "value": 25.965000000000003
+          },
+          {
+            "formula": "=IF(N35>=Q35,Bridge!B2,0)",
+            "value": 120
+          },
+          2029,
+          9,
+          {
+            "formula": "=1+2*S35",
+            "value": 1
+          },
+          {
+            "formula": "=O35+5",
+            "value": 6
+          },
+          {
+            "formula": "=O35+8-2*T35",
+            "value": 7
+          },
+          {
+            "formula": "=Q35",
+            "value": 7
+          },
+          0,
+          1,
+          {
+            "formula": "=MAX(0,MIN(1,(N35-Q35+1)/4))",
+            "value": 0.75
+          },
+          {
+            "formula": "=IF(N35>=Q35,MAX(Inputs!B13,U35),0)",
+            "value": 0.85
+          }
+        ],
+        [
+          "仅提速",
+          "2029Q3",
+          {
+            "formula": "=--(N36=O36)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N36=P36)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N36=Q36)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N36=R36)",
+            "value": 0
+          },
+          {
+            "formula": "=IFERROR(CHOOSE(N36-O36+1,0.15,0.2,0.2,0.2,0.15,0.1)*Inputs!B8,0)",
+            "value": 0
+          },
+          {
+            "formula": "=C36*S36*Inputs!B7",
+            "value": 0
+          },
+          {
+            "formula": "=F36*Inputs!B24",
+            "value": 0
+          },
+          {
+            "formula": "=SUM(G36:I36)",
+            "value": 0
+          },
+          {
+            "formula": "=((Bridge!B11+Bridge!B4)*U36-Bridge!B4*V36-S36*(Bridge!B7*(1-Inputs!B23)*V36+Bridge!B13*--(N36>=O36)))/4",
+            "value": 35.1
+          },
+          {
+            "formula": "=IF(N36>=Q36,Bridge!B2,0)",
+            "value": 120
+          },
+          2029,
+          10,
+          {
+            "formula": "=1+2*S36",
+            "value": 1
+          },
+          {
+            "formula": "=O36+5",
+            "value": 6
+          },
+          {
+            "formula": "=O36+8-2*T36",
+            "value": 7
+          },
+          {
+            "formula": "=Q36",
+            "value": 7
+          },
+          0,
+          1,
+          {
+            "formula": "=MAX(0,MIN(1,(N36-Q36+1)/4))",
+            "value": 1
+          },
+          {
+            "formula": "=IF(N36>=Q36,MAX(Inputs!B13,U36),0)",
+            "value": 1
+          }
+        ],
+        [
+          "仅提速",
+          "2029Q4",
+          {
+            "formula": "=--(N37=O37)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N37=P37)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N37=Q37)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N37=R37)",
+            "value": 0
+          },
+          {
+            "formula": "=IFERROR(CHOOSE(N37-O37+1,0.15,0.2,0.2,0.2,0.15,0.1)*Inputs!B8,0)",
+            "value": 0
+          },
+          {
+            "formula": "=C37*S37*Inputs!B7",
+            "value": 0
+          },
+          {
+            "formula": "=F37*Inputs!B24",
+            "value": 0
+          },
+          {
+            "formula": "=SUM(G37:I37)",
+            "value": 0
+          },
+          {
+            "formula": "=((Bridge!B11+Bridge!B4)*U37-Bridge!B4*V37-S37*(Bridge!B7*(1-Inputs!B23)*V37+Bridge!B13*--(N37>=O37)))/4",
+            "value": 35.1
+          },
+          {
+            "formula": "=IF(N37>=Q37,Bridge!B2,0)",
+            "value": 120
+          },
+          2029,
+          11,
+          {
+            "formula": "=1+2*S37",
+            "value": 1
+          },
+          {
+            "formula": "=O37+5",
+            "value": 6
+          },
+          {
+            "formula": "=O37+8-2*T37",
+            "value": 7
+          },
+          {
+            "formula": "=Q37",
+            "value": 7
+          },
+          0,
+          1,
+          {
+            "formula": "=MAX(0,MIN(1,(N37-Q37+1)/4))",
+            "value": 1
+          },
+          {
+            "formula": "=IF(N37>=Q37,MAX(Inputs!B13,U37),0)",
+            "value": 1
+          }
+        ],
+        [
+          "联合",
+          "2027Q1",
+          {
+            "formula": "=--(N38=O38)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N38=P38)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N38=Q38)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N38=R38)",
+            "value": 0
+          },
+          {
+            "formula": "=IFERROR(CHOOSE(N38-O38+1,0.15,0.2,0.2,0.2,0.15,0.1)*Inputs!B8,0)",
+            "value": 0
+          },
+          {
+            "formula": "=C38*S38*Inputs!B7",
+            "value": 0
+          },
+          {
+            "formula": "=F38*Inputs!B24",
+            "value": 0
+          },
+          {
+            "formula": "=SUM(G38:I38)",
+            "value": 0
+          },
+          {
+            "formula": "=((Bridge!B11+Bridge!B4)*U38-Bridge!B4*V38-S38*(Bridge!B7*(1-Inputs!B23)*V38+Bridge!B13*--(N38>=O38)))/4",
+            "value": 0.0
+          },
+          {
+            "formula": "=IF(N38>=Q38,Bridge!B2,0)",
+            "value": 0
+          },
+          2027,
+          0,
+          {
+            "formula": "=1+2*S38",
+            "value": 3
+          },
+          {
+            "formula": "=O38+5",
+            "value": 8
+          },
+          {
+            "formula": "=O38+8-2*T38",
+            "value": 9
+          },
+          {
+            "formula": "=Q38",
+            "value": 9
+          },
+          1,
+          1,
+          {
+            "formula": "=MAX(0,MIN(1,(N38-Q38+1)/4))",
+            "value": 0
+          },
+          {
+            "formula": "=IF(N38>=Q38,MAX(Inputs!B13,U38),0)",
+            "value": 0
+          }
+        ],
+        [
+          "联合",
+          "2027Q2",
+          {
+            "formula": "=--(N39=O39)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N39=P39)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N39=Q39)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N39=R39)",
+            "value": 0
+          },
+          {
+            "formula": "=IFERROR(CHOOSE(N39-O39+1,0.15,0.2,0.2,0.2,0.15,0.1)*Inputs!B8,0)",
+            "value": 0
+          },
+          {
+            "formula": "=C39*S39*Inputs!B7",
+            "value": 0
+          },
+          {
+            "formula": "=F39*Inputs!B24",
+            "value": 0
+          },
+          {
+            "formula": "=SUM(G39:I39)",
+            "value": 0
+          },
+          {
+            "formula": "=((Bridge!B11+Bridge!B4)*U39-Bridge!B4*V39-S39*(Bridge!B7*(1-Inputs!B23)*V39+Bridge!B13*--(N39>=O39)))/4",
+            "value": 0.0
+          },
+          {
+            "formula": "=IF(N39>=Q39,Bridge!B2,0)",
+            "value": 0
+          },
+          2027,
+          1,
+          {
+            "formula": "=1+2*S39",
+            "value": 3
+          },
+          {
+            "formula": "=O39+5",
+            "value": 8
+          },
+          {
+            "formula": "=O39+8-2*T39",
+            "value": 9
+          },
+          {
+            "formula": "=Q39",
+            "value": 9
+          },
+          1,
+          1,
+          {
+            "formula": "=MAX(0,MIN(1,(N39-Q39+1)/4))",
+            "value": 0
+          },
+          {
+            "formula": "=IF(N39>=Q39,MAX(Inputs!B13,U39),0)",
+            "value": 0
+          }
+        ],
+        [
+          "联合",
+          "2027Q3",
+          {
+            "formula": "=--(N40=O40)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N40=P40)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N40=Q40)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N40=R40)",
+            "value": 0
+          },
+          {
+            "formula": "=IFERROR(CHOOSE(N40-O40+1,0.15,0.2,0.2,0.2,0.15,0.1)*Inputs!B8,0)",
+            "value": 0
+          },
+          {
+            "formula": "=C40*S40*Inputs!B7",
+            "value": 0
+          },
+          {
+            "formula": "=F40*Inputs!B24",
+            "value": 0
+          },
+          {
+            "formula": "=SUM(G40:I40)",
+            "value": 0
+          },
+          {
+            "formula": "=((Bridge!B11+Bridge!B4)*U40-Bridge!B4*V40-S40*(Bridge!B7*(1-Inputs!B23)*V40+Bridge!B13*--(N40>=O40)))/4",
+            "value": 0.0
+          },
+          {
+            "formula": "=IF(N40>=Q40,Bridge!B2,0)",
+            "value": 0
+          },
+          2027,
+          2,
+          {
+            "formula": "=1+2*S40",
+            "value": 3
+          },
+          {
+            "formula": "=O40+5",
+            "value": 8
+          },
+          {
+            "formula": "=O40+8-2*T40",
+            "value": 9
+          },
+          {
+            "formula": "=Q40",
+            "value": 9
+          },
+          1,
+          1,
+          {
+            "formula": "=MAX(0,MIN(1,(N40-Q40+1)/4))",
+            "value": 0
+          },
+          {
+            "formula": "=IF(N40>=Q40,MAX(Inputs!B13,U40),0)",
+            "value": 0
+          }
+        ],
+        [
+          "联合",
+          "2027Q4",
+          {
+            "formula": "=--(N41=O41)",
+            "value": 1
+          },
+          {
+            "formula": "=--(N41=P41)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N41=Q41)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N41=R41)",
+            "value": 0
+          },
+          {
+            "formula": "=IFERROR(CHOOSE(N41-O41+1,0.15,0.2,0.2,0.2,0.15,0.1)*Inputs!B8,0)",
+            "value": 180.0
+          },
+          {
+            "formula": "=C41*S41*Inputs!B7",
+            "value": 20
+          },
+          {
+            "formula": "=F41*Inputs!B24",
+            "value": 0
+          },
+          {
+            "formula": "=SUM(G41:I41)",
+            "value": 200.0
+          },
+          {
+            "formula": "=((Bridge!B11+Bridge!B4)*U41-Bridge!B4*V41-S41*(Bridge!B7*(1-Inputs!B23)*V41+Bridge!B13*--(N41>=O41)))/4",
+            "value": -0.08437499999999999
+          },
+          {
+            "formula": "=IF(N41>=Q41,Bridge!B2,0)",
+            "value": 0
+          },
+          2027,
+          3,
+          {
+            "formula": "=1+2*S41",
+            "value": 3
+          },
+          {
+            "formula": "=O41+5",
+            "value": 8
+          },
+          {
+            "formula": "=O41+8-2*T41",
+            "value": 9
+          },
+          {
+            "formula": "=Q41",
+            "value": 9
+          },
+          1,
+          1,
+          {
+            "formula": "=MAX(0,MIN(1,(N41-Q41+1)/4))",
+            "value": 0
+          },
+          {
+            "formula": "=IF(N41>=Q41,MAX(Inputs!B13,U41),0)",
+            "value": 0
+          }
+        ],
+        [
+          "联合",
+          "2028Q1",
+          {
+            "formula": "=--(N42=O42)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N42=P42)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N42=Q42)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N42=R42)",
+            "value": 0
+          },
+          {
+            "formula": "=IFERROR(CHOOSE(N42-O42+1,0.15,0.2,0.2,0.2,0.15,0.1)*Inputs!B8,0)",
+            "value": 240.0
+          },
+          {
+            "formula": "=C42*S42*Inputs!B7",
+            "value": 0
+          },
+          {
+            "formula": "=F42*Inputs!B24",
+            "value": 0
+          },
+          {
+            "formula": "=SUM(G42:I42)",
+            "value": 240.0
+          },
+          {
+            "formula": "=((Bridge!B11+Bridge!B4)*U42-Bridge!B4*V42-S42*(Bridge!B7*(1-Inputs!B23)*V42+Bridge!B13*--(N42>=O42)))/4",
+            "value": -0.08437499999999999
+          },
+          {
+            "formula": "=IF(N42>=Q42,Bridge!B2,0)",
+            "value": 0
+          },
+          2028,
+          4,
+          {
+            "formula": "=1+2*S42",
+            "value": 3
+          },
+          {
+            "formula": "=O42+5",
+            "value": 8
+          },
+          {
+            "formula": "=O42+8-2*T42",
+            "value": 9
+          },
+          {
+            "formula": "=Q42",
+            "value": 9
+          },
+          1,
+          1,
+          {
+            "formula": "=MAX(0,MIN(1,(N42-Q42+1)/4))",
+            "value": 0
+          },
+          {
+            "formula": "=IF(N42>=Q42,MAX(Inputs!B13,U42),0)",
+            "value": 0
+          }
+        ],
+        [
+          "联合",
+          "2028Q2",
+          {
+            "formula": "=--(N43=O43)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N43=P43)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N43=Q43)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N43=R43)",
+            "value": 0
+          },
+          {
+            "formula": "=IFERROR(CHOOSE(N43-O43+1,0.15,0.2,0.2,0.2,0.15,0.1)*Inputs!B8,0)",
+            "value": 240.0
+          },
+          {
+            "formula": "=C43*S43*Inputs!B7",
+            "value": 0
+          },
+          {
+            "formula": "=F43*Inputs!B24",
+            "value": 0
+          },
+          {
+            "formula": "=SUM(G43:I43)",
+            "value": 240.0
+          },
+          {
+            "formula": "=((Bridge!B11+Bridge!B4)*U43-Bridge!B4*V43-S43*(Bridge!B7*(1-Inputs!B23)*V43+Bridge!B13*--(N43>=O43)))/4",
+            "value": -0.08437499999999999
+          },
+          {
+            "formula": "=IF(N43>=Q43,Bridge!B2,0)",
+            "value": 0
+          },
+          2028,
+          5,
+          {
+            "formula": "=1+2*S43",
+            "value": 3
+          },
+          {
+            "formula": "=O43+5",
+            "value": 8
+          },
+          {
+            "formula": "=O43+8-2*T43",
+            "value": 9
+          },
+          {
+            "formula": "=Q43",
+            "value": 9
+          },
+          1,
+          1,
+          {
+            "formula": "=MAX(0,MIN(1,(N43-Q43+1)/4))",
+            "value": 0
+          },
+          {
+            "formula": "=IF(N43>=Q43,MAX(Inputs!B13,U43),0)",
+            "value": 0
+          }
+        ],
+        [
+          "联合",
+          "2028Q3",
+          {
+            "formula": "=--(N44=O44)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N44=P44)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N44=Q44)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N44=R44)",
+            "value": 0
+          },
+          {
+            "formula": "=IFERROR(CHOOSE(N44-O44+1,0.15,0.2,0.2,0.2,0.15,0.1)*Inputs!B8,0)",
+            "value": 240.0
+          },
+          {
+            "formula": "=C44*S44*Inputs!B7",
+            "value": 0
+          },
+          {
+            "formula": "=F44*Inputs!B24",
+            "value": 0
+          },
+          {
+            "formula": "=SUM(G44:I44)",
+            "value": 240.0
+          },
+          {
+            "formula": "=((Bridge!B11+Bridge!B4)*U44-Bridge!B4*V44-S44*(Bridge!B7*(1-Inputs!B23)*V44+Bridge!B13*--(N44>=O44)))/4",
+            "value": -0.08437499999999999
+          },
+          {
+            "formula": "=IF(N44>=Q44,Bridge!B2,0)",
+            "value": 0
+          },
+          2028,
+          6,
+          {
+            "formula": "=1+2*S44",
+            "value": 3
+          },
+          {
+            "formula": "=O44+5",
+            "value": 8
+          },
+          {
+            "formula": "=O44+8-2*T44",
+            "value": 9
+          },
+          {
+            "formula": "=Q44",
+            "value": 9
+          },
+          1,
+          1,
+          {
+            "formula": "=MAX(0,MIN(1,(N44-Q44+1)/4))",
+            "value": 0
+          },
+          {
+            "formula": "=IF(N44>=Q44,MAX(Inputs!B13,U44),0)",
+            "value": 0
+          }
+        ],
+        [
+          "联合",
+          "2028Q4",
+          {
+            "formula": "=--(N45=O45)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N45=P45)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N45=Q45)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N45=R45)",
+            "value": 0
+          },
+          {
+            "formula": "=IFERROR(CHOOSE(N45-O45+1,0.15,0.2,0.2,0.2,0.15,0.1)*Inputs!B8,0)",
+            "value": 180.0
+          },
+          {
+            "formula": "=C45*S45*Inputs!B7",
+            "value": 0
+          },
+          {
+            "formula": "=F45*Inputs!B24",
+            "value": 0
+          },
+          {
+            "formula": "=SUM(G45:I45)",
+            "value": 180.0
+          },
+          {
+            "formula": "=((Bridge!B11+Bridge!B4)*U45-Bridge!B4*V45-S45*(Bridge!B7*(1-Inputs!B23)*V45+Bridge!B13*--(N45>=O45)))/4",
+            "value": -0.08437499999999999
+          },
+          {
+            "formula": "=IF(N45>=Q45,Bridge!B2,0)",
+            "value": 0
+          },
+          2028,
+          7,
+          {
+            "formula": "=1+2*S45",
+            "value": 3
+          },
+          {
+            "formula": "=O45+5",
+            "value": 8
+          },
+          {
+            "formula": "=O45+8-2*T45",
+            "value": 9
+          },
+          {
+            "formula": "=Q45",
+            "value": 9
+          },
+          1,
+          1,
+          {
+            "formula": "=MAX(0,MIN(1,(N45-Q45+1)/4))",
+            "value": 0
+          },
+          {
+            "formula": "=IF(N45>=Q45,MAX(Inputs!B13,U45),0)",
+            "value": 0
+          }
+        ],
+        [
+          "联合",
+          "2029Q1",
+          {
+            "formula": "=--(N46=O46)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N46=P46)",
+            "value": 1
+          },
+          {
+            "formula": "=--(N46=Q46)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N46=R46)",
+            "value": 0
+          },
+          {
+            "formula": "=IFERROR(CHOOSE(N46-O46+1,0.15,0.2,0.2,0.2,0.15,0.1)*Inputs!B8,0)",
+            "value": 120.0
+          },
+          {
+            "formula": "=C46*S46*Inputs!B7",
+            "value": 0
+          },
+          {
+            "formula": "=F46*Inputs!B24",
+            "value": 0
+          },
+          {
+            "formula": "=SUM(G46:I46)",
+            "value": 120.0
+          },
+          {
+            "formula": "=((Bridge!B11+Bridge!B4)*U46-Bridge!B4*V46-S46*(Bridge!B7*(1-Inputs!B23)*V46+Bridge!B13*--(N46>=O46)))/4",
+            "value": -0.08437499999999999
+          },
+          {
+            "formula": "=IF(N46>=Q46,Bridge!B2,0)",
+            "value": 0
+          },
+          2029,
+          8,
+          {
+            "formula": "=1+2*S46",
+            "value": 3
+          },
+          {
+            "formula": "=O46+5",
+            "value": 8
+          },
+          {
+            "formula": "=O46+8-2*T46",
+            "value": 9
+          },
+          {
+            "formula": "=Q46",
+            "value": 9
+          },
+          1,
+          1,
+          {
+            "formula": "=MAX(0,MIN(1,(N46-Q46+1)/4))",
+            "value": 0
+          },
+          {
+            "formula": "=IF(N46>=Q46,MAX(Inputs!B13,U46),0)",
+            "value": 0
+          }
+        ],
+        [
+          "联合",
+          "2029Q2",
+          {
+            "formula": "=--(N47=O47)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N47=P47)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N47=Q47)",
+            "value": 1
+          },
+          {
+            "formula": "=--(N47=R47)",
+            "value": 1
+          },
+          {
+            "formula": "=IFERROR(CHOOSE(N47-O47+1,0.15,0.2,0.2,0.2,0.15,0.1)*Inputs!B8,0)",
+            "value": 0
+          },
+          {
+            "formula": "=C47*S47*Inputs!B7",
+            "value": 0
+          },
+          {
+            "formula": "=F47*Inputs!B24",
+            "value": 1000
+          },
+          {
+            "formula": "=SUM(G47:I47)",
+            "value": 1000
+          },
+          {
+            "formula": "=((Bridge!B11+Bridge!B4)*U47-Bridge!B4*V47-S47*(Bridge!B7*(1-Inputs!B23)*V47+Bridge!B13*--(N47>=O47)))/4",
+            "value": 5.306625
+          },
+          {
+            "formula": "=IF(N47>=Q47,Bridge!B2,0)",
+            "value": 120
+          },
+          2029,
+          9,
+          {
+            "formula": "=1+2*S47",
+            "value": 3
+          },
+          {
+            "formula": "=O47+5",
+            "value": 8
+          },
+          {
+            "formula": "=O47+8-2*T47",
+            "value": 9
+          },
+          {
+            "formula": "=Q47",
+            "value": 9
+          },
+          1,
+          1,
+          {
+            "formula": "=MAX(0,MIN(1,(N47-Q47+1)/4))",
+            "value": 0.25
+          },
+          {
+            "formula": "=IF(N47>=Q47,MAX(Inputs!B13,U47),0)",
+            "value": 0.85
+          }
+        ],
+        [
+          "联合",
+          "2029Q3",
+          {
+            "formula": "=--(N48=O48)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N48=P48)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N48=Q48)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N48=R48)",
+            "value": 0
+          },
+          {
+            "formula": "=IFERROR(CHOOSE(N48-O48+1,0.15,0.2,0.2,0.2,0.15,0.1)*Inputs!B8,0)",
+            "value": 0
+          },
+          {
+            "formula": "=C48*S48*Inputs!B7",
+            "value": 0
+          },
+          {
+            "formula": "=F48*Inputs!B24",
+            "value": 0
+          },
+          {
+            "formula": "=SUM(G48:I48)",
+            "value": 0
+          },
+          {
+            "formula": "=((Bridge!B11+Bridge!B4)*U48-Bridge!B4*V48-S48*(Bridge!B7*(1-Inputs!B23)*V48+Bridge!B13*--(N48>=O48)))/4",
+            "value": 14.981625000000003
+          },
+          {
+            "formula": "=IF(N48>=Q48,Bridge!B2,0)",
+            "value": 120
+          },
+          2029,
+          10,
+          {
+            "formula": "=1+2*S48",
+            "value": 3
+          },
+          {
+            "formula": "=O48+5",
+            "value": 8
+          },
+          {
+            "formula": "=O48+8-2*T48",
+            "value": 9
+          },
+          {
+            "formula": "=Q48",
+            "value": 9
+          },
+          1,
+          1,
+          {
+            "formula": "=MAX(0,MIN(1,(N48-Q48+1)/4))",
+            "value": 0.5
+          },
+          {
+            "formula": "=IF(N48>=Q48,MAX(Inputs!B13,U48),0)",
+            "value": 0.85
+          }
+        ],
+        [
+          "联合",
+          "2029Q4",
+          {
+            "formula": "=--(N49=O49)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N49=P49)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N49=Q49)",
+            "value": 0
+          },
+          {
+            "formula": "=--(N49=R49)",
+            "value": 0
+          },
+          {
+            "formula": "=IFERROR(CHOOSE(N49-O49+1,0.15,0.2,0.2,0.2,0.15,0.1)*Inputs!B8,0)",
+            "value": 0
+          },
+          {
+            "formula": "=C49*S49*Inputs!B7",
+            "value": 0
+          },
+          {
+            "formula": "=F49*Inputs!B24",
+            "value": 0
+          },
+          {
+            "formula": "=SUM(G49:I49)",
+            "value": 0
+          },
+          {
+            "formula": "=((Bridge!B11+Bridge!B4)*U49-Bridge!B4*V49-S49*(Bridge!B7*(1-Inputs!B23)*V49+Bridge!B13*--(N49>=O49)))/4",
+            "value": 24.656625000000002
+          },
+          {
+            "formula": "=IF(N49>=Q49,Bridge!B2,0)",
+            "value": 120
+          },
+          2029,
+          11,
+          {
+            "formula": "=1+2*S49",
+            "value": 3
+          },
+          {
+            "formula": "=O49+5",
+            "value": 8
+          },
+          {
+            "formula": "=O49+8-2*T49",
+            "value": 9
+          },
+          {
+            "formula": "=Q49",
+            "value": 9
+          },
+          1,
+          1,
+          {
+            "formula": "=MAX(0,MIN(1,(N49-Q49+1)/4))",
+            "value": 0.75
+          },
+          {
+            "formula": "=IF(N49>=Q49,MAX(Inputs!B13,U49),0)",
+            "value": 0.85
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Annual",
+      "rows": [
+        [
+          "年份",
+          "基准投资",
+          "仅分摊投资",
+          "仅提速投资",
+          "联合投资",
+          "基准现金",
+          "仅分摊现金",
+          "仅提速现金",
+          "联合现金",
+          "基准投运MW",
+          "仅分摊投运MW",
+          "仅提速投运MW",
+          "联合投运MW"
+        ],
+        [
+          2027,
+          {
+            "formula": "=SUM(Quarter!J2:J5)",
+            "value": 660.0
+          },
+          {
+            "formula": "=SUM(Quarter!J14:J17)",
+            "value": 200.0
+          },
+          {
+            "formula": "=SUM(Quarter!J26:J29)",
+            "value": 660.0
+          },
+          {
+            "formula": "=SUM(Quarter!J38:J41)",
+            "value": 200.0
+          },
+          {
+            "formula": "=SUM(Quarter!K2:K5)",
+            "value": 0.0
+          },
+          {
+            "formula": "=SUM(Quarter!K14:K17)",
+            "value": -0.08437499999999999
+          },
+          {
+            "formula": "=SUM(Quarter!K26:K29)",
+            "value": 0.0
+          },
+          {
+            "formula": "=SUM(Quarter!K38:K41)",
+            "value": -0.08437499999999999
+          },
+          {
+            "formula": "=Quarter!L5",
+            "value": 0
+          },
+          {
+            "formula": "=Quarter!L17",
+            "value": 0
+          },
+          {
+            "formula": "=Quarter!L29",
+            "value": 0
+          },
+          {
+            "formula": "=Quarter!L41",
+            "value": 0
+          }
+        ],
+        [
+          2028,
+          {
+            "formula": "=SUM(Quarter!J6:J9)",
+            "value": 540.0
+          },
+          {
+            "formula": "=SUM(Quarter!J18:J21)",
+            "value": 900.0
+          },
+          {
+            "formula": "=SUM(Quarter!J30:J33)",
+            "value": 1540.0
+          },
+          {
+            "formula": "=SUM(Quarter!J42:J45)",
+            "value": 900.0
+          },
+          {
+            "formula": "=SUM(Quarter!K6:K9)",
+            "value": 0.0
+          },
+          {
+            "formula": "=SUM(Quarter!K18:K21)",
+            "value": -0.33749999999999997
+          },
+          {
+            "formula": "=SUM(Quarter!K30:K33)",
+            "value": 6.615
+          },
+          {
+            "formula": "=SUM(Quarter!K42:K45)",
+            "value": -0.33749999999999997
+          },
+          {
+            "formula": "=Quarter!L9",
+            "value": 0
+          },
+          {
+            "formula": "=Quarter!L21",
+            "value": 0
+          },
+          {
+            "formula": "=Quarter!L33",
+            "value": 120
+          },
+          {
+            "formula": "=Quarter!L45",
+            "value": 0
+          }
+        ],
+        [
+          2029,
+          {
+            "formula": "=SUM(Quarter!J10:J13)",
+            "value": 1000
+          },
+          {
+            "formula": "=SUM(Quarter!J22:J25)",
+            "value": 1120.0
+          },
+          {
+            "formula": "=SUM(Quarter!J34:J37)",
+            "value": 0
+          },
+          {
+            "formula": "=SUM(Quarter!J46:J49)",
+            "value": 1120.0
+          },
+          {
+            "formula": "=SUM(Quarter!K10:K13)",
+            "value": 48.870000000000005
+          },
+          {
+            "formula": "=SUM(Quarter!K22:K25)",
+            "value": 5.0535000000000005
+          },
+          {
+            "formula": "=SUM(Quarter!K34:K37)",
+            "value": 112.45500000000001
+          },
+          {
+            "formula": "=SUM(Quarter!K46:K49)",
+            "value": 44.8605
+          },
+          {
+            "formula": "=Quarter!L13",
+            "value": 120
+          },
+          {
+            "formula": "=Quarter!L25",
+            "value": 120
+          },
+          {
+            "formula": "=Quarter!L37",
+            "value": 120
+          },
+          {
+            "formula": "=Quarter!L49",
+            "value": 120
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Incidence",
+      "rows": [
+        [
+          "年度稳态项目资本与费用（百万美元）",
+          "项目运营方",
+          "居民",
+          "其他工商业",
+          "净额"
+        ],
+        [
+          "同回收区年度收入需求变化",
+          {
+            "formula": "=Bridge!B7",
+            "value": 11.52
+          },
+          {
+            "formula": "=Bridge!B20",
+            "value": -6.912
+          },
+          {
+            "formula": "=Bridge!B21",
+            "value": -4.608
+          },
+          {
+            "formula": "=SUM(B2:D2)",
+            "value": 0
+          }
+        ],
+        [
+          "新工程一次性现金",
+          {
+            "formula": "=Inputs!B7",
+            "value": 20
+          },
+          "待核",
+          "待核",
+          "独立工程成本，不能推定居民节省"
+        ],
+        [
+          "原工程一次性现金",
+          {
+            "formula": "=Inputs!B6",
+            "value": 20
+          },
+          "待核",
+          "待核",
+          "已包括在原资本内"
+        ],
+        [
+          "可退还资金占用",
+          {
+            "formula": "=Bridge!B12",
+            "value": 7.5
+          },
+          null,
+          null,
+          "不是对居民的抵扣"
+        ]
+      ]
+    },
+    {
+      "name": "Guarantee",
+      "rows": [
+        [
+          "信用条件",
+          "质押比例",
+          "面额 百万美元",
+          "质押资金 百万美元",
+          "保函费 百万美元/年",
+          "机会成本 百万美元/年",
+          "合计经济成本 百万美元/年"
+        ],
+        [
+          "不要求现金质押的保函",
+          0,
+          {
+            "formula": "=Inputs!B15",
+            "value": 30
+          },
+          {
+            "formula": "=B2*C2",
+            "value": 0
+          },
+          {
+            "formula": "=(C2-D2)*Inputs!B18",
+            "value": 0.44999999999999996
+          },
+          {
+            "formula": "=D2*Inputs!B17",
+            "value": 0.0
+          },
+          {
+            "formula": "=SUM(E2:F2)",
+            "value": 0.44999999999999996
+          }
+        ],
+        [
+          "基准混合质押",
+          0.25,
+          {
+            "formula": "=Inputs!B15",
+            "value": 30
+          },
+          {
+            "formula": "=B3*C3",
+            "value": 7.5
+          },
+          {
+            "formula": "=(C3-D3)*Inputs!B18",
+            "value": 0.33749999999999997
+          },
+          {
+            "formula": "=D3*Inputs!B17",
+            "value": 0.6
+          },
+          {
+            "formula": "=SUM(E3:F3)",
+            "value": 0.9375
+          }
+        ],
+        [
+          "全现金质押",
+          1,
+          {
+            "formula": "=Inputs!B15",
+            "value": 30
+          },
+          {
+            "formula": "=B4*C4",
+            "value": 30
+          },
+          {
+            "formula": "=(C4-D4)*Inputs!B18",
+            "value": 0.0
+          },
+          {
+            "formula": "=D4*Inputs!B17",
+            "value": 2.4
+          },
+          {
+            "formula": "=SUM(E4:F4)",
+            "value": 2.4
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Firmness",
+      "rows": [
+        [
+          "非保障服务及替代供电折算",
+          "数值",
+          "说明"
+        ],
+        [
+          "费率下降比例",
+          0.25,
+          "新收费的折扣，假设，无全国统一折扣"
+        ],
+        [
+          "限电时段损失 百万美元/小时",
+          0.075,
+          "包含可避免的贡献利润净额及服务赔付，情景"
+        ],
+        [
+          "年备援现金成本 百万美元",
+          0.8,
+          "燃料/运维/燃料输送，条件；不含新增设备投入"
+        ],
+        [
+          "年净现金可承受限电小时",
+          {
+            "formula": "=(Bridge!B7*B2-B4)/B3",
+            "value": 27.733333333333334
+          },
+          "固定费节省可抵负荷中断和备援"
+        ],
+        [
+          "工期敏感性 临界月份",
+          {
+            "formula": "=(Inputs!B7+Bridge!B7/2)/(Inputs!B29*Inputs!B30)*12",
+            "value": 6.4399999999999995
+          },
+          "只比较资本加首半年电费与工期资金占用；现金收益与年度成本的持续性另算"
+        ],
+        [
+          "GPU年度经营现金盈亏平衡利用率",
+          {
+            "formula": "=(Inputs!B26+Bridge!B4+Bridge!B2*Inputs!B4*0.25*Inputs!B10/1000000+Bridge!B7*Inputs!B23)/(Inputs!B25-Bridge!B2*Inputs!B4*0.625*Inputs!B10/1000000)",
+            "value": 0.5925510013101255
+          },
+          "假定满需量和25%最低电量负荷；无债务或设备更新"
+        ],
+        [
+          "租金下跌10%时同一盈亏平衡利用率",
+          {
+            "formula": "=(Inputs!B26+Bridge!B4+Bridge!B2*Inputs!B4*0.25*Inputs!B10/1000000+Bridge!B7*Inputs!B23)/(Inputs!B25*0.9-Bridge!B2*Inputs!B4*0.625*Inputs!B10/1000000)",
+            "value": 0.6675100147585916
+          },
+          "相同合同转付及电费"
+        ]
+      ]
+    },
+    {
+      "name": "AEP_Ohio",
+      "rows": [
+        [
+          "俄亥俄旧制度公开分项",
+          "数值",
+          "口径"
+        ],
+        [
+          "合同接电 MW",
+          125,
+          "情景"
+        ],
+        [
+          "峰值 MW",
+          100,
+          "情景"
+        ],
+        [
+          "年度电量负荷率",
+          0.75,
+          "情景"
+        ],
+        [
+          "最低计费需量率",
+          0.85,
+          "DCT Sheet 223；使用稳态最高档，忽略更高历史峰值"
+        ],
+        [
+          "基础输电需求 USD/kW月",
+          6.63,
+          "已公布的输电电压等级分项，价目表第155页"
+        ],
+        [
+          "基础输电电量 USD/kWh",
+          0.0003716,
+          "0.03716 美分/kWh，价目表第155页"
+        ],
+        [
+          "固定客户费 USD/月",
+          26800,
+          "6800+20000，价目表第115页"
+        ],
+        [
+          "年度实际电量 kWh",
+          {
+            "formula": "=B2*1000*B4*Inputs!B4",
+            "value": 821250000
+          },
+          "普通年"
+        ],
+        [
+          "当月基础计费需量 kW",
+          {
+            "formula": "=MAX(B3,B2*B5)*1000",
+            "value": 106250
+          },
+          "不含更高过去11个月峰值"
+        ],
+        [
+          "可识别输电旧费 百万美元/年",
+          {
+            "formula": "=(B10*B6*12+B9*B7)/1000000",
+            "value": 8.7584265
+          },
+          "能源、容量及其他附加费另计"
+        ],
+        [
+          "客户固定旧费 百万美元/年",
+          {
+            "formula": "=B8*12/1000000",
+            "value": 0.3216
+          },
+          "未计税及其他分项"
+        ],
+        [
+          "公开分项小计 百万美元/年",
+          {
+            "formula": "=SUM(B11:B12)",
+            "value": 9.0800265
+          },
+          "并非全口径账单；法后差额待核"
+        ]
+      ]
+    },
+    {
+      "name": "CornellRaw",
+      "rows": [
+        [
+          "年",
+          "电网",
+          "群体",
+          "归因成本（百万美元）",
+          "作者图示分摊（百万美元）"
+        ],
+        [
+          2020,
+          "CAISO",
+          "residential",
+          0.09097458,
+          3.27700881
+        ],
+        [
+          2020,
+          "CAISO",
+          "data_center",
+          1.1975677,
+          0.33711612
+        ],
+        [
+          2020,
+          "CAISO",
+          "other_ci",
+          6.21145771,
+          3.88587507
+        ],
+        [
+          2022,
+          "CAISO",
+          "residential",
+          45.43044313,
+          206.34839777
+        ],
+        [
+          2022,
+          "CAISO",
+          "data_center",
+          138.25455257,
+          21.53034255
+        ],
+        [
+          2022,
+          "CAISO",
+          "other_ci",
+          270.0150043,
+          225.82125968
+        ],
+        [
+          2023,
+          "CAISO",
+          "residential",
+          70.39678424,
+          242.94525785
+        ],
+        [
+          2023,
+          "CAISO",
+          "data_center",
+          159.57365459,
+          26.88383088
+        ],
+        [
+          2023,
+          "CAISO",
+          "other_ci",
+          314.32956118,
+          274.47091127
+        ],
+        [
+          2024,
+          "CAISO",
+          "residential",
+          90.40202084,
+          293.34224007
+        ],
+        [
+          2024,
+          "CAISO",
+          "data_center",
+          137.02920377,
+          38.89683191
+        ],
+        [
+          2024,
+          "CAISO",
+          "other_ci",
+          419.31877539,
+          314.51092802
+        ],
+        [
+          2025,
+          "CAISO",
+          "residential",
+          482.5539308,
+          1267.04735473
+        ],
+        [
+          2025,
+          "CAISO",
+          "data_center",
+          494.34290717,
+          173.83035286
+        ],
+        [
+          2025,
+          "CAISO",
+          "other_ci",
+          1785.75316202,
+          1321.77229241
+        ],
+        [
+          2020,
+          "ERCOT",
+          "residential",
+          348.80818113,
+          603.55008035
+        ],
+        [
+          2020,
+          "ERCOT",
+          "data_center",
+          427.35749892,
+          63.35826801
+        ],
+        [
+          2020,
+          "ERCOT",
+          "other_ci",
+          503.31724994,
+          612.57165164
+        ],
+        [
+          2021,
+          "ERCOT",
+          "residential",
+          490.41045184,
+          895.4209332
+        ],
+        [
+          2021,
+          "ERCOT",
+          "data_center",
+          509.01967606,
+          111.85094922
+        ],
+        [
+          2021,
+          "ERCOT",
+          "other_ci",
+          895.1198721,
+          887.27811759
+        ],
+        [
+          2022,
+          "ERCOT",
+          "residential",
+          125.30780634,
+          753.82615575
+        ],
+        [
+          2022,
+          "ERCOT",
+          "data_center",
+          693.82709449,
+          94.17692246
+        ],
+        [
+          2022,
+          "ERCOT",
+          "other_ci",
+          779.76509918,
+          750.89692179
+        ],
+        [
+          2023,
+          "ERCOT",
+          "residential",
+          90.61553095,
+          493.76304457
+        ],
+        [
+          2023,
+          "ERCOT",
+          "data_center",
+          417.86335644,
+          70.5516662
+        ],
+        [
+          2023,
+          "ERCOT",
+          "other_ci",
+          541.43990261,
+          485.56528923
+        ],
+        [
+          2024,
+          "ERCOT",
+          "residential",
+          365.14702991,
+          1751.78173047
+        ],
+        [
+          2024,
+          "ERCOT",
+          "data_center",
+          1002.66421851,
+          287.22369683
+        ],
+        [
+          2024,
+          "ERCOT",
+          "other_ci",
+          2367.04834158,
+          1695.8445727
+        ],
+        [
+          2025,
+          "ERCOT",
+          "residential",
+          1995.72859604,
+          8441.88467777
+        ],
+        [
+          2025,
+          "ERCOT",
+          "data_center",
+          3001.25717653,
+          1432.36040107
+        ],
+        [
+          2025,
+          "ERCOT",
+          "other_ci",
+          12911.71262743,
+          8033.51492116
+        ],
+        [
+          2020,
+          "MISO",
+          "residential",
+          174.66856748,
+          199.65278675
+        ],
+        [
+          2020,
+          "MISO",
+          "data_center",
+          131.52871652,
+          29.23464694
+        ],
+        [
+          2020,
+          "MISO",
+          "other_ci",
+          258.734236,
+          336.81256631
+        ],
+        [
+          2021,
+          "MISO",
+          "residential",
+          225.07867925,
+          220.0044989
+        ],
+        [
+          2021,
+          "MISO",
+          "data_center",
+          222.0371446,
+          38.8709922
+        ],
+        [
+          2021,
+          "MISO",
+          "other_ci",
+          154.34569615,
+          343.35450891
+        ],
+        [
+          2022,
+          "MISO",
+          "residential",
+          361.87681824,
+          494.30346075
+        ],
+        [
+          2022,
+          "MISO",
+          "data_center",
+          327.94199094,
+          26.24706798
+        ],
+        [
+          2022,
+          "MISO",
+          "other_ci",
+          510.39119083,
+          679.65947127
+        ],
+        [
+          2023,
+          "MISO",
+          "residential",
+          256.83147211,
+          392.06472006
+        ],
+        [
+          2023,
+          "MISO",
+          "data_center",
+          230.07098775,
+          62.97095327
+        ],
+        [
+          2023,
+          "MISO",
+          "other_ci",
+          485.93482014,
+          518.95432668
+        ],
+        [
+          2024,
+          "MISO",
+          "residential",
+          382.25100555,
+          904.010456
+        ],
+        [
+          2024,
+          "MISO",
+          "data_center",
+          494.69562788,
+          75.5673191
+        ],
+        [
+          2024,
+          "MISO",
+          "other_ci",
+          1248.04336658,
+          1145.4122249
+        ],
+        [
+          2025,
+          "MISO",
+          "residential",
+          931.6116593,
+          3262.73870544
+        ],
+        [
+          2025,
+          "MISO",
+          "data_center",
+          1497.81479639,
+          292.60322661
+        ],
+        [
+          2025,
+          "MISO",
+          "other_ci",
+          4985.36279431,
+          3860.64806795
+        ],
+        [
+          2020,
+          "PJM",
+          "residential",
+          16.578373,
+          97.14409186
+        ],
+        [
+          2020,
+          "PJM",
+          "data_center",
+          127.75120245,
+          15.99753159
+        ],
+        [
+          2020,
+          "PJM",
+          "other_ci",
+          36.60042456,
+          67.78837655
+        ],
+        [
+          2021,
+          "PJM",
+          "residential",
+          20.55340497,
+          156.81000323
+        ],
+        [
+          2021,
+          "PJM",
+          "data_center",
+          229.73629889,
+          40.45136661
+        ],
+        [
+          2021,
+          "PJM",
+          "other_ci",
+          42.55029614,
+          95.57863016
+        ],
+        [
+          2022,
+          "PJM",
+          "residential",
+          109.26469739,
+          634.91915493
+        ],
+        [
+          2022,
+          "PJM",
+          "data_center",
+          772.03942397,
+          148.81638958
+        ],
+        [
+          2022,
+          "PJM",
+          "other_ci",
+          289.43587863,
+          387.00445548
+        ],
+        [
+          2023,
+          "PJM",
+          "residential",
+          382.22334801,
+          3086.16095538
+        ],
+        [
+          2023,
+          "PJM",
+          "data_center",
+          3804.92824823,
+          851.69718931
+        ],
+        [
+          2023,
+          "PJM",
+          "other_ci",
+          1667.94840376,
+          1916.49185531
+        ],
+        [
+          2024,
+          "PJM",
+          "residential",
+          37.84408816,
+          529.25309713
+        ],
+        [
+          2024,
+          "PJM",
+          "data_center",
+          368.98872602,
+          111.57708009
+        ],
+        [
+          2024,
+          "PJM",
+          "other_ci",
+          551.47718582,
+          317.47982278
+        ],
+        [
+          2025,
+          "PJM",
+          "residential",
+          69.85753632,
+          3188.59646629
+        ],
+        [
+          2025,
+          "PJM",
+          "data_center",
+          3256.17169504,
+          1217.51918976
+        ],
+        [
+          2025,
+          "PJM",
+          "other_ci",
+          2627.98076865,
+          1547.09434395
+        ]
+      ]
+    },
+    {
+      "name": "Cornell",
+      "rows": [
+        [
+          "年",
+          "数据中心负荷归因",
+          "数据中心费率承担",
+          "覆盖电网数"
+        ],
+        [
+          2020,
+          {
+            "formula": "=SUMIFS(CornellRaw!$D$2:$D$70,CornellRaw!$A$2:$A$70,A2,CornellRaw!$C$2:$C$70,\"data_center\")/1000",
+            "value": 0.6878349855900001
+          },
+          {
+            "formula": "=SUMIFS(CornellRaw!$E$2:$E$70,CornellRaw!$A$2:$A$70,A2,CornellRaw!$C$2:$C$70,\"data_center\")/1000",
+            "value": 0.10892756266
+          },
+          4
+        ],
+        [
+          2021,
+          null,
+          null,
+          3
+        ],
+        [
+          2022,
+          {
+            "formula": "=SUMIFS(CornellRaw!$D$2:$D$70,CornellRaw!$A$2:$A$70,A4,CornellRaw!$C$2:$C$70,\"data_center\")/1000",
+            "value": 1.93206306197
+          },
+          {
+            "formula": "=SUMIFS(CornellRaw!$E$2:$E$70,CornellRaw!$A$2:$A$70,A4,CornellRaw!$C$2:$C$70,\"data_center\")/1000",
+            "value": 0.29077072257000003
+          },
+          4
+        ],
+        [
+          2023,
+          {
+            "formula": "=SUMIFS(CornellRaw!$D$2:$D$70,CornellRaw!$A$2:$A$70,A5,CornellRaw!$C$2:$C$70,\"data_center\")/1000",
+            "value": 4.61243624701
+          },
+          {
+            "formula": "=SUMIFS(CornellRaw!$E$2:$E$70,CornellRaw!$A$2:$A$70,A5,CornellRaw!$C$2:$C$70,\"data_center\")/1000",
+            "value": 1.01210363966
+          },
+          4
+        ],
+        [
+          2024,
+          {
+            "formula": "=SUMIFS(CornellRaw!$D$2:$D$70,CornellRaw!$A$2:$A$70,A6,CornellRaw!$C$2:$C$70,\"data_center\")/1000",
+            "value": 2.00337777618
+          },
+          {
+            "formula": "=SUMIFS(CornellRaw!$E$2:$E$70,CornellRaw!$A$2:$A$70,A6,CornellRaw!$C$2:$C$70,\"data_center\")/1000",
+            "value": 0.51326492793
+          },
+          4
+        ],
+        [
+          2025,
+          {
+            "formula": "=SUMIFS(CornellRaw!$D$2:$D$70,CornellRaw!$A$2:$A$70,A7,CornellRaw!$C$2:$C$70,\"data_center\")/1000",
+            "value": 8.24958657513
+          },
+          {
+            "formula": "=SUMIFS(CornellRaw!$E$2:$E$70,CornellRaw!$A$2:$A$70,A7,CornellRaw!$C$2:$C$70,\"data_center\")/1000",
+            "value": 3.1163131703
+          },
+          4
+        ]
+      ]
+    }
+  ],
+  "charts": [
+    {
+      "id": "P02",
+      "title": "四电网数据中心负荷归因成本高于费率承担",
+      "unit": "十亿美元",
+      "labels": [
+        "2020",
+        "2021",
+        "2022",
+        "2023",
+        "2024",
+        "2025"
+      ],
+      "type": "bar",
+      "series": [
+        {
+          "name": "数据中心负荷归因",
+          "values": [
+            0.6878349855900001,
+            null,
+            1.93206306197,
+            4.61243624701,
+            2.00337777618,
+            8.24958657513
+          ],
+          "formulas": [
+            "=Cornell!B2",
+            "=Cornell!B3",
+            "=Cornell!B4",
+            "=Cornell!B5",
+            "=Cornell!B6",
+            "=Cornell!B7"
+          ]
+        },
+        {
+          "name": "数据中心费率承担",
+          "values": [
+            0.10892756266,
+            null,
+            0.29077072257000003,
+            1.01210363966,
+            0.51326492793,
+            3.1163131703
+          ],
+          "formulas": [
+            "=Cornell!C2",
+            "=Cornell!C3",
+            "=Cornell!C4",
+            "=Cornell!C5",
+            "=Cornell!C6",
+            "=Cornell!C7"
+          ]
+        }
+      ],
+      "source": "Nature Energy（doi:10.1038/s41560-026-02163-x）；Zenodo 23019736；申万宏源研究",
+      "note": "PJM、MISO、CAISO 和 ERCOT。成本对应论文公共基础设施样本和模型归因，分摊沿用作者流向图归一口径。2021年缺CAISO，四区合计留空。两组序列差额是历史归因与分摊的差额。"
+    },
+    {
+      "id": "P03",
+      "title": "稳态年度电费按原支付与净增拆分",
+      "unit": "百万美元",
+      "labels": [
+        "原能源",
+        "原固定及需量",
+        "新增净收费",
+        "新电费合计"
+      ],
+      "series": [
+        {
+          "name": "年度电费",
+          "values": [
+            39.42,
+            14.4,
+            11.52,
+            65.34
+          ],
+          "formulas": [
+            "=Bridge!B5",
+            "=Bridge!B4",
+            "=Bridge!B7",
+            "=Bridge!B26"
+          ]
+        }
+      ],
+      "source": "联邦公法119-155；AEP Ohio；Digital Realty；本研究条件测算",
+      "note": "100 MW IT；工程和担保现金另列；净增8美元/kW月是假设。",
+      "type": "bar"
+    },
+    {
+      "id": "P04",
+      "title": "低负荷抬高单位电量的固定费用",
+      "unit": "美元/MWh",
+      "labels": [
+        "25%",
+        "35%",
+        "45%",
+        "55%",
+        "65%",
+        "75%",
+        "85%"
+      ],
+      "series": [
+        {
+          "name": "原制度",
+          "values": [
+            96.57534246575342,
+            83.26810176125244,
+            75.8751902587519,
+            71.1706102117061,
+            68.96733403582718,
+            68.2648401826484,
+            66.116035455278
+          ],
+          "formulas": [
+            "=Load!D2",
+            "=Load!D3",
+            "=Load!D4",
+            "=Load!D5",
+            "=Load!D6",
+            "=Load!D7",
+            "=Load!D8"
+          ]
+        },
+        {
+          "name": "费用分摊后",
+          "values": [
+            133.83561643835617,
+            109.8825831702544,
+            96.57534246575342,
+            88.10709838107098,
+            84.14120126448893,
+            82.87671232876713,
+            79.0088638195004
+          ],
+          "formulas": [
+            "=Load!E2",
+            "=Load!E3",
+            "=Load!E4",
+            "=Load!E5",
+            "=Load!E6",
+            "=Load!E7",
+            "=Load!E8"
+          ]
+        }
+      ],
+      "source": "联邦公法119-155；AEP Ohio；Digital Realty；本研究条件测算",
+      "note": "横轴是电量负荷率；月峰值率比它高25个百分点，最高100%；旧费率已经有85%保底。",
+      "type": "line"
+    },
+    {
+      "id": "P06",
+      "title": "电费转付后开发商仍承担工程与信用成本",
+      "unit": "%",
+      "labels": [
+        "0%",
+        "20%",
+        "40%",
+        "50%",
+        "60%",
+        "80%",
+        "100%"
+      ],
+      "series": [
+        {
+          "name": "原现金回报",
+          "values": [
+            11.7,
+            11.7,
+            11.7,
+            11.7,
+            11.7,
+            11.7,
+            11.7
+          ],
+          "formulas": [
+            "=Yield!B2",
+            "=Yield!B3",
+            "=Yield!B4",
+            "=Yield!B5",
+            "=Yield!B6",
+            "=Yield!B7",
+            "=Yield!B8"
+          ]
+        },
+        {
+          "name": "新现金回报",
+          "values": [
+            10.536270491803277,
+            10.72512295081967,
+            10.913975409836064,
+            11.008401639344264,
+            11.10282786885246,
+            11.291680327868853,
+            11.480532786885247
+          ],
+          "formulas": [
+            "=Yield!C2",
+            "=Yield!C3",
+            "=Yield!C4",
+            "=Yield!C5",
+            "=Yield!C6",
+            "=Yield!C7",
+            "=Yield!C8"
+          ]
+        }
+      ],
+      "source": "联邦公法119-155；AEP Ohio；Digital Realty；本研究条件测算",
+      "note": "100 MW IT；税前无杠杆。转付本金可变，新增非退还接网资本和保函费留在开发商。",
+      "type": "line"
+    },
+    {
+      "id": "P07",
+      "title": "出租率和租价决定算力商能否吸收电费",
+      "unit": "%",
+      "labels": [
+        "40%",
+        "50%",
+        "60%",
+        "70%",
+        "80%",
+        "90%",
+        "95%"
+      ],
+      "series": [
+        {
+          "name": "原制度",
+          "values": [
+            -4.568,
+            -1.8965000000000003,
+            0.775,
+            3.4465000000000003,
+            6.118,
+            8.7895,
+            10.12525
+          ],
+          "formulas": [
+            "=GPU!C2",
+            "=GPU!C3",
+            "=GPU!C4",
+            "=GPU!C5",
+            "=GPU!C6",
+            "=GPU!C7",
+            "=GPU!C8"
+          ]
+        },
+        {
+          "name": "费用分摊后",
+          "values": [
+            -5.144,
+            -2.4725,
+            0.199,
+            2.8705000000000007,
+            5.542,
+            8.2135,
+            9.549249999999999
+          ],
+          "formulas": [
+            "=GPU!D2",
+            "=GPU!D3",
+            "=GPU!D4",
+            "=GPU!D5",
+            "=GPU!D6",
+            "=GPU!D7",
+            "=GPU!D8"
+          ]
+        },
+        {
+          "name": "分摊后租价下降10%",
+          "values": [
+            -6.343999999999999,
+            -3.9725,
+            -1.6009999999999998,
+            0.7705000000000004,
+            3.1420000000000003,
+            5.5135000000000005,
+            6.699249999999999
+          ],
+          "formulas": [
+            "=GPU!E2",
+            "=GPU!E3",
+            "=GPU!E4",
+            "=GPU!E5",
+            "=GPU!E6",
+            "=GPU!E7",
+            "=GPU!E8"
+          ]
+        }
+      ],
+      "source": "联邦公法119-155；AEP Ohio；Digital Realty；本研究条件测算",
+      "note": "GPU资本及收入为假设；原电费及转付额由GPU运营方支付。设施层与算力层收益率不能相加。",
+      "type": "line"
+    },
+    {
+      "id": "P08",
+      "title": "提速改变项目投资的发生年度",
+      "unit": "百万美元",
+      "labels": [
+        "2027",
+        "2028",
+        "2029"
+      ],
+      "series": [
+        {
+          "name": "基准",
+          "values": [
+            660.0,
+            540.0,
+            1000
+          ],
+          "formulas": [
+            "=Annual!B2",
+            "=Annual!B3",
+            "=Annual!B4"
+          ]
+        },
+        {
+          "name": "仅分摊",
+          "values": [
+            200.0,
+            900.0,
+            1120.0
+          ],
+          "formulas": [
+            "=Annual!C2",
+            "=Annual!C3",
+            "=Annual!C4"
+          ]
+        },
+        {
+          "name": "仅提速",
+          "values": [
+            660.0,
+            1540.0,
+            0
+          ],
+          "formulas": [
+            "=Annual!D2",
+            "=Annual!D3",
+            "=Annual!D4"
+          ]
+        },
+        {
+          "name": "联合",
+          "values": [
+            200.0,
+            900.0,
+            1120.0
+          ],
+          "formulas": [
+            "=Annual!E2",
+            "=Annual!E3",
+            "=Annual!E4"
+          ]
+        }
+      ],
+      "source": "联邦公法119-155；AEP Ohio；Digital Realty；本研究条件测算",
+      "note": "同一个项目情景。融资条件延后两个季度开工；许可及接入交付提前两个季度。设备采购与上架同季。",
+      "type": "bar"
+    },
+    {
+      "id": "P09",
+      "title": "提速增加投运初期的经营现金",
+      "unit": "百万美元",
+      "labels": [
+        "2027",
+        "2028",
+        "2029"
+      ],
+      "series": [
+        {
+          "name": "基准",
+          "values": [
+            0.0,
+            0.0,
+            48.870000000000005
+          ],
+          "formulas": [
+            "=Annual!F2",
+            "=Annual!F3",
+            "=Annual!F4"
+          ]
+        },
+        {
+          "name": "仅分摊",
+          "values": [
+            -0.08437499999999999,
+            -0.33749999999999997,
+            5.0535000000000005
+          ],
+          "formulas": [
+            "=Annual!G2",
+            "=Annual!G3",
+            "=Annual!G4"
+          ]
+        },
+        {
+          "name": "仅提速",
+          "values": [
+            0.0,
+            6.615,
+            112.45500000000001
+          ],
+          "formulas": [
+            "=Annual!H2",
+            "=Annual!H3",
+            "=Annual!H4"
+          ]
+        },
+        {
+          "name": "联合",
+          "values": [
+            -0.08437499999999999,
+            -0.33749999999999997,
+            44.8605
+          ],
+          "formulas": [
+            "=Annual!I2",
+            "=Annual!I3",
+            "=Annual!I4"
+          ]
+        }
+      ],
+      "source": "联邦公法119-155；AEP Ohio；Digital Realty；本研究条件测算",
+      "note": "同一个项目情景。融资条件延后两个季度开工；许可及接入交付提前两个季度。设备采购与上架同季。",
+      "type": "line"
+    }
+  ]
+}
