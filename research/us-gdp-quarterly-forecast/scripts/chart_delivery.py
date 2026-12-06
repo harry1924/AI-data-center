@@ -644,7 +644,7 @@ def load_inputs(directory):
     return tables,source_links,core
 
 
-def make_panels(tables):
+def make_panels(tables, pressure_note):
     growth=Curve("GDP增速",BLUE,"gdp_qoq_saar_pct")
     def c(key,name,color):
         return Curve(name,color,key,"column")
@@ -652,7 +652,7 @@ def make_panels(tables):
         return Curve(name,color,key)
     def ai_stack(total):
         return (
-            c("ai_direct_pp","AI投资净额",RED),c("ai_wealth_pp","AI财富估计",CYAN),
+            c("ai_direct_pp","AI投资净额估计",RED),c("ai_wealth_pp","AI财富估计",CYAN),
             c("non_ai_pp","非AI余项",PALE),total,
         )
     def shock(suffix):
@@ -673,7 +673,7 @@ def make_panels(tables):
             l("ai_real_bn","实际投资（2017价）",BLUE),l("ai_nominal_bn","名义投资",RED),
         ),"美国境内固定资本形成的研究估计。两条线均为季调折年。实际以2017年美元计。名义以当期美元计。",measures=True),
         Panel("G07c","投资降速与净拉动","AI投资与财富的净拉动",UA,"AI季度贡献桥","quarter",(
-            l("ai_direct_pp","AI投资净额",RED),l("ai_wealth_pp","AI财富估计",CYAN),l("ai_total_pp","AI合计",DARK),
+            l("ai_direct_pp","AI投资净额估计",RED),l("ai_wealth_pp","AI财富估计",CYAN),l("ai_total_pp","AI合计",DARK),
         ),"累计前各项为当季实际GDP环比折年贡献，与投资规模采用同一季度时间轴。"),
         Panel("G07b","投资降速与净拉动","美国AI投资的季度同比",UP,"AI季度贡献桥","quarter",(
             l("ai_real_yoy_pct","实际投资",BLUE),l("ai_nominal_yoy_pct","名义投资",RED),
@@ -682,21 +682,21 @@ def make_panels(tables):
             c("ai_investment_gross_pp","投资毛贡献",BLUE),c("ai_import_pp","进口抵消",CYAN),
             l("ai_direct_pp","国内净贡献",RED),
         ),"同季度AI相关投资毛贡献加有符号进口抵消等于净国内贡献。毛投入和进口都来自同一GDP模型。",mode="stack"),
-        Panel("G09d","投资与财富如何传导","投资放缓与进口减少的金额桥","十亿美元","投资冲击金额季度","quarter",(
+        Panel("G09d","投资与财富如何传导","投资放缓与进口减少（季调折年）","十亿美元","投资冲击金额季度","quarter",(
             l("ai_investment_loss_saar_bn","少投",RED),l("ai_import_saving_saar_bn","进口减少",CYAN),
             l("ai_domestic_loss_saar_bn","国内净量减少",BLUE),
         ),"I情景相对B的当季实际金额，按季调折年列示。投资减少额减去相关进口减少额是国内净量减少额。"),
         Panel("G09b","投资与财富如何传导","居民AI股票篮子财富缺口","万亿美元","财富金额传导季度","quarter",(
-            l("wealth_gap_nominal_trn","名义缺口",BLUE),l("wealth_gap_real_trn","实际缺口",RED),
+            l("wealth_gap_nominal_trn","名义缺口",BLUE),l("wealth_gap_real_trn","实际缺口（2017价）",RED),
         ),"W情景覆盖美国居民直接及穿透持有的八家公司股票。实际按价格平减。财富属于存量，金额为相对基准的正向缺口。"),
-        Panel("G09c","投资与财富如何传导","财富回撤对消费与GDP的影响","十亿美元","财富金额传导季度","quarter",(
-            l("wealth_full_pce_loss_saar_bn","完全传导消费",GRAY),l("wealth_real_pce_loss_saar_bn","实际消费",BLUE),
-            l("wealth_domestic_pce_loss_saar_bn","国内消费",CYAN),l("gdp_level_loss_saar_bn","实际GDP",RED),
-        ),"相对B的损失用正值表示。季度消费流量与GDP均按季调折年。完全传导线用于比较时滞，前三条不应相加。"),
+        Panel("G09c","投资与财富如何传导","财富回撤后的减少额（季调折年）","十亿美元（2017价）","财富金额传导季度","quarter",(
+            l("wealth_full_pce_loss_saar_bn","完全传导消费减少",GRAY),l("wealth_real_pce_loss_saar_bn","消费减少",BLUE),
+            l("wealth_domestic_pce_loss_saar_bn","国内消费减少",CYAN),l("gdp_level_loss_saar_bn","GDP减少",RED),
+        ),"正值为相对B的消费或GDP减少额。季度流量采用2017年价格，按季调折年。完全传导线用于比较时滞，前三条不应相加。"),
         Panel("G10a","压力测试与增长后果","联合压力下的2028年GDP增速",UP,"AI压力曲线","investment_growth",(
             l("pct_2028_0","篮子回撤0%",BLUE),l("pct_2028_10","回撤10%",CYAN),
             l("pct_2028_20","回撤20%",RED),l("pct_2028_30","回撤30%",DARK),
-        ),"横轴为2027年AI实际投资全年增速。点为已运行条件，线段连接相邻点。全年GDP为日历年均值增长。",mode="response"),
+        ),"横轴为2027年AI实际投资全年增速。点为已运行条件，线段连接相邻点。全年GDP为日历年均值增长。"+pressure_note,mode="response"),
         Panel("G10b","压力测试与增长后果","联合压力下的2029年GDP水平差",UP,"AI压力曲线","investment_growth",(
             l("level_2029_0","篮子回撤0%",BLUE),l("level_2029_10","回撤10%",CYAN),
             l("level_2029_20","回撤20%",RED),l("level_2029_30","回撤30%",DARK),
@@ -884,7 +884,7 @@ def amount_tables(tables):
     w1=next(row for row in tables["财富金额传导季度"] if row["quarter"]=="2027Q1")
     basket="、".join(row["company"] for row in tables["居民AI股票篮子"])
     source=(
-        f'美国居民AI篮子覆盖{escape(basket)}。2026Q4名义持有{float(w0["base_equity_basket_nominal_bn"])/1000:.3f}万亿美元。'
+        f'美国居民AI篮子覆盖{escape(basket)}。2026Q4名义持有估算为{float(w0["base_equity_basket_nominal_bn"])/1000:.3f}万亿美元。'
         f'2027Q1基准为{float(w1["base_equity_basket_nominal_bn"])/1000:.3f}万亿美元，额外回撤20%形成'
         f'{float(w1["wealth_gap_nominal_bn"])/1000:.3f}万亿美元名义缺口和'
         f'{float(w1["wealth_gap_real_bn"])/1000:.3f}万亿美元实际缺口。'
@@ -894,9 +894,26 @@ def amount_tables(tables):
     return f'<div class="analysis-block"><p>{source}</p></div>'+"".join(blocks)
 
 
-def stress_table():
+def pressure_path_note(directory):
+    inputs = {
+        (row["quarter"], row["investment_case"]): float(row["ai_real_bn"])
+        for row in read_csv(directory / "ai_stress_inputs.csv") if float(row["stock_drop_pct"]) == 0
+    }
+    start = inputs["2026Q4", "base"]
+    baseline = inputs["2027Q4", "base"]
+    zero = inputs["2027Q4", "0"]
+    decline = inputs["2027Q4", "-20"]
+    return (
+        f"按现有等距斜坡，2027年全年投资零增长时，2027Q4实际投资为{zero:.3f}十亿美元"
+        f"（2017年价，季调折年），同比下降{100*(1-zero/start):.2f}%，"
+        f"较同季基准低{100*(1-zero/baseline):.2f}%。全年投资下降20%时，Q4同比下降{100*(1-decline/start):.2f}%。"
+    )
+
+
+def stress_table(pressure_note):
     return (
         '<div class="analysis-block"><h3>已运行的联合压力条件</h3>'
+        f'<p>{escape(pressure_note)}</p>'
         '<label for="stress-year">年度</label> <select id="stress-year">'
         '<option>2027</option><option selected>2028</option><option>2029</option></select> '
         '<label for="stress-metric">指标</label> <select id="stress-metric">'
@@ -958,7 +975,7 @@ def key_outlook(tables):
     )
 
 
-def write_gallery(pairs,quarterly,ai_downloads,target,version,links,tables):
+def write_gallery(pairs,quarterly,ai_downloads,target,version,links,tables,pressure_note):
     groups=("AI与GDP增长","投资降速与净拉动","投资与财富如何传导","压力测试与增长后果","增长与水平","预测与外部对照","补充情景")
     nav="".join(f'<a href="#group-{i}">{group}</a>' for i,group in enumerate(groups))
     sections=[]
@@ -987,7 +1004,7 @@ def write_gallery(pairs,quarterly,ai_downloads,target,version,links,tables):
         if group=="投资与财富如何传导":
             summary=amount_tables(tables)
         if group=="压力测试与增长后果":
-            summary=stress_table()+sensitivity_summary(tables)
+            summary=stress_table(pressure_note)+sensitivity_summary(tables)
         if group=="增长与水平":
             annual=[r for r in tables["AI条件年度图数据"] if "2027"<=r["year"]<="2029"]
             columns=(
@@ -1035,7 +1052,8 @@ def write_gallery(pairs,quarterly,ai_downloads,target,version,links,tables):
 
 def main(directory,out):
     tables,links,_=load_inputs(directory)
-    panels=make_panels(tables)
+    pressure_note=pressure_path_note(directory)
+    panels=make_panels(tables,pressure_note)
     digest=sha256()
     for file in ("quarterly.csv","annual.csv","external.csv","quarterly_ai_bridge.csv","annual_ai_bridge.csv",
                  "ai_shock_quarterly.csv","ai_shock_annual.csv","ai_stress_annual.csv","ai_gdp_sensitivity.csv",
@@ -1058,7 +1076,7 @@ def main(directory,out):
               "ai_investment_mechanism_annual.csv","ai_investment_shock_mechanism_quarterly.csv",
               "ai_wealth_mechanism_quarterly.csv","ai_wealth_mechanism_annual.csv","ai_wealth_basket_coverage.csv")
     ai_downloads={name:(directory/name).read_text(encoding="utf-8-sig") for name in ai_files}
-    write_gallery(panels,csv_text,ai_downloads,out/f"{TITLE}_图集.html",version,links,tables)
+    write_gallery(panels,csv_text,ai_downloads,out/f"{TITLE}_图集.html",version,links,tables,pressure_note)
 
 
 if __name__=="__main__":
