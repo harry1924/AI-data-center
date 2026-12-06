@@ -1,0 +1,24 @@
+﻿来源ID,机构,文件,日期,URL,定位
+R01,TCEQ,Galaxy Helios原签发函,2025-03-07,https://records.tceq.texas.gov/cs/idcplg?IdcService=TCEQ_EXTERNAL_SEARCH_GET_FILE&dID=8711479&Rendition=Web&searchType=External#page=1,p.2，收件2025-02-06；签发2025-03-07
+R02,TCEQ,Burr PCXAUS-11签发函,2026-06-09,https://records.tceq.texas.gov/cs/idcplg?IdcService=TCEQ_EXTERNAL_SEARCH_GET_FILE&dID=9958810&Rendition=Web&searchType=External#page=1,p.1；收件2026-05-28
+R03,TCEQ,Burr PCXAUS-11技术审查,2026-06,https://records.tceq.texas.gov/cs/idcplg?IdcService=TCEQ_EXTERNAL_SEARCH_GET_FILE&dID=9958811&Rendition=Web&searchType=External#page=1,p.1；400.8MW为总额定装机
+R04,TCEQ原件镜像,Pacifico GW Ranch签发函,2026-01-21,https://storage.googleapis.com/data-center-source-files/campuses/572__gw-ranch/2026-01-21_air-permit_psdtx1672-issued-permit-approval-letter.pdf#page=1,p.1；申请日期另见R06
+R05,TCEQ,Fermi Project Matador最终动作,2026-02-25,https://records.tceq.texas.gov/cs/idcplg?IdcService=TCEQ_EXTERNAL_SEARCH_DOC_INFO&dDocName=8281235&dID=9562391&searchType=External,2月25日委员会决定；书面文件2月27日，3月3日放档
+R06,Texas Data Center Watch,得州配套电源空气许可候选案卷,2026-12-01,https://txdatacenterwatch.com/power-plants/,Galaxy、Burr、Nolan、Poolside等条目；辅助索引
+R07,TCEQ,Poolside申请元数据,2026-03-09,https://records.tceq.texas.gov/cs/idcplg?IdcService=TCEQ_EXTERNAL_SEARCH_DOC_INFO&dDocName=8294578&dID=9580276&searchType=External,历史对照；签发日在公开追踪与项目档案转录交叉
+R08,EveryDataCenter,Nolan Ranch案卷摘要,2026-05-22,https://everydatacenter.com/crusoe-nolan-county-campus-woodrow-data-center-a,184114；二手案卷转录
+R09,EveryDataCenter,Poolside处理里程碑,2026-03-12,https://everydatacenter.com/poolside-lf-phase-2-project-horizon,183235；二手案卷转录
+R10,TCEQ,同类许可历史查询与下载入口,历史查询,https://www2.tceq.texas.gov/airperm/index.cfm?fuseaction=airpermits.start,旧查询入口返回522；注册公开数据中状态日期不能充作签发日
+R11,ERCOT,2026年10月月度运行报告,2026-11-17,https://www.ercot.com/files/docs/2026/11/17/ERCOT-Monthly-Operational-Overview-October-2026.pdf#page=9,同一发布版本p.9的2026年1-10月回溯图；旧版本个别值有修订
+R12,ERCOT,董事会报告目录,动态,https://www.ercot.com/committees/board/,截至窗口未核到11月同口径月度报告
+R13,县会议原件/转录,Sumter最终三读,2026-11-10,https://www.sumtercountysc.gov/Council%20Documents/Minutes/Minutes%2011.10.2026.pdf,直接端点未取读；会议视频与逐字转录对照
+R14,Sumter县,11月10日会议视频,2026-11-10,https://www.youtube.com/watch?v=fkjOp2mQ7fc,撤销26-1052暂停，26-1056三读5比2；适用于县权限
+R15,白宫,H.R.2347签署通知,2026-12-03,https://www.whitehouse.gov/briefings-statements/2026/12/congressional-bill-h-r-2347-signed-into-law/,联邦层面；不计州级审批变化
+R16,Lost Pines Watch,Bastrop加急案例线索,2026-11,https://lostpineswatch.org/map,Burr 186119及Manta Ray 186058；已进入加急流程的线索，付费与结案待核
+R17,SpaceX申请件镜像,Starmind加急提交与付费凭证说明,2026-11-13,https://assets.bwbx.io/documents/users/iqjWHBFdfxIU/rH57J6twEXVQ/v0#page=1,p.1；申报函明确900美元登记费与500美元加急费；决定日待核
+R18,Nashville市议会,BL2026-1448已获通过修正附件,2026-07,https://nashville.legistar.com/View.ashx?GUID=178F127E-72C9-42EA-9836-D935A7FBAAD4&ID=15702335&M=F,修正条款将原11月1日改为12月1日；正文网页保留旧日期
+R19,Minneapolis市,市议会11月20日公告,2026-11-20,https://content.govdelivery.com/accounts/MPLS/bulletins/433a02d,暂停21日结束；按既有分区可重新申请
+R20,Mount Airy当地媒体,新分区通过后恢复办理,2026-11,https://www.getstarnews.com/local/mount-airy/story/3078/,官方11月5日会议议程与事后当地报道交叉
+R21,ERCOT,2025年10月运行报告,2025-11-17,https://www.ercot.com/files/docs/2025/11/17/ERCOT-Monthly-Operational-Overview-October-2025.pdf#page=10,原图最早观测2025年1月
+R22,ERCOT,2025年11月运行报告,2025-12-16,https://www.ercot.com/files/docs/2025/12/16/ERCOT-Monthly-Operational-Overview-November-2025.pdf#page=10,原图2025年2月
+R23,ERCOT,2025年12月运行报告,2026-01-15,https://www.ercot.com/files/docs/2026/01/15/ERCOT-Monthly-Operational-Overview-December-2025.pdf#page=10,2025年3-11月连续观测；12月用更新版本
