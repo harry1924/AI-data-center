@@ -9,7 +9,7 @@ from lxml import etree
 from openpyxl import load_workbook
 from openpyxl.utils.cell import range_boundaries
 
-from build_chart_workbook import DATA, HERE, PAGES, ROOT, panel_set
+from build_chart_workbook import DATA, HERE, PAGES, ROOT, TEMPORAL, panel_set
 
 BASE = "dbed7567fe54ea0dad9e2f3653dced6dafc76771"
 chart_ns = {"c":"http://schemas.openxmlformats.org/drawingml/2006/chart"}
@@ -35,7 +35,7 @@ with ZipFile(book) as archive:
     for i, cid in enumerate(slots, 1):
         xml = etree.fromstring(archive.read(f"xl/charts/chart{i}.xml"))
         assert all(tick == "out" for tick in xml.xpath("//c:majorTickMark/@val", namespaces=chart_ns)), cid
-        assert bool(xml.xpath("//c:scatterChart", namespaces=chart_ns)) == (cid in require_xy), cid
+        assert bool(xml.xpath("//c:scatterChart", namespaces=chart_ns)) == (cid in require_xy or cid in TEMPORAL), cid
         for series in xml.xpath("//c:ser", namespaces=chart_ns):
             for reference in series.xpath("./*/c:numRef", namespaces=chart_ns):
                 ref = reference.findtext("c:f", namespaces=chart_ns)

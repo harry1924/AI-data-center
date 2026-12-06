@@ -1,18 +1,13 @@
-"""Render the template presentation, with vector charts from its companion workbook.
-
-Impress imports several Office chart types with different handling of negative
-stacks and sparse series. Calc renders the source charts directly. The reading
-PDF uses Impress for the slide and Calc for the same data chart vectors.
-"""
+"""Export the final PPTX directly through LibreOffice Impress."""
 from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
 
 import fitz
-from openpyxl import load_workbook
 from PIL import Image, ImageDraw
+from pptx import Presentation
 
-from build_presentation import HERE, PAGES, STEM
+from build_presentation import HERE, STEM
 
 FONT_CONFIG = """<?xml version="1.0"?>
 <!DOCTYPE fontconfig SYSTEM "urn:fontconfig:fonts.dtd">
@@ -29,7 +24,6 @@ def render():
     qa = HERE/"qa"
     output = qa/"slides"
     output.mkdir(exist_ok=True)
-    xlsx = HERE/"AI投资与美国GDP_PPT图表底稿.xlsx"
     pptx = HERE/f"{STEM}.pptx"
     with TemporaryDirectory(prefix="ppt-r1-") as temp:
         work = Path(temp)
@@ -37,39 +31,15 @@ def render():
         config.write_text(FONT_CONFIG.format(cache=work/"fonts"))
         env = {**os.environ,"FONTCONFIG_FILE":str(config)}
         base = ["soffice",f"-env:UserInstallation={(work/'office').as_uri()}","--headless"]
-        for source, filters in [
-            (pptx, "pdf:impress_pdf_Export"),
-            (xlsx, 'pdf:calc_pdf_Export:{"SinglePageSheets":{"type":"boolean","value":"true"}}'),
-        ]:
-            result = subprocess.run([*base,"--convert-to",filters,"--outdir",temp,str(source)],
-                                    check=True,capture_output=True,text=True,env=env)
-            print(source.name, result.stdout.partition(" as a ")[-1].split(" document")[0])
-        slides = fitz.open(work/f"{STEM}.pdf")
-        charts = fitz.open(work/f"{xlsx.stem}.pdf")
-        worksheets = load_workbook(xlsx,read_only=True).sheetnames
-        assert len(slides)==13 and len(charts)==len(worksheets)
-        final = fitz.open()
-        final.insert_pdf(slides,from_page=0,to_page=0)
-        for index, pair in enumerate(PAGES,1):
-            original = slides[index]
-            page = final.new_page(width=original.rect.width,height=original.rect.height)
-            # These slices preserve the actual Impress rendering of the original
-            # template and native text while removing the mismatched chart view.
-            for region in (fitz.Rect(0,0,960,200),fitz.Rect(0,510,960,540)):
-                page.show_pdf_page(region,slides,index,clip=region)
-            for left, cid in zip((49,490),pair):
-                source_page = worksheets.index(cid)
-                vectors = charts[source_page].get_drawings()
-                bounds = max((obj["rect"] for obj in vectors
-                              if obj.get("fill")== (1,1,1) and 310 < obj["rect"].width < 375
-                              and 195 < obj["rect"].height < 275),
-                             key=lambda box: box.get_area())
-                destination = fitz.Rect(left,202,left+421,505)
-                crop = fitz.Rect(bounds.x0+(2 if cid in {"G13a","G13b"} else 0), bounds.y0+3, min(bounds.x0+349, charts[source_page].rect.x1), bounds.y1+1)
-                page.show_pdf_page(destination,charts,source_page,clip=crop)
-                print(f"Slide {index+1:02d} {cid} from Calc page {source_page+1}")
-        final.set_metadata({"title": "AI投资温和降速对美国增长的拖累有限"})
-        final.save(HERE/f"{STEM}.pdf",garbage=4,deflate=True)
+        engine = subprocess.run(["soffice","--version"],check=True,capture_output=True,text=True)
+        print(engine.stdout.strip())
+        result = subprocess.run([*base,"--convert-to","pdf:impress_pdf_Export","--outdir",temp,str(pptx)],
+                                check=True,capture_output=True,text=True,env=env)
+        print(result.stdout.strip())
+        exported = (work/f"{STEM}.pdf").read_bytes()
+    (HERE/f"{STEM}.pdf").write_bytes(exported)
+    final = fitz.open(stream=exported,filetype="pdf")
+    assert len(final)==13
     montage = Image.new("RGB",(1200,788),"white")
     caption = ImageDraw.Draw(montage)
     for index,page in enumerate(final,1):
@@ -81,7 +51,14 @@ def render():
         montage.paste(thumb,(x,y+20))
         caption.text((x+6,y+4),str(index),fill="#003296")
     montage.save(qa/"slide-overview.png")
-    print("13 reading PDF pages and 13 PNGs. PowerPoint desktop not tested.")
+    screenshots = Presentation()
+    screenshots.slide_width = 12192000
+    screenshots.slide_height = 6858000
+    for image in sorted(output.glob("*.png")):
+        slide = screenshots.slides.add_slide(screenshots.slide_layouts[6])
+        slide.shapes.add_picture(str(image),0,0,screenshots.slide_width,screenshots.slide_height)
+    screenshots.save(HERE/f"{STEM}_截图版.pptx")
+    print("13 directly exported PDF pages and 13 PNGs. PowerPoint desktop not tested.")
 
 
 if __name__=="__main__":

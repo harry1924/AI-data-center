@@ -9,7 +9,8 @@ import re
 from zipfile import ZipFile
 from lxml import etree
 
-from openpyxl import Workbook, load_workbook
+from openpyxl import load_workbook
+import xlsxwriter
 from pptx import Presentation
 from pptx.dml.color import RGBColor
 from pptx.enum.text import MSO_AUTO_SIZE, PP_ALIGN
@@ -20,6 +21,10 @@ from pptx.parts.chart import ChartPart
 from pptx.util import Inches, Pt
 
 from build_chart_workbook import HERE, PAGES
+from temporal_charts import DUAL, IDS as TEMPORAL
+from build_chart_workbook import panel_set
+from chart_delivery import aligned_dual_scales
+from pptx.enum.shapes import MSO_CONNECTOR
 
 TEMPLATE_HASH = "dd30ef9393d7ec72b3ad09013a4640422ee244554401ee532b77a53cc0fb2730"
 STEM = "AI投资与美国GDP_研究路演"
@@ -101,25 +106,30 @@ def populate_body(slide, title, paragraphs, footer):
     text_run(paragraph,footer,10.5,color="000000")
 
 
-def embedded_sheet(sheet):
-    book = Workbook()
-    ws = book.active
-    ws.title = sheet.title
-    ws.sheet_view.showGridLines = False
-    for row in sheet.iter_rows():
-        for cell in row:
-            if cell.value is not None:
-                out = ws.cell(cell.row, cell.column, cell.value)
-                out.number_format = cell.number_format
-    for col in range(1, 12):
-        from openpyxl.utils.cell import get_column_letter
-        ws.column_dimensions[get_column_letter(col)].width = 19
+def embedded_sheet(sheet, formulas):
     stream = BytesIO()
-    book.save(stream)
+    with xlsxwriter.Workbook(stream, {"strings_to_formulas":False,"strings_to_urls":False}) as book:
+        ws = book.add_worksheet(sheet.title)
+        ws.hide_gridlines(2)
+        ws.set_column(0,sheet.max_column-1,19)
+        date_style = book.add_format({"num_format":"yyyy-mm"})
+        for row in sheet.iter_rows():
+            for cell in row:
+                if cell.value is None:
+                    continue
+                r,c = cell.row-1,cell.column-1
+                source = formulas[cell.coordinate]
+                is_local_formula = source.data_type=="f" and "!" not in source.value
+                if is_local_formula or cell.data_type=="e":
+                    ws.write_formula(r,c,source.value if is_local_formula else "=NA()",None,cell.value)
+                elif cell.data_type=="d":
+                    ws.write_datetime(r,c,cell.value,date_style)
+                else:
+                    ws.write(r,c,cell.value)
     return stream.getvalue()
 
 
-def add_native_chart(slide, source_xml, sheet, side):
+def add_native_chart(slide, source_xml, sheet, formulas, side, spec):
     package = slide.part.package
     part = ChartPart.load(package.next_partname(ChartPart.partname_template),
                           CONTENT_TYPE.DML_CHART, package, source_xml)
@@ -127,30 +137,137 @@ def add_native_chart(slide, source_xml, sheet, side):
         if node.tag in (A+"rPr", A+"defRPr", A+"endParaRPr") and node.get("sz"):
             size = int(node.get("sz"))
             node.set("sz", str(1700 if size >= 1700 else size))
-    # PowerPoint chart defaults differ from the Excel host. Make them explicit.
-    for line in part._element.findall(".//"+C+"lineChart"):
-        for series in line.findall(C+"ser"):
+    # An explicit gap also controls the Impress import of a sparse series.
+    content = part._element.find(C+"chart")
+    if content.find(C+"dispBlanksAs") is None:
+        anchor = content.find(C+"plotVisOnly")
+        element = etree.Element(C+"dispBlanksAs",val="gap")
+        if anchor is None:
+            content.append(element)
+        else:
+            anchor.addnext(element)
+    if sheet.title == "G01":
+        for line in content.findall(".//"+C+"lineChart"):
+            for series in list(line.findall(C+"ser")):
+                if series.find(C+"errBars") is not None:
+                    line.remove(series)
+                    continue
+                if series.find(C+"smooth") is None:
+                    etree.SubElement(series,C+"smooth",val="0")
+        # Retain the native area band, and replace the corrupt forecast helper.
+        # Date labels are native slide text on this chart's calibrated axis.
+    for errors in content.findall(".//"+C+"errBars"):
+        cap = errors.find(C+"noEndCap")
+        if cap is None:
+            cap = etree.Element(C+"noEndCap",val="1")
+            errors.find(C+"errValType").addnext(cap)
+        else:
+            cap.set("val","1")
+    for series in content.findall(".//"+C+"scatterChart/"+C+"ser"):
+        smooth = series.find(C+"smooth")
+        if smooth is None:
             etree.SubElement(series,C+"smooth",val="0")
-    for series in part._element.findall(".//"+C+"barChart/"+C+"ser"):
-        props = series.find(C+"spPr")
-        if props is not None:
-            props.addnext(etree.Element(C+"invertIfNegative",val="0"))
-    for axis in part._element.findall(".//"+C+"valAx")+part._element.findall(".//"+C+"catAx")+part._element.findall(".//"+C+"dateAx"):
-        major = axis.find(C+"majorTickMark")
-        if major is not None:
-            major.addnext(etree.Element(C+"minorTickMark",val="none"))
-    if sheet.title == "P06R_US_GDP":
-        first_axis = part._element.find(".//"+C+"valAx")
-        axis_title = first_axis.find(C+"title")
-        if axis_title is not None:
-            first_axis.remove(axis_title)
-        first_axis.find(C+"numFmt").set("formatCode",'0"%"')
-    part.chart_workbook.update_from_xlsx_blob(embedded_sheet(sheet))
+        else:
+            smooth.set("val","0")
+    part.chart_workbook.update_from_xlsx_blob(embedded_sheet(sheet,formulas))
     rel = slide.part.relate_to(part, RELATIONSHIP_TYPE.CHART)
     frame = CT_GraphicalObjectFrame.new_chart_graphicFrame(
         slide.shapes._next_shape_id, sheet.title, rel,
         Inches(.72 if side==0 else 6.81), Inches(2.78), Inches(5.80), Inches(4.13))
     slide.shapes._spTree.insert_element_before(frame,"p:extLst")
+    if sheet.title in {"P06R_US_GDP","G13c","G13d"}:
+        axis = .3 if sheet.title=="P06R_US_GDP" else .4
+        index = spec["labels"].index("10")
+        for j,(series,ink) in enumerate(zip(spec["series"],("003296","E65F5F"))):
+            value = series["values"][index]
+            center_x = 316 if side == 0 else 754
+            center_y = 392-value*76/axis
+            box = slide.shapes.add_textbox(Inches((center_x+4)/72),
+                    Inches((center_y+(3 if j==0 else -15))/72),Inches(.6),Inches(.18))
+            box.name = f"{sheet.title} +10% {2027+j}"
+            tf = box.text_frame
+            tf.margin_top = tf.margin_bottom = tf.margin_left = tf.margin_right = 0
+            text_run(tf.paragraphs[0],f"{value:+.3f}",11,color=ink)
+    if sheet.title in {"G03b","P08R_ANNUAL_CHANGE"}:
+        years = list(map(int,spec["labels"]))
+        left = (.72 if side==0 else 6.81)+5.80*.13
+        width = 5.80*.83
+        low,high = years[0]-.48,years[-1]+.48
+        for year in years:
+            x = left+width*(year-low)/(high-low)
+            box = slide.shapes.add_textbox(Inches(x-.28),Inches(6.49),Inches(.56),Inches(.20))
+            box.name = str(year)+" 年刻度"
+            tf = box.text_frame
+            tf.margin_top = tf.margin_bottom = tf.margin_left = tf.margin_right = 0
+            tf.paragraphs[0].alignment = PP_ALIGN.CENTER
+            text_run(tf.paragraphs[0],str(year),12)
+    if sheet.title=="G03b":
+        # These two direct labels remain separate from LO's automatic scatter
+        # label field, which also prints the auxiliary series name.
+        for year, xpos in (("2026",279.3),("2027",329.0)):
+            idx = spec["labels"].index(year)
+            value = spec["annotation_ai_totals"][idx]
+            box = slide.shapes.add_textbox(Inches((xpos-19)/72),Inches(407/72),Inches(38/72),Inches(.23))
+            box.name = year+" AI合计"
+            tf = box.text_frame
+            tf.margin_top = tf.margin_bottom = tf.margin_left = tf.margin_right = 0
+            tf.paragraphs[0].alignment = PP_ALIGN.CENTER
+            text_run(tf.paragraphs[0],f"{value:.2f}",12)
+    if sheet.title=="G01":
+        # Original native area/line plot uses category centers. Position
+        # editable seam rules at the device-independent category coordinates.
+        for index in (19,20):
+            x = (127.02 + index*(454.79-127.02)/31)/72
+            item = slide.shapes.add_connector(MSO_CONNECTOR.STRAIGHT,Inches(x),Inches(311/72),Inches(x),Inches(468/72))
+            item.name = ("2026Q4" if index==19 else "2027Q1")+"分界"
+            item.line.color.rgb = RGBColor.from_string("5B9BD5")
+            item.line.width = Pt(.65)
+        for index,label in ((0,"2022"),(8,"2024"),(16,"2026"),(24,"2028"),(31,"29Q4")):
+            x = (127.02 + index*(454.79-127.02)/31)/72
+            box = slide.shapes.add_textbox(Inches(x-.31),Inches(6.56),Inches(.62),Inches(.22))
+            tf = box.text_frame
+            tf.margin_top = tf.margin_bottom = tf.margin_left = tf.margin_right = 0
+            tf.paragraphs[0].alignment = PP_ALIGN.CENTER
+            text_run(tf.paragraphs[0],label,12)
+    if sheet.title in DUAL:
+        # Right-axis tick labels share the exact affine scale used for the
+        # native scatter marks. Impress places a secondary scatter axis on
+        # the left, so this scale uses editable native slide objects.
+        _, (ymin,ymax,tick,digits) = aligned_dual_scales(spec)
+        xaxis = (0.72 if side == 0 else 6.81) + 5.80*.86
+        top, bottom = 2.78+4.13*.34, 2.78+4.13*.86
+
+        def rule(x1,y1,x2,y2):
+            connector = slide.shapes.add_connector(MSO_CONNECTOR.STRAIGHT,Inches(x1),Inches(y1),Inches(x2),Inches(y2))
+            connector.line.color.rgb = RGBColor.from_string("5B9BD5")
+            connector.line.width = Pt(.7)
+
+        rule(xaxis,top,xaxis,bottom)
+        for i in range(round((ymax-ymin)/tick)+1):
+            value = ymin+i*tick
+            position = bottom-(bottom-top)*(value-ymin)/(ymax-ymin)
+            rule(xaxis,position,xaxis+.04,position)
+            box = slide.shapes.add_textbox(Inches(xaxis+.055),Inches(position-.10),Inches(.58),Inches(.20))
+            box.name = sheet.title+" 右轴"
+            tf = box.text_frame
+            tf.margin_top = tf.margin_bottom = tf.margin_left = tf.margin_right = 0
+            text_run(tf.paragraphs[0],f"{value:.{digits}f}",12)
+    if sheet.title in TEMPORAL or sheet.title=="G01":
+        periods = [row[0].value for row in list(sheet.rows)[1:] if row[0].value]
+        if "Q" not in str(periods[0]):
+            caption = "2026年含Q4即时估计 · 2027年起条件预测"
+        elif "2026Q4" in periods:
+            caption = "2026Q4即时估计 · 2027Q1起条件预测"
+        else:
+            return
+        box = slide.shapes.add_textbox(Inches(.72 if side==0 else 6.81), Inches(2.63), Inches(5.80), Inches(.17))
+        box.name = sheet.title+" 预测口径"
+        text = box.text_frame
+        text.margin_top = text.margin_bottom = 0
+        paragraph = text.paragraphs[0]
+        paragraph.alignment = PP_ALIGN.CENTER
+        text_run(paragraph,caption,10.5)
+
 
 
 def main(template):
@@ -189,6 +306,8 @@ def main(template):
     assert len(sections)==12
     path = HERE/"AI投资与美国GDP_PPT图表底稿.xlsx"
     values = load_workbook(path,data_only=True)
+    formulas = load_workbook(path)
+    specs, _ = panel_set()
     with ZipFile(path) as book:
         for i, (section, pair) in enumerate(zip(sections,PAGES)):
             title = section.splitlines()[0]
@@ -199,7 +318,7 @@ def main(template):
             footer = "资料来源：BEA、美联储、申万宏源研究" if i in {4,5,6,9,10,11} else "资料来源：BEA、美国人口普查局、申万宏源研究"
             populate_body(slide,title,paragraphs,footer)
             for side, cid in enumerate(pair):
-                add_native_chart(slide,book.read(f"xl/charts/chart{2*i+side+1}.xml"),values[cid],side)
+                add_native_chart(slide,book.read(f"xl/charts/chart{2*i+side+1}.xml"),values[cid],formulas[cid],side,specs[cid][2])
     prs.save(HERE/f"{STEM}.pptx")
 
 

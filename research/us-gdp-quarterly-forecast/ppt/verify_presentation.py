@@ -8,6 +8,7 @@ from zipfile import ZipFile
 
 import fitz
 from openpyxl import load_workbook
+from openpyxl.utils.cell import range_boundaries
 from pptx import Presentation
 
 from build_presentation import HERE, PAGES, STEM, TEMPLATE_HASH, A, C
@@ -72,7 +73,8 @@ def main(template):
                         continue
                     tab, address = source_ref.rsplit("!",1)
                     assert tab.strip("'")==cid
-                    cells = embedded[cid][address]
+                    c1,r1,c2,r2 = range_boundaries(address)
+                    cells = tuple(embedded[cid].iter_rows(min_row=r1,max_row=r2,min_col=c1,max_col=c2))
                     for item in ref.findall(C+"numCache/"+C+"pt"):
                         index = int(item.get("idx"))
                         raw = item.findtext(C+"v")
