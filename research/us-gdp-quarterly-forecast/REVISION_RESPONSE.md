@@ -115,3 +115,9 @@ G13e缩短两侧单位文字以留出明确间距。原生图使用紧凑图例�
 按 [PR #9 复审清单](https://github.com/harry1924/AI-data-center/pull/9#issuecomment-7455022176) 重配图集。G01 的误差幅度带采用 GDP 主线深蓝，设为 18% 不透明度。G07a、G07b、G09b 统一实际为深蓝、名义为珊瑚红。G03、G03b、G07c 统一 AI 投资与财富配色，并用浅蓝弱化非 AI 区域。G02 重新区分六个支出结构，历史柱与预测柱保持相同饱和度。股价与财富章节统一蓝红配对和年份颜色。有序压力情景同时使用颜色深浅和线型。
 
 [语义配色表](reports/PALETTE_R7.md)与[逐图样式表](reports/chart_series_styles.csv)对应同一 HTML、PNG 和原生 Excel。[R7 QA](qa/r7/)保存手机、桌面双列和桌面单列的前后截图，以及交互、导出、原生渲染和冻结检查。141 份计算 CSV、模型和工作簿数据及公式均沿用复审基线。
+
+## R8 四张核心图前移
+
+按 [PR #9 排序清单](https://github.com/harry1924/AI-data-center/pull/9#issuecomment-7455721537)，G09a、G07c、G13a、G13b 分别移至第 3、4、5、7 位。G13a、G13e、G13b、G13c 连续呈现，年度图 G03b 接在第 9 位。其余图保持原相对顺序。
+
+HTML 导航、全部 PNG 下载、静态 ZIP 与原生 Excel 图页同步。G13c 的两个范围在下载包和工作簿中相邻。单图 PNG 沿用 R7 原始字节。141 份计算 CSV、模型、图表数据和底稿公式沿用复审基线。[排序核验](qa/r8/order.log)

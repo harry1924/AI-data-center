@@ -1027,8 +1027,8 @@ def make_panels(tables, pressure_note):
             l("gdp_calendar_pct","日历年",BLUE),l("gdp_q4q4_pct","Q4/Q4",RED),
         ),"日历年使用四季平均。Q4/Q4只比较第四季度。历史从2010年开始。"),
     ]
-    order=("G03","G02","G03b","G07a","G07c","G07b","G09a","G09d",
-           "G15a","G15b","G13a","G13e","G13b","G13c","G09b","G09c","G10a","G10b",
+    order=("G03","G02","G09a","G07c","G13a","G13e","G13b","G13c",
+           "G03b","G07a","G07b","G09d","G15a","G15b","G09b","G09c","G10a","G10b",
            "G08b","G08e","G08d","G08f","G01","G04","G05a","G05b","G05c","G06a","G06b","G12a","G12b","G12c","G12d","G08a","G08c")
     panels.sort(key=lambda panel:order.index(panel.id))
     response=next(panel for panel in panels if panel.id=="G13c")
@@ -1054,9 +1054,12 @@ def check_sheet(book,pairs,fmt):
     ws.set_column("C:E",24)
     ws.write_row(0,0,["图号","季度","柱合计","GDP折线","差额"],fmt["head"])
     row=1
-    for panel,src,spec in pairs:
-        if spec["mode"]!="stack":
-            continue
+    # Keep formula addresses on the calculation sheet independent of gallery order.
+    calculation_order = ("G03", "G02", "G03b", "G07c")
+    stacks = {panel.id: (panel, spec) for panel, _, spec in pairs if spec["mode"] == "stack"}
+    remaining = [chart_id for chart_id in stacks if chart_id not in calculation_order]
+    for chart_id in (*calculation_order, *remaining):
+        panel, spec = stacks[chart_id]
         independent=[c for c in spec["series"] if c["kind"]=="column"]
         line=next(c for c in spec["series"] if c["kind"]=="line")
         for i,label in enumerate(spec["labels"],1):
@@ -1385,16 +1388,23 @@ def us_wealth_controls(rows):
 def write_gallery(pairs,quarterly,ai_downloads,target,version,links,tables,pressure_note):
     alternate=next(spec for panel,_,spec in pairs if panel.id=="G13d")
     pairs=[pair for pair in pairs if pair[0].id!="G13d"]
-    groups=("AI与GDP增长","投资降速与净拉动","投资如何影响GDP","AI投资增速敏感性","涨跌幅与财富效应","居民财富回撤",
-            "压力测试与增长后果","增长与水平","预测与外部对照","补充情景")
-    section_ids=["capex-sensitivity" if group=="AI投资增速敏感性" else
-                 f"group-{i-(i>3)}" for i,group in enumerate(groups)]
+    lead_groups = {
+        "G03": "季度GDP总览", "G02": "季度GDP总览",
+        "G09a": "AI投资与净拉动", "G07c": "AI投资与净拉动",
+        "G07a": "AI投资规模与增速", "G07b": "AI投资规模与增速",
+    }
+    def section_group(panel):
+        return lead_groups.get(panel.id, panel.group)
+
+    groups = tuple(dict.fromkeys(section_group(panel) for panel, _, _ in pairs))
+    section_ids = ["capex-sensitivity" if group == "AI投资增速敏感性" else
+                   f"group-{i}" for i, group in enumerate(groups)]
     nav="".join(f'<a href="#{section_id}">{group}</a>' for section_id,group in zip(section_ids,groups))
     sections=[]
     for section_id,group in zip(section_ids,groups):
         group_cards=[]
         for p,src,spec in pairs:
-            if p.group!=group:
+            if section_group(p)!=group:
                 continue
             focus='<button data-focus aria-pressed="false">聚焦 2026-2029</button>' if p.zoom else ""
             measure=('<label>价格口径 <select data-measure><option value="both">并列</option>'

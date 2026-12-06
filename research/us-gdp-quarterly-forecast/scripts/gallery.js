@@ -494,18 +494,21 @@ document.querySelector('#all').onclick=async e=>{
   button.disabled=true;status.textContent='正在生成图表';
   try{
     const files=[];
-    for(const card of charts) files.push({name:nameFor(card),data:new Uint8Array(await (await render(card)).arrayBuffer())});
     const scope=document.getElementById('response-scope');
-    const previous=scope.value;
-    const responseCard=document.getElementById('G13c');
-    try {
-      scope.value=previous==='ai_basket'?'all_listed':'ai_basket';
-      updateWealthResponse();
-      files.push({name:`G13c ${scopeNames[scope.value]} · 股价响应.png`,
-        data:new Uint8Array(await (await render(responseCard)).arrayBuffer())});
-    } finally {
-      scope.value=previous;
-      updateWealthResponse();
+    for(const card of charts) {
+      files.push({name:nameFor(card),data:new Uint8Array(await (await render(card)).arrayBuffer())});
+      if(card.id==='G13c') {
+        const previous=scope.value;
+        try {
+          scope.value=previous==='ai_basket'?'all_listed':'ai_basket';
+          updateWealthResponse();
+          files.push({name:`G13c ${scopeNames[scope.value]} · 股价响应.png`,
+            data:new Uint8Array(await (await render(card)).arrayBuffer())});
+        } finally {
+          scope.value=previous;
+          updateWealthResponse();
+        }
+      }
     }
     save(storedZip(files),'美国GDP预测图集.zip');
     status.textContent='批量下载已生成';
