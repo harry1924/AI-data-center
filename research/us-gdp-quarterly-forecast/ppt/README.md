@@ -9,9 +9,15 @@
 | [原生图表 PPT](AI投资与美国GDP_研究路演.pptx) · [原生图表 PDF](AI投资与美国GDP_研究路演.pdf) | 在 PowerPoint 中编辑图表系列和数据 |
 | [原生图表版逐页渲染](qa/slides/) · [原生版总预览](qa/slide-overview.png) | 原生图表版 13 页实际成页 |
 | [完整执行指令](PPT_EXECUTION_BRIEF.md) · [文字与配图稿](AI投资与美国GDP_PPT文字与配图.md) | 封面、12 页正文、24 个图位和方法说明 |
-| [原生图表底稿](AI投资与美国GDP_PPT图表底稿.xlsx) | 24 张图和同页可见数据，包含三幅新派生图 |
+| [PPT 数据底稿（Excel）](AI投资与美国GDP_PPT图表底稿.xlsx) | 按 PPT 实际页码查询 82 项正文数字、24 图的全部数据及来源，内含可编辑原生图 |
 | [逐图映射](slide_chart_map.csv) · [来源](sources.md) | 页号、位置、字段、单位、范围、嵌入关系和公开来源 |
 | [结构与缓存](qa/presentation-native.log) · [渲染记录](qa/presentation-render.log) · [独立数据复核](qa/INDEPENDENT_DATA_REVIEW.md) · [独立成页复核](qa/INDEPENDENT_PPT_R2_REVIEW.md) | 分别记录成品结构、渲染与独立验收 |
+
+### 使用 Excel 数据底稿
+
+打开“按页查阅”，选择 PPT 页码。点击图题可进入原生图表工作表，点击“配图数据”可查看该图的完整序列。筛选“图中读数”可查看网页版 PPT 的 21 个重点标注。连续序列区分历史、即时估计和预测，误差带的上下界分别列示。
+
+“正文数字”并列给出 PPT 显示精度与复算值。点击“查看输入”可查原始字段、筛选条件及冻结版本文件。“配图数据”的每行注明原始字段、换算和 CSV 行号。单位列区分亿美元、十亿美元、万亿美元及百分比、百分点。截图版的第 10 页选择投资增速较基准低 10 个百分点的情景，底稿中的 G15a 同样标示这一档。[底稿核验](qa/roadshow-workbook.md)
 
 在项目根目录运行，参数为用户提供的原模板。依赖 Python 3、python-pptx、XlsxWriter、openpyxl、lxml、PyMuPDF、Pillow、Playwright、Chromium 和 LibreOffice。模板源文件需要单独保存。制作脚本核对模板 SHA-256。
 

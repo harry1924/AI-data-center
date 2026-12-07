@@ -15,6 +15,7 @@ ROOT = HERE.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 import chart_delivery as charts
 from temporal_charts import IDS as TEMPORAL, create as temporal_chart
+from roadshow_data import add_reader_sheets
 
 DATA = ROOT / "data"
 VERSION = "R9 dbed7567"
@@ -115,6 +116,10 @@ def polish_charts(path, selected):
                    for i, (_,_,spec) in enumerate(selected)
                    if spec["id"] in {"P06R_US_GDP","G13c","G13d"}}
         g01_index = next(i+1 for i,(panel,_,_) in enumerate(selected) if panel.id=="G01")
+        capex_index = next(i+1 for i,(panel,_,_) in enumerate(selected) if panel.id=="G15a")
+        capex_spec = selected[capex_index-1][2]
+        levels = list(map(float,capex_spec["labels"]))
+        chosen = next(i for i,x in enumerate(levels) if abs(x - (max(levels)-10)) < 1e-8)
         for item in source.infolist():
             contents = source.read(item)
             if item.filename == f"xl/charts/chart{g01_index}.xml":
@@ -125,6 +130,23 @@ def polish_charts(path, selected):
                 body = chart.find(C+"chart")
                 if body.find(C+"dispBlanksAs") is None:
                     body.find(C+"plotVisOnly").addnext(etree.Element(C+"dispBlanksAs",val="gap"))
+                contents = etree.tostring(chart,encoding="utf-8",xml_declaration=True,standalone=True)
+            if item.filename == f"xl/charts/chart{capex_index}.xml":
+                # Label the same two data points as the published slide. Use
+                # the series value so Excel updates the labels after an edit.
+                chart = etree.fromstring(contents)
+                groups = chart.findall(".//"+C+"scatterChart/"+C+"ser/"+C+"dLbls")
+                for group in groups:
+                    for label in group.findall(C+"dLbl"):
+                        idx = int(label.find(C+"idx").get("val"))
+                        for child in list(label)[1:]:
+                            label.remove(child)
+                        if idx == chosen:
+                            etree.SubElement(label,C+"numFmt",formatCode='0.000"%"',sourceLinked="0")
+                            etree.SubElement(label,C+"dLblPos",val="t")
+                            etree.SubElement(label,C+"showVal",val="1")
+                        else:
+                            etree.SubElement(label,C+"delete",val="1")
                 contents = etree.tostring(chart,encoding="utf-8",xml_declaration=True,standalone=True)
             if item.filename in patches:
                 spec = patches[item.filename]
@@ -153,6 +175,7 @@ def main():
     charts.native_scale = lambda spec: (-.4,.4,.2,1) if spec["id"] in {"G13c","G13d"} else scale(spec)
     with xlsxwriter.Workbook(path, {"strings_to_urls":False,"strings_to_formulas":False}) as book:
         book.set_properties({"created":datetime(2026,12,6)})
+        add_reader_sheets(book, PAGES, pairs, CSV)
         fmt = charts.styles(book)
         selected_tables = {panel.table:tables[panel.table] for panel, _, _ in selected}
         cols = charts.data_sheets(book, selected_tables, fmt, VERSION)

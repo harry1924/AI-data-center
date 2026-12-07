@@ -1,4 +1,6 @@
 """Verify the workbook data and native chart caches against the R9 inputs."""
+import csv
+from decimal import Decimal, ROUND_HALF_UP
 from math import isclose
 from pathlib import Path
 import re
@@ -96,3 +98,29 @@ print(f"US-listed +10% GDP effects: {a:.9f}, {b:.9f} pp (2027, 2028).")
 print("2028 change bridge:", *(f"{x:.9f}" for x in annual_2028))
 print(f"2029Q4 cumulative IW output loss: {loss['series'][2]['values'][-1]:.9f} billion.")
 print("141 calculation CSVs, research HTML/XLSX/PNG, model and parameters match R9.")
+
+# Check the reader's entry points against the actual presentation order,
+# including the labels and selection used in the browser screenshots.
+with (HERE/"qa"/"html-chart-screenshots.csv").open(encoding="utf-8-sig") as stream:
+    screenshots = list(csv.DictReader(stream))
+assert values.active.title == "按页查阅"
+guide = list(values["按页查阅"].values)[4:]
+assert [(r[0],r[2],r[3]) for r in guide] == [
+    (int(s["slide"]), ("左图","右图")[i % 2], s["title"]) for i,s in enumerate(screenshots)]
+claims = list(values["正文数字"].iter_rows(min_row=5))
+for line in claims:
+    rounded, computed = line[4], line[6].value
+    digits = len(rounded.number_format.partition(".")[2])
+    quantum = Decimal(1).scaleb(-digits)
+    assert Decimal(str(computed)).quantize(quantum, rounding=ROUND_HALF_UP) == Decimal(str(rounded.value))
+rows = list(values["配图数据"].values)[4:]
+assert {r[1] for r in rows} == set(slots)
+assert [r[4] for r in rows if r[1]=="G15a" and r[7]=="图中读数"] == [
+    float(row[k]) for row in csv.DictReader((DATA/"capex_sensitivity_chart_annual.csv").read_text().splitlines())
+    if abs(float(row["ai_growth_2027_pct"])-77.287731)<1e-6 for k in ("gdp_2027","gdp_2028")]
+with ZipFile(book) as archive:
+    chart = etree.fromstring(archive.read(f"xl/charts/chart{slots.index('G15a')+1}.xml"))
+    label_indices = chart.xpath("//c:dLbl[c:showVal/@val='1']/c:idx/@val",namespaces=chart_ns)
+    assert label_indices == ["4","4"]
+print(f"{len(guide)} slide positions, {len(claims)} printed figures, {len(rows)} chart data rows "
+      f"({sum(r[4]=='#N/A' for r in rows)} missing) and {sum(r[7]=='图中读数' for r in rows)} slide callouts verified.")
