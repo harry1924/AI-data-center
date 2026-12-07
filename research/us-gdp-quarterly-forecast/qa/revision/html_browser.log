@@ -1,0 +1,33 @@
+num cards 17
+draw sections [('G03', 'AI与非AI的季度增长贡献'), ('G03b', 'AI与非AI的年度增长贡献'), ('G07a', '美国AI投资的季度规模'), ('G07c', 'AI投资与财富的净拉动'), ('G07b', '美国AI投资的季度同比'), ('G08a', '额外AI冲击下GDP季度增长'), ('G08b', '额外AI冲击的季度增长差'), ('G08c', '额外AI冲击下GDP全年增长'), ('G08d', '额外AI冲击的全年增长差'), ('G01', '美国实际GDP季度增长'), ('G02', '支出法季度增长贡献'), ('G04', '基准及条件情景增长路径'), ('G05a', '季度增长的专业预测对照'), ('G05b', '日历年增长的专业预测对照'), ('G05c', '年末同比的专业预测对照'), ('G06a', '美国实际GDP季度同比'), ('G06b', '美国实际GDP年度增长')]
+box/style residuals []
+single padding 7 7 canvas width 1400
+mobile padding 7 7 canvas width 420
+clipboard 已复制图片
+clipboard real MIME: [1417, 945, 119318, ['image/png']]
+Clipboard PNG byte SHA matches False
+Clipboard and single PNG pixels match
+PNG margins LTRB: G08c 8 10 7 12
+PNG margins LTRB: G07b 8 11 7 8
+PNG margins LTRB: G03 11 11 9 8
+PNG margins LTRB: G05c 8 11 7 12
+PNG margins LTRB: G07a 11 11 7 8
+PNG margins LTRB: G08d 10 10 7 12
+PNG margins LTRB: G03b 11 11 9 12
+PNG margins LTRB: G07c 10 10 7 8
+PNG margins LTRB: G01 8 11 7 8
+PNG margins LTRB: G02 11 11 9 8
+PNG margins LTRB: G08a 8 11 7 8
+PNG margins LTRB: G06b 8 11 7 12
+PNG margins LTRB: G05a 7 11 7 8
+PNG margins LTRB: G06a 7 11 7 8
+PNG margins LTRB: G04 7 11 7 8
+PNG margins LTRB: G05b 8 11 7 12
+PNG margins LTRB: G08b 10 11 7 8
+offline request types: {('http', 'document')} page errors: []
+G03 32 stacked panel data points close
+G02 32 stacked panel data points close
+G01 full 32-quarter and focused 16-quarter views, focus state export and batch agree
+AI investment size and growth selectors show real, nominal and both measures.
+Gallery navigation anchors resolve.
+Downloaded original quarterly data rows: 114

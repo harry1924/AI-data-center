@@ -1,0 +1,1 @@
+10 component schema, trade/delivery baseline matching, trade monotonicity, no future month leakage, inventory units, and SAAR checks passed.

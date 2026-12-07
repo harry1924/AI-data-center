@@ -1,0 +1,11 @@
+component,growth_saar_pct,reported_unit,latest_observed_month,method
+goods,1.838867196042293,% SAAR,2026-10,Oct direct BEA PCE; Nov-Dec median-based monthly drift
+services,1.9906844444894434,% SAAR,2026-10,Oct direct BEA PCE; Nov-Dec median-based monthly drift
+residential,-3.97483001609826,% SAAR,2026-10,ridge quarterly bridge with pseudo-ragged monthly indicator growth and lagged GDP component
+equipment,21.186356454753373,% SAAR,2026-10,ridge quarterly bridge with pseudo-ragged monthly indicator growth and lagged GDP component; add assumed domestic fixed-equipment deliveries from advance capital-goods imports
+structures,6.084473391935409,% SAAR,2026-10,ridge quarterly bridge with pseudo-ragged monthly indicator growth and lagged GDP component
+ipp,8.157547437875696,% SAAR,2026-11,ridge quarterly bridge with pseudo-ragged monthly indicator growth and lagged GDP component
+government,1.7737505507422342,% SAAR,2026-11,ridge quarterly bridge with pseudo-ragged monthly indicator growth and lagged GDP component
+exports,5.084058875151176,% SAAR,2026-10,October Census goods advance deflated by BLS; September services + proxy; partial reversal
+imports,16.519266828418978,% SAAR,2026-10,October Census goods advance deflated by BLS; September services + proxy; partial reversal
+inventory,-0.1403988632334025,GDP contribution pp,2026-10,December stock-change proxy with estimated GDP contribution bridge

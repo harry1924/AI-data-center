@@ -1,0 +1,4 @@
+完整重跑在独立目录通过。python rebuild.py 退出码为0。
+与工作树逐字节比较通过的10个核心CSV为 quarterly、annual、quarterly_ai_bridge、annual_ai_bridge、ai_stress_inputs、ai_stress_annual、ai_stress_quarterly、ai_gdp_sensitivity、ai_investment_mechanism_annual、ai_wealth_mechanism_annual。
+本条记录核验核心数据，正式图集和工作簿的验收见本目录独立图表日志。
+另将R2的 quarterly、annual、expenditure、ai_decomposition、ai_shock_annual、ai_shock_quarterly 与已审R1提交 f030692 的文件比较，全部逐字节一致。

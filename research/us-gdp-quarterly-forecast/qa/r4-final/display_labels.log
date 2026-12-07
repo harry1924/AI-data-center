@@ -1,0 +1,11 @@
+137 CSV files byte-identical to the reviewed commit.
+Only G13a/b native chart XML changed. Verified the two legend labels and 14pt year tick style.
+G13a ['股价 +10.5%', 'GDP贡献 +0.072 pp']
+G13b ['股价 +0.9%', 'GDP贡献 +0.314 pp']
+G13c ['2027年 +0.0133 pp', '2028年 +0.0203 pp']
+G13c ['2027年 +0.0266 pp', '2028年 +0.0405 pp']
+G13c ['2027年 +0.0683 pp', '2028年 +0.1031 pp']
+G13c ['2027年 +0.1366 pp', '2028年 +0.2061 pp']
+Replaced 4 affected PNGs and kept the other 30 entries byte-identical.
+G13a Calc PDF page 64: 4 distinct, non-overlapping year labels and both legend units.
+G13b Calc PDF page 65: 4 distinct, non-overlapping year labels and both legend units.

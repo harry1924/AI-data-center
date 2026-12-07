@@ -1,0 +1,12 @@
+sample information_set          model  horizon_quarters  n  bias_pp  mae_pp  rmse_pp
+   all ROUTPUT vintage     SPF_median                 1 64    0.013   1.385    2.417
+   all ROUTPUT vintage     SPF_median                 2 62    0.550   2.264    5.629
+   all ROUTPUT vintage     SPF_median                 4 61    0.399   2.368    6.286
+   all ROUTPUT vintage  recursive_AR1                 1 64   -0.173   2.693    8.244
+   all ROUTPUT vintage  recursive_AR1                 2 62    0.188   2.508    6.669
+   all ROUTPUT vintage  recursive_AR1                 4 61    0.375   2.419    6.426
+   all ROUTPUT vintage  recursive_AR1                 8 58    0.450   2.332    6.405
+   all ROUTPUT vintage recursive_mean                 1 64    0.522   2.224    6.141
+   all ROUTPUT vintage recursive_mean                 2 62    0.527   2.274    6.224
+   all ROUTPUT vintage recursive_mean                 4 61    0.560   2.313    6.274
+   all ROUTPUT vintage recursive_mean                 8 58    0.539   2.383    6.422

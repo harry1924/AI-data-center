@@ -1,0 +1,11 @@
+US-listed-only: 13 full-model paths; foreign holdings fixed at each baseline level.
+Zero shock matches B; resident nominal and real wealth, annual PCE, imports, reactions verified.
+ year  price_shock_pct  shock_wealth_change_nominal_bn  wealth_pce_gross_change_bn  wealth_pce_domestic_change_bn
+ 2027              -20                    -9522.054201                  -34.652977                     -30.148090
+ 2027              -10                    -4761.027100                  -17.326488                     -15.074045
+ 2027               10                     4761.027100                   17.326488                      15.074045
+ 2027               20                     9522.054201                   34.652977                      30.148090
+ 2028              -20                    -9522.054201                 -103.986202                     -90.467996
+ 2028              -10                    -4761.027100                  -51.993101                     -45.233998
+ 2028               10                     4761.027100                   51.993101                      45.233998
+ 2028               20                     9522.054201                  103.986202                      90.467996

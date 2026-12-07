@@ -1,0 +1,16 @@
+series,month,value,unit,release_date_et,source_location,source_url
+Census_GOODS_X,2026-09,209115,million nominal dollars SA,2026-11-27,CB26-195 Table 1,https://www.census.gov/econ/indicators/advance_report.pdf
+Census_GOODS_X,2026-10,215819,million nominal dollars SA,2026-11-27,CB26-195 Table 1,https://www.census.gov/econ/indicators/advance_report.pdf
+Census_GOODS_M,2026-09,344197,million nominal dollars SA,2026-11-27,CB26-195 Table 1,https://www.census.gov/econ/indicators/advance_report.pdf
+Census_GOODS_M,2026-10,365297,million nominal dollars SA,2026-11-27,CB26-195 Table 1,https://www.census.gov/econ/indicators/advance_report.pdf
+BLS_GOODS_X_PRICE_MOM,2026-10,1.1,percent month on month NSA,2026-11-17,USDL-26-1711 Table 2,https://www.bls.gov/news.release/ximpim.nr0.htm
+BLS_GOODS_M_PRICE_MOM,2026-10,1.1,percent month on month NSA,2026-11-17,USDL-26-1711 Table 1,https://www.bls.gov/news.release/ximpim.nr0.htm
+Census_WHOLESALE_INV,2026-09,1014321,million nominal dollars SA end month,2026-11-27,CB26-195 Table 2,https://www.census.gov/econ/indicators/advance_report.pdf
+Census_WHOLESALE_INV,2026-10,1023358,million nominal dollars SA end month,2026-11-27,CB26-195 Table 2,https://www.census.gov/econ/indicators/advance_report.pdf
+Census_RETAIL_INV,2026-09,886232,million nominal dollars SA end month,2026-11-27,CB26-195 Table 2,https://www.census.gov/econ/indicators/advance_report.pdf
+Census_RETAIL_INV,2026-10,893187,million nominal dollars SA end month,2026-11-27,CB26-195 Table 2,https://www.census.gov/econ/indicators/advance_report.pdf
+Census_FACTORY_INV,2026-09,976840,million nominal dollars SA end month,2026-12-03,CB26-186 Table 2,https://www.census.gov/manufacturing/m3/prel/pdf/s-i-o.pdf
+Census_FACTORY_INV,2026-10,981056,million nominal dollars SA end month,2026-12-03,CB26-186 Table 2,https://www.census.gov/manufacturing/m3/prel/pdf/s-i-o.pdf
+Census_CAPITAL_GOODS_M,2026-09,157967,million nominal dollars SA,2026-11-27,CB26-195 Table 1,https://www.census.gov/econ/indicators/advance_report.pdf
+Census_CAPITAL_GOODS_M,2026-10,171405,million nominal dollars SA,2026-11-27,CB26-195 Table 1,https://www.census.gov/econ/indicators/advance_report.pdf
+BLS_CAPITAL_GOODS_M_PRICE_MOM,2026-10,1.5,percent month on month NSA,2026-11-17,USDL-26-1711 Table 1,https://www.bls.gov/news.release/ximpim.nr0.htm

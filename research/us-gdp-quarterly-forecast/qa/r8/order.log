@@ -1,0 +1,4 @@
+35 HTML cards in order and all chart payloads unchanged.
+36 native chart sheets in order and worksheet cells, formulas and caches unchanged.
+36 static PNG entries reordered with all image bytes unchanged.
+Navigation and opening layouts verified in Chromium. All 36 live PNG entries match the static archive.

@@ -1,0 +1,4 @@
+All 139 original CSVs are byte-identical to 2a5410aa7.
+13 shocks × 13 quarters verified against group holdings, fixed overseas path and six-quarter convolution.
+39 annual rows verified for real SAAR divide-by-four, PCE imports and GDP calendar growth.
+Zero shock matches GDP baseline and both positive and negative wealth-to-PCE signs.

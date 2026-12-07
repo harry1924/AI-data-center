@@ -1,0 +1,52 @@
+US resident AI stock basket: AMD, AMZN, AVGO, GOOG, META, MSFT, NVDA, ORCL
+Opening 10670.063449884, baseline close 10840.784465082, nominal gap 2168.156893016, real gap 1624.097073749, annual full consumption 24.361456106
+2027 W gross and net actual PCE loss, GDP average level loss and growth loss: 7.911239138688037 6.882778050658592 6.50691121431737 0.026531725749801005
+2028 W gross and net actual PCE loss, GDP average level loss and growth loss: 23.839407104533674 20.740284180944297 16.83300495049116 0.040473343773839154
+2029 W gross and net actual PCE loss, GDP average level loss and growth loss: 25.537588619907016 22.217702099319105 13.543296746840497 -0.014152955185409155
+I growth B/I, real investment B/I, % level loss, import reduction, domestic net volume loss, GDP level loss: 87.28773102195517 77.28773102195517 468.1503887073261 443.15406961302057 5.339378049717374 10.891034226675856 14.105284867629678 12.604891327882797
+Gross + import offset equals net in all 58 quarter/scenario records.
+All six transmission output tables match independent source reconstruction.
+Stress scenarios 24 quarter rows 312 annual rows 96 maximum quarterly/annual cumulative flow difference 3.637978807091713e-12
+('base', 0.0) AI growth 87.28773102195517 GDP 2027/28/29 2.590184/2.236502/2.070161
+('base', 10.0) AI growth 87.28773102195517 GDP 2027/28/29 2.576919/2.216268/2.077235
+('base', 20.0) AI growth 87.28773102195517 GDP 2027/28/29 2.563653/2.196029/2.084314
+('base', 30.0) AI growth 87.28773102195517 GDP 2027/28/29 2.550387/2.175784/2.091399
+('minus10pp', 0.0) AI growth 77.28773102195517 GDP 2027/28/29 2.538788/2.206070/2.081622
+('minus10pp', 10.0) AI growth 77.28773102195517 GDP 2027/28/29 2.525523/2.185820/2.088709
+('minus10pp', 20.0) AI growth 77.28773102195517 GDP 2027/28/29 2.512257/2.165565/2.095801
+('minus10pp', 30.0) AI growth 77.28773102195517 GDP 2027/28/29 2.498991/2.145305/2.102899
+('50', 0.0) AI growth 50.0 GDP 2027/28/29 2.396725/2.122777/2.113468
+('50', 10.0) AI growth 50.0 GDP 2027/28/29 2.383261/2.102478/2.120640
+('50', 20.0) AI growth 50.0 GDP 2027/28/29 2.369796/2.082173/2.127818
+('50', 30.0) AI growth 50.0 GDP 2027/28/29 2.356332/2.061863/2.135002
+('25', 0.0) AI growth 25.0 GDP 2027/28/29 2.263962/2.024457/2.142895
+('25', 10.0) AI growth 25.0 GDP 2027/28/29 2.249804/1.996476/2.145986
+('25', 20.0) AI growth 25.0 GDP 2027/28/29 2.235647/1.968487/2.144603
+('25', 30.0) AI growth 25.0 GDP 2027/28/29 2.221490/1.940490/2.141299
+('0', 0.0) AI growth 0.0 GDP 2027/28/29 2.125869/1.888842/2.113400
+('0', 10.0) AI growth 0.0 GDP 2027/28/29 2.111713/1.860800/2.109715
+('0', 20.0) AI growth 0.0 GDP 2027/28/29 2.097557/1.832750/2.106026
+('0', 30.0) AI growth 0.0 GDP 2027/28/29 2.083401/1.804692/2.102334
+('-20', 0.0) AI growth -20.0 GDP 2027/28/29 2.015403/1.780070/2.082130
+('-20', 10.0) AI growth -20.0 GDP 2027/28/29 2.001248/1.751979/2.078419
+('-20', 20.0) AI growth -20.0 GDP 2027/28/29 1.987092/1.723880/2.074705
+('-20', 30.0) AI growth -20.0 GDP 2027/28/29 1.972937/1.695773/2.070988
+center AI decline share 2028 54.655885 % 2027 AI real 468.150389 W GDP loss -0.026531725749801005 IW GDP loss -0.07792757431228647
+earlier_fit AI decline share 2028 63.888097 % 2027 AI real 573.19191 W GDP loss -0.026543270082513004 IW GDP loss -0.08785519905751826
+later_fit AI decline share 2028 53.310274 % 2027 AI real 453.683499 W GDP loss -0.026530136860203335 IW GDP loss -0.07657261467937104
+unscaled_project_pipeline AI decline share 2028 56.924075 % 2027 AI real 474.160478 W GDP loss -0.02653231388043409 IW GDP loss -0.07799775469783388
+wealth_low AI decline share 2028 57.075088 % 2027 AI real 468.150389 W GDP loss -0.006418490890647277 IW GDP loss -0.05777714963195457
+wealth_high AI decline share 2028 32.131712 % 2027 AI real 468.150389 W GDP loss -0.0973224586537702 IW GDP loss -0.14873996425608382
+feedback_weak AI decline share 2028 61.148887 % 2027 AI real 468.150389 W GDP loss -0.02665173183009628 IW GDP loss -0.07836832461727283
+feedback_strong AI decline share 2028 49.492546 % 2027 AI real 468.150389 W GDP loss -0.02641009046788767 IW GDP loss -0.07748063879160494
+8 full GDP parameter combinations checked: 128 calendar rows.
+Quarter status, level ratios, expenditure/AI contribution closures and annual aggregation passed {'rows': 114, 'saar': 114, 'yoy': 114, 'exp': 114, 'ai': 58, 'bands': 13, 'annual': 29, 'carry_entering': 29}
+Nominal identities, chain forward and long-form contribution checks passed 114 component-quarter groups; 390 forecast component contributions
+AI detail gross minus import closures passed 39 forecast component-quarters
+All 39 same-price no-AI-wealth counterfactuals separately recomputed, holding other components fixed
+18 trade/capital delivery/PCE sensitivity cases validated; central case and unshifted historical error band match
+Annual rows and maximum errors [Quarter closure, annual GDP, contribution]: 15 4.440892098500626e-16 0.0 1.687538997430238e-14
+ai_stress_inputs byte-exact after independent clean replay
+ai_stress_annual byte-exact after independent clean replay
+ai_stress_quarterly byte-exact after independent clean replay
+ai_gdp_sensitivity byte-exact after independent clean replay

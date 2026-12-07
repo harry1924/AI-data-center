@@ -1,0 +1,42 @@
+Quarter status, level ratios, expenditure/AI contribution closures and annual aggregation passed {'rows': 114, 'saar': 114, 'yoy': 114, 'exp': 114, 'ai': 58, 'bands': 13, 'annual': 29, 'carry_entering': 29}
+Nominal identities, chain forward and long-form contribution checks passed 114 component-quarter groups; 390 forecast component contributions
+AI detail gross minus import closures passed 39 forecast component-quarters
+All 39 same-price no-AI-wealth counterfactuals separately recomputed, holding other components fixed
+18 trade/capital delivery/PCE sensitivity cases validated; central case and unshifted historical error band match
+Real-time benchmark release/horizon consistency: 1191 errors; 57 summary rows reproduced.
+SPF horizons: [1, 2, 4]
+Latest-vintage pseudo forecast: 876 comparisons; 45 summary rows match.
+Annual rows and maximum errors [Quarter closure, annual GDP, contribution]: 15 4.440892098500626e-16 0.0 1.687538997430238e-14
+2024Q4 previous → revised real proxy SAAR 69.38450728535024 25.891304976070845
+2025Q1 previous → revised real proxy SAAR 54.71581188137149 51.3827408323961
+2026Q2 previous → revised real proxy SAAR 231.42777427771645 196.6428640015082
+2026Q3 previous → revised real proxy SAAR 274.77431360596506 270.8862712027054
+Overlapping project/estimated equipment rows: 3 median: 0.9835493885348638
+Passed quarterly growth from levels, annual means and growth, common origin, annual -10pp and post-2027 parallel investment growth
+quarter 13 GDP gap, cumulative flow and Shapley decomposition checked
+year 4 GDP gap, cumulative flow and Shapley decomposition checked
+2026 [0.0, 0.0, 0.0]
+2027 [-0.0513960478, -0.0265317257, -0.0779275743]
+2028 [-0.0304324732, -0.0404733438, -0.0709365375]
+2029 [0.0114608732, 0.0141529552, 0.0256395023]
+12-quarter W equity market level path rebuilt: price 0.8× baseline, subsequent rates match; non-AI portfolios and re-mark accounting checked.
+12-quarter wealth state and lagged gross/imported consumption differences independently rebuilt.
+All 13 policy rows match unchanged for each isolated shock.
+Housing stock and real revaluations, lagged consumption and imports: 143 quarterly rows.
+All 52 GDP sensitivities recomputed; Q4 common and next quarter distinct.
+Walk-forward latest-vintage coverage: 209 rows and 15 summary groups independently rebuilt
+Contiguous historical residual blocks: 51 for each of four years; 5 correlations rebuilt.
+quarterly byte-exact after scratch rebuild
+annual byte-exact after scratch rebuild
+expenditure byte-exact after scratch rebuild
+ai_decomposition byte-exact after scratch rebuild
+quarterly_ai_bridge byte-exact after scratch rebuild
+annual_ai_bridge byte-exact after scratch rebuild
+ai_shock_inputs byte-exact after scratch rebuild
+ai_shock_annual byte-exact after scratch rebuild
+ai_shock_quarterly byte-exact after scratch rebuild
+ai_shapley_annual byte-exact after scratch rebuild
+ai_shapley_quarterly byte-exact after scratch rebuild
+housing_sensitivity_annual byte-exact after scratch rebuild
+housing_sensitivity_quarterly byte-exact after scratch rebuild
+model_band_coverage byte-exact after scratch rebuild

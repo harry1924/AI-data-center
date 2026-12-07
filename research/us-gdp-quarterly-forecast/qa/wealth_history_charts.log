@@ -1,0 +1,9 @@
+32 continuous quarters; 160 firm-quarter prices and point-in-time weights.
+Q4 observed prices frozen December 4; unsupported S&P forecast entries blank.
+Integrated forecast contribution and model PCE match every output exactly; six-quarter response reproduced.
+         sp500_price_index  ai_basket_price_index  wealth_ai_effective_real_bn  wealth_ai_pce_real_saar_bn  wealth_ai_pce_domestic_saar_bn  wealth_ai_gdp_growth_pp
+quarter                                                                                                                                                            
+2022Q1          100.000000             100.000000                  -354.527855                   -0.425433                       -0.370127                -0.006653
+2026Q3          168.892882             274.631334                  3555.519747                   39.571777                       34.427446                 0.071714
+2026Q4          161.068641             221.439551                  1083.378031                   38.797156                       33.753526                -0.011033
+2029Q4                 NaN             258.561767                  1148.126500                   17.264632                       15.020230                -0.000212
