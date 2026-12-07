@@ -13,6 +13,7 @@ from xlsxwriter.utility import xl_col_to_name
 import chart_delivery as charts
 from claims_first import add_claims as first_pages
 from claims_last import add_claims as last_pages
+from investment_calculator import SHEET as CALCULATOR, write_calculator
 
 HERE = Path(__file__).resolve().parent
 DATA = HERE.parent / "data"
@@ -323,6 +324,10 @@ def add_reader_sheets(book, pages, pairs, files):
                 "对应 2026 年 12 月 6 日演示稿。按实际页码选图，点击正文数字或配图数据可跳到相应行。金额、贡献和增速分别标注单位。封面不含测算数字。",
                 ["页码","本页结论","图位","图题 / 打开原生图","查看图数","查看正文","横轴与时间范围","截图状态或基准"],
                 [10,44,9,45,16,16,28,46],fmt)
+    ws.write_url("B3", f"internal:'{CALCULATOR}'!B4", fmt["link"], "输入 AI 投资增速，查看 GDP 影响 →")
+    ws.set_row(2, 24)
+    source = "ai_stress_annual.csv"
+    write_calculator(book, csv_records(source), SOURCE_URL + source, fmt)
     first_rows = {n:START+2*(n-2) for n in range(2,14)}
     first_claim = write_claims(book,first_rows,fmt)
     mapped = {cid:(n,pairs[cid][0],pairs[cid][2],files[cid]) for n,ids in enumerate(pages,2) for cid in ids}

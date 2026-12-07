@@ -1,0 +1,4 @@
+LibreOfficeDev 26.8.0.0.alpha0 2c87e51eeaa2b413ff4ae097b2705eea1995d8e5
+77.287731% 2027/28/29 GDP growth and pp changes: 2.870695% (-0.051466 pp), 2.134612% (-0.030531 pp), 2.016542% (+0.011438 pp)
+30.000000% 2027/28/29 GDP growth and pp changes: 2.627330% (-0.294831 pp), 1.989751% (-0.175392 pp), 2.070927% (+0.065824 pp)
+PASS: 16 edited inputs; six anchors, five interior cases, full-precision baseline, blank, text and both bounds.
